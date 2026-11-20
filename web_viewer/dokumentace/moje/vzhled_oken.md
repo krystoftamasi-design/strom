@@ -52,7 +52,7 @@ history:
 - Fotosyntéza má vlevo samostatný nadpis kapitoly a pod ním samostatné posuvné okno Cukry. Ovládání času je pod touto plochou a datum u levého spodního okraje.
 - V Období jsou vlevo samostatný nadpis a průvodce. Kruh ročních období a ovládání času zůstávají u stromu.
 - Kruh období má krátké štětcové rysky mezi úseky. Pevná ryska dole je výrazná plná zelená čára ve středu obrazovky (50 %) v ose stromu; ve Fotosyntéze je široká 16 px. Začátek každého úseku míjí pevnou rysku v den začátku období. V tu chvíli se úsek i jeho popisek zbarví světle zeleně.
-- Ve Fotosyntéze vede uvnitř kruhu období oranžový pruh. Jeho délka vyjadřuje podíl aktuální zásoby cukrů na kapacitě a začátek drží u pevné rysky. Pod kruhem je množství v kilogramech.
+- Ve Fotosyntéze vede uvnitř kruhu období oranžový graf zásoby cukrů. Poloha po obvodu odpovídá datu a šířka výplně od vnitřního okraje odpovídá podílu zásoby na kapacitě. U pevné rysky označuje tečka aktuální hodnotu. Pod kruhem je množství v kilogramech.
 
 - Aktuální vzor oken: Transpirace; původní grafický podklad: [podklad rozhraní](../../web_assets/ui_from_af/Untitled.svg), přibližně 2020 × 1143 px; procenta se vztahují k ploše rozhraní.
 - Transpirace má vlevo průvodce (32 % výšky) a hlavní okno dole; tematická okna jsou vpravo a střed zůstává volný pro strom.

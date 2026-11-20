@@ -1,7 +1,7 @@
 import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=sugar-season-ring-1';
 import { veliciny, vstupyVzorce, ohlasitChybuOken, vyhladitHodnotu } from './element_ui_okna_veliciny.js?v=light-consumption-1';
 import { zkontrolovatOkna } from './element_ui_okna_kontrola.js?v=seeds-1';
-import { createSugarStockHistory } from './sugar_stock_history.js?v=sugar-season-ring-1';
+import { createSugarStockHistory } from './sugar_stock_history.js?v=stock-history-1';
 import { simulateAnnualStocks } from '../ekologie/rocni_zasoba_cukru.js?v=annual-stocks-1';
 
 // Original embedded assets from ui_new.svg, at their exported stroke widths.
@@ -776,6 +776,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   }
   document.getElementById('btnTimeReset')?.addEventListener('click', () => {
     for (const { reset } of stocks) reset();
+    seasonControl.resetStockHistory();
   });
 
   return {
@@ -784,6 +785,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       const key = [height, woodVolume, crownArea, sugarCapacity].join('/');
       if (stocks.length && model.ready && referenceKey !== key) {
         reference = simulateAnnualStocks(model, sugarCapacity);
+        seasonControl.setStockReference(reference.sugar);
         referenceKey = key;
       }
     },
@@ -792,6 +794,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       return seasonControl.update(chapter, playbackDelta);
     },
     update(chapter) {
+      seasonControl.updateStock(chapter);
       const chapterChanged = chapter !== activeChapter;
       if (chapter !== 'intro') {
         for (const { history, valueKey } of stocks) {

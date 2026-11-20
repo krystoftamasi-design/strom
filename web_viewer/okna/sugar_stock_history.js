@@ -1,4 +1,4 @@
-import { seasonDayForPosition } from '../obdobi/beech_phenology.js?v=month-clock-1';
+import { seasonDayForPosition } from '../obdobi/beech_phenology.js?v=stock-history-1';
 
 const DAYS_IN_YEAR = 365;
 const INNER_RADIUS = 24;
@@ -35,6 +35,12 @@ export function createSugarStockHistory() {
 
   return {
     clear,
+    forEachDay(reference, callback) {
+      for (let index = 0; index < DAYS_IN_YEAR; index++) {
+        const sample = daily[index];
+        callback(sample?.day ?? index, sample?.grams ?? reference[index]?.start ?? 0, index);
+      }
+    },
     sample(position, grams) {
       if (!Number.isFinite(position) || !Number.isFinite(grams)) return;
       const rawDate = seasonDayForPosition(position) + DAYS_IN_YEAR * Math.floor(position / 4);

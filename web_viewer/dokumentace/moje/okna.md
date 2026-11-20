@@ -83,7 +83,7 @@ history:
 - Popisek: „Tvorba cukrů ≈ glukóza“.
 - Detailní text: „Rašení čerpá cukry. Na podzim se část vrací z listů.“
 - Produkce a spotřeba se zobrazují v `g/min` na jedno desetinné místo. Sezónní přírůstky vycházejí ze [společné bilance cukrů](#společná-bilance-cukrů).
-- Zásoba cukrů se zobrazuje v kilogramech u ovladatelného kruhu období pod stromem. Zásobu a kapacitu určuje [společná bilance cukrů](#společná-bilance-cukrů).
+- Kruh období pod stromem ukazuje průběh zásoby během roku a aktuální množství v kilogramech. Pro dny bez záznamu používá odhad typického roku. Při posunu doplňuje přeskočené dny mezi hodnotami před posunem a po něm. Zásobu a kapacitu určuje [společná bilance cukrů](#společná-bilance-cukrů).
 - Nejmenší zobrazovaná kladná spotřeba cukru je 0,1 g/min. Při nulové spotřebě ukazuje číslo 0,0 g/min.
 - Ovládání: červený pohyblivý konec horního pruhu funguje jako horní zarážka (strop) — produkci cukrů omezuje až od chvíle, kdy se dotkne barevného pruhu a zatlačí jej zpět; nad aktuální hodnotou produkci nemění.
 - Při automatickém běhu roku určuje dostupná zásoba, kolik jarního růstu může strom pokrýt. Když cukry nestačí, doroste menší listová plocha, která sníží tvorbu cukrů. Zmenšená plocha přetrvá do dalšího rašení. Jde o výukové znázornění oslabení.
