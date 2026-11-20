@@ -80,7 +80,6 @@ export const oknaPodleKapitol = {
       tema: 'sugar',
       strana: 'left',
       popis: 'Tvorba cukrů ≈ glukóza',
-      zasoba: { zdroj: 'cukry', jednotka: 'kg', popisek: 'Zásoba cukrů' },
       vypocet: 'glucoseGramsPerMinute',
       zobrazitVzorec: true,
       zobrazitHodnotu: true,

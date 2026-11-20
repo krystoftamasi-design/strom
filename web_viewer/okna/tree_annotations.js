@@ -1,7 +1,7 @@
-import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=sugar-focus-6';
+import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=sugar-season-ring-1';
 import { veliciny, vstupyVzorce, ohlasitChybuOken, vyhladitHodnotu } from './element_ui_okna_veliciny.js?v=light-consumption-1';
 import { zkontrolovatOkna } from './element_ui_okna_kontrola.js?v=seeds-1';
-import { createSugarStockHistory } from './sugar_stock_history.js?v=stock-season-labels-1';
+import { createSugarStockHistory } from './sugar_stock_history.js?v=sugar-season-ring-1';
 import { simulateAnnualStocks } from '../ekologie/rocni_zasoba_cukru.js?v=annual-stocks-1';
 
 // Original embedded assets from ui_new.svg, at their exported stroke widths.
@@ -266,13 +266,13 @@ function createElementUiOkno({ panel, body, reveal, toggle, model, definition })
       footer.replaceChildren(topMetric, bar, bottomMetric);
       panel.classList.add('element-ui-flow-window');
       if (hasStock) {
-        const { zdroj = 'model', hodnota, maximum, jednotka, popisek = 'zásoba' } = definition.zasoba;
+        const { hodnota, maximum, jednotka } = definition.zasoba;
         const stock = document.createElement('div');
         stock.className = 'element-ui-stock element-ui-stock--history';
         const label = document.createElement('div');
         label.className = 'chapter-metric element-ui-stock-label';
         const labelText = document.createElement('span');
-        labelText.textContent = popisek;
+        labelText.textContent = 'zásoba';
         label.append(labelText);
         const dial = document.createElement('div');
         dial.className = 'element-ui-stock-dial';
@@ -280,11 +280,8 @@ function createElementUiOkno({ panel, body, reveal, toggle, model, definition })
         metric.className = 'chapter-metric element-ui-stock-readout';
         const value = document.createElement('strong');
         const output = document.createElement('output');
-        output.dataset.stockSource = zdroj;
-        if (zdroj === 'model') {
-          output.dataset.stockValue = hodnota;
-          output.dataset.stockMaximum = maximum;
-        }
+        output.dataset.stockValue = hodnota;
+        output.dataset.stockMaximum = maximum;
         output.setAttribute('aria-label', `Zásoba – ${definition.nadpis}`);
         output.textContent = '—';
         const unit = document.createElement('span');
@@ -294,12 +291,6 @@ function createElementUiOkno({ panel, body, reveal, toggle, model, definition })
         metric.append(value);
         stock.append(label, dial);
         dial.append(metric);
-        if (definition.strana === 'left') {
-          const flows = document.createElement('div');
-          flows.className = 'element-ui-flow-metrics';
-          flows.append(topMetric, bar, bottomMetric);
-          footer.append(flows);
-        }
         footer.append(stock);
       }
     }
@@ -679,7 +670,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   let lastDomUpdate = -Infinity;
   let prevSeasonRowHidden = null;
   const barsByChapter = new Map();
-  for (const bar of shell.querySelectorAll('.element-ui-values .element-ui-balance-bar')) {
+  for (const bar of shell.querySelectorAll('.element-ui-values > .element-ui-balance-bar')) {
     const panel = bar.closest('.element-ui-okno');
     const panelChapter = panel?.dataset.chapter;
     if (!panelChapter) continue;
@@ -722,29 +713,21 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   const stocks = [];
   let reference = {};
   let referenceKey;
-  for (const output of shell.querySelectorAll('[data-stock-source]')) {
+  for (const output of shell.querySelectorAll('[data-stock-value]')) {
     const stock = output.closest('.element-ui-stock');
     const panelChapter = output.closest('.element-ui-okno')?.dataset.chapter;
     const dial = stock?.querySelector('.element-ui-stock-dial');
     if (!dial || !panelChapter) continue;
-    const isSugar = output.dataset.stockSource === 'cukry';
     const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     chart.classList.add('element-ui-stock-history');
     chart.setAttribute('viewBox', '0 0 100 100');
     chart.setAttribute('role', 'img');
-    chart.setAttribute('aria-label', `Roční průběh zásoby ${isSugar ? 'cukrů' : 'vody'} od ledna nahoře po směru hodin`);
+    chart.setAttribute('aria-label', 'Roční průběh zásoby vody od ledna nahoře po směru hodin');
     chart.innerHTML = `
       <path class="stock-history-fill" fill-rule="evenodd"/>
       <circle cx="50" cy="50" r="43" class="stock-history-capacity"/>
       <path class="stock-history-ticks" d="M50 2v7 M98 50h-7 M50 98v-7 M2 50h7"/>
       <line class="stock-history-needle"/>
-      ${isSugar ? `
-        <g class="stock-history-seasons">
-          <text x="50" y="-4">Zima</text>
-          <text transform="translate(106 50) rotate(90)">Jaro</text>
-          <text x="50" y="109">Léto</text>
-          <text transform="translate(-5 50) rotate(-90)">Podzim</text>
-        </g>` : ''}
       <circle class="stock-history-dot" r="3"/>
     `;
     dial.prepend(chart);
@@ -752,9 +735,8 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
     const needle = chart.querySelector('.stock-history-needle');
     const dot = chart.querySelector('.stock-history-dot');
     const history = createSugarStockHistory();
-    const referenceName = isSugar ? 'sugar' : 'water';
-    const valueKey = isSugar ? 'sugarReserve' : output.dataset.stockValue;
-    const maxKey = isSugar ? 'sugarCapacity' : output.dataset.stockMaximum;
+    const valueKey = output.dataset.stockValue;
+    const maxKey = output.dataset.stockMaximum;
     let lastPosition;
     let lastValue;
     let lastCapacity;
@@ -763,16 +745,16 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       const position = model.seasonPosition;
       const value = model[valueKey];
       const capacity = model[maxKey];
-      const guide = reference[referenceName];
+      const guide = reference.water;
       if (!force && lastPosition === position && lastValue === value && lastCapacity === capacity && lastReference === guide) return;
       lastPosition = position;
       lastValue = value;
       lastCapacity = capacity;
       lastReference = guide;
       const available = Number.isFinite(value) && Number.isFinite(capacity) && capacity > 0;
-      const displayed = available ? stockNumber.format(value / (isSugar ? 1000 : 1)) : '—';
+      const displayed = available ? stockNumber.format(value) : '—';
       if (output.value !== displayed) output.value = displayed;
-      const geometry = history.geometry(capacity, guide, isSugar);
+      const geometry = history.geometry(capacity, guide);
       fill.setAttribute('d', geometry?.path ?? '');
       needle.style.visibility = geometry ? 'visible' : 'hidden';
       dot.style.visibility = needle.style.visibility;

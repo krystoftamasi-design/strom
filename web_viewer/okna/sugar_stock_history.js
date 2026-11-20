@@ -59,9 +59,10 @@ export function createSugarStockHistory() {
       current = { date, day, grams };
       recordDay(dayIndex, day, grams);
     },
-    geometry(capacity, reference = [], extendNeedle = false) {
+    geometry(capacity, reference = []) {
       if (!current || !Number.isFinite(capacity) || capacity <= 0) return null;
       const radius = grams => INNER_RADIUS + (OUTER_RADIUS - INNER_RADIUS) * Math.max(0, Math.min(1, grams / capacity));
+      const angle = current.day / DAYS_IN_YEAR * 360;
       if (cachedCapacity !== capacity || cachedReference !== reference) {
         coordinates = [];
         cachedCapacity = capacity;
@@ -76,8 +77,8 @@ export function createSugarStockHistory() {
       const dot = coordinates[Math.floor(current.day)].split(' ');
       return {
         path: `M${coordinates.join('L')}Z${innerEdge}`,
-        angle: current.day / DAYS_IN_YEAR * 360,
-        needle: [...(extendNeedle ? point(current.day, INNER_RADIUS) : dot), ...point(current.day, OUTER_RADIUS + 8)],
+        angle,
+        needle: [...dot, ...point(current.day, OUTER_RADIUS + 8)],
         dot,
       };
     },

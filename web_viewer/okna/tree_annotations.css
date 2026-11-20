@@ -154,3 +154,21 @@ body[data-chapter="photosynthesis"] .tree-overlay .season-center-tick {
 body.scene-night .tree-overlay .season-center-tick {
   background: #b2ff7c;
 }
+
+.tree-overlay .season-sugar-stock {
+  position: absolute;
+  left: var(--season-ring-marker-x, 50%);
+  top: clamp(0px, var(--stock-label-top), calc(100% - clamp(42px, 6vh, 64px)));
+  translate: -50% 0;
+  z-index: 2;
+  color: var(--ui-ink);
+  font: 500 clamp(11px, 1.05vw, 17px)/1.25 var(--ui-font-text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tree-overlay .season-sugar-stock output {
+  margin-left: 0.4em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

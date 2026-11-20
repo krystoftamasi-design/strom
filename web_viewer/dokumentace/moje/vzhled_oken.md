@@ -33,7 +33,7 @@ history:
 - Tematická okna Fotosyntézy používají návrh z Affinity. Vedle nadpisu je malované tlačítko +/−. Pod záhlavím jsou dva řádky s popiskem vlevo a hodnotou s jednotkou vpravo. Mezi řádky leží dvojitý vodorovný pruh s texturou z Affinity, vysoký přibližně 34 až 45 px (horní a dolní kolej oddělená mezerou 2 až 3 px).
 - Podklad obou kolejí je ve dne tmavě modrý (`#151d3a`) a v noci světlejší (`#a3adc6`). Horní kolej zobrazuje horní údaj s barvou tématu, dolní kolej dolní údaj ve světlejším odstínu; oba tahy jsou samostatné a nepřekrývají se. U kyslíku, CO₂ a cukrů je nahoře produkce (`p`) a dole spotřeba (`s`), na škále 0 až maximum modelu pro plnou korunu. U vody patří horní řádek dostupnosti a dolní spotřebě (`s`); u světla patří horní řádek dostupnosti a dolní spotřebě (`s`). Škála vody odpovídá rozsahu dostupnosti vody (nejméně základnímu odparu) a škála světla je 0 až 100 %. Ovládání dostupnosti světla má viditelný úchyt, rozšířenou plochu a viditelný klávesnicový fokus.
 - Pruhy mají zrcadlové koncovky. U upravitelných hodnot (dostupnost Světla a stropy Cukrů a Vody) nahrazuje horní pravou tmavou koncovku červený pohyblivý konec baru (`#ff1700`) se symbolem `−`, který lze táhnout myší i dotykem po celé délce horní koleje (0 až 100 %) a ovládat klávesnicí s viditelným fokusem. Při hodnotě zaokrouhlené na nulu zůstává písmenová značka na začátku pruhu a výplň daného toku má nulovou délku. Úchyt Světla ukazuje ruční nastavení a zůstává na místě i při změnách denního světla. V automatickém režimu je vpravo. Lze jej ovládat i z nulové polohy.
-- Zásoba vody je vedle pruhů v kompaktním sloupci. Zásoba cukrů má větší kruhový graf široký 88 až 136 px podle dostupného místa. Nad kruhem je popisek „Zásoba cukrů“, uprostřed aktuální množství v kg. Kruhový graf ukazuje roční průběh od ledna nahoře po směru hodin. Vnější okraj označuje kapacitu, ryska s tečkou aktuální den a hodnotu. U cukrů vede tmavá ryska nad výplní až k vnitřnímu okraji. U značek jsou popisky Zima nahoře, Jaro vpravo, Léto dole a Podzim vlevo.
+- Zásoba vody je vedle pruhů v kompaktním sloupci.
 
 ### Obecný obsah
 
@@ -49,9 +49,10 @@ history:
 
 - V Transpiraci a Semenaci je uprostřed obrazovky velký nápis „soon ....“ písmem Nohemi Light. Obsah za ním je silně rozostřený a mírně ztmavený, menu zůstává ostré.
 
-- Fotosyntéza má vlevo samostatný nadpis kapitoly a pod ním samostatné posuvné okno Cukry. Pruhy a kruhový graf mají vlastní výšku. Ovládání času je pod touto plochou a datum u levého spodního okraje.
+- Fotosyntéza má vlevo samostatný nadpis kapitoly a pod ním samostatné posuvné okno Cukry. Ovládání času je pod touto plochou a datum u levého spodního okraje.
 - V Období jsou vlevo samostatný nadpis a průvodce. Kruh ročních období a ovládání času zůstávají u stromu.
 - Kruh období má krátké štětcové rysky mezi úseky. Pevná ryska dole je výrazná plná zelená čára ve středu obrazovky (50 %) v ose stromu; ve Fotosyntéze je široká 16 px. Začátek každého úseku míjí pevnou rysku v den začátku období. V tu chvíli se úsek i jeho popisek zbarví světle zeleně.
+- Ve Fotosyntéze vede uvnitř kruhu období oranžový pruh. Jeho délka vyjadřuje podíl aktuální zásoby cukrů na kapacitě a začátek drží u pevné rysky. Pod kruhem je množství v kilogramech.
 
 - Aktuální vzor oken: Transpirace; původní grafický podklad: [podklad rozhraní](../../web_assets/ui_from_af/Untitled.svg), přibližně 2020 × 1143 px; procenta se vztahují k ploše rozhraní.
 - Transpirace má vlevo průvodce (32 % výšky) a hlavní okno dole; tematická okna jsou vpravo a střed zůstává volný pro strom.
@@ -68,7 +69,7 @@ history:
 - Pravý sloupec začíná na 52 % a má šířku 44 %; okna Transpirace mají horní okraje 26 / 46 / 70 % a výšku 17 %.
 - Hlavní okno: levý okraj 4 %, horní 65 %, šířka 44 %, výška 24 %; minimální výška oken se ruší. Odsazení obsahu je 12 px, tematický tah má šířku 5 px a hlavní 6 px. Tematický detail má nad sebou mezeru 8 px.
 - Používá se společná typografická škála pro úzkou obrazovku, bez výjimek podle délky nadpisu.
-- Vzorce i přehledy vstupů se mohou zalomit. Ve Fotosyntéze začíná pravý sloupec v úrovni okna Cukry a detail se otevírá pod pruhy. Kruh zásoby cukrů je pod pruhy. Jemný obrys písma pomáhá oddělit text od kresby stromu.
+- Vzorce i přehledy vstupů se mohou zalomit. Ve Fotosyntéze začíná pravý sloupec v úrovni okna Cukry a detail se otevírá pod pruhy. Jemný obrys písma pomáhá oddělit text od kresby stromu.
 
 ### Písmo
 

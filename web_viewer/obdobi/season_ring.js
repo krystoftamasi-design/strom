@@ -23,7 +23,13 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   document.documentElement.style.setProperty('--season-ring-marker-x', markerPosition);
   centerTick.hidden = true;
   centerTick.setAttribute('aria-hidden', 'true');
-  document.querySelector('.chapter-panel').append(centerTick);
+  const stockReadout = document.createElement('div');
+  stockReadout.className = 'season-sugar-stock';
+  stockReadout.hidden = true;
+  stockReadout.innerHTML = '<span>Zásoba cukrů</span> <output aria-label="Zásoba cukrů" aria-live="off"></output>';
+  const stockValue = stockReadout.querySelector('output');
+  const stockNumber = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 });
+  document.querySelector('.chapter-panel').append(centerTick, stockReadout);
   const viewProjection = new THREE.Matrix4();
   function rotationForDate(position) {
     camera.updateMatrixWorld();
@@ -116,6 +122,48 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
        diffuseColor.a *= roundedCoverage;`);
   };
   group.add(new THREE.Mesh(geometry, material));
+
+  // Keep the stock scale anchored at the date marker while seasons rotate around it.
+  const stockRing = new THREE.Group();
+  stockRing.name = 'SugarStockRing';
+  stockRing.position.y = 0.03;
+  stockRing.visible = false;
+  group.add(stockRing);
+  const stockSegments = 128;
+  const stockGeometry = new THREE.RingGeometry(radius - 1.05, radius - 0.66, stockSegments, 1, -QUARTER);
+  stockGeometry.rotateX(-QUARTER);
+  const stockTrack = new THREE.Mesh(stockGeometry, new THREE.MeshBasicMaterial({
+    color: 0x9c6a2c, opacity: 0.3, transparent: true, depthWrite: false, toneMapped: false,
+  }));
+  const stockFill = new THREE.Mesh(stockGeometry.clone(), new THREE.MeshBasicMaterial({
+    color: 0xff9700, toneMapped: false,
+  }));
+  stockFill.name = 'SugarStockFill';
+  stockFill.position.y = 0.01;
+  stockFill.geometry.setDrawRange(0, 0);
+  stockRing.add(stockTrack, stockFill);
+  const stockLabelPoint = new THREE.Vector3();
+
+  function updateStock(chapter, position) {
+    const reserve = model.sugarReserve;
+    const capacity = model.sugarCapacity;
+    const visible = chapter === 'photosynthesis' && model.ready
+      && Number.isFinite(reserve) && Number.isFinite(capacity) && capacity > 0;
+    stockRing.visible = visible;
+    stockReadout.hidden = !visible;
+    if (!visible) return;
+
+    const fraction = THREE.MathUtils.clamp(reserve / capacity, 0, 1);
+    stockFill.geometry.setDrawRange(0, Math.round(fraction * stockSegments) * 6);
+    const relativeAngle = (position - 0.5) * QUARTER;
+    stockRing.rotation.y = relativeAngle;
+    const front = group.rotation.y + relativeAngle;
+    const labelRadius = radius + 2.2;
+    stockLabelPoint.set(Math.sin(front) * labelRadius, elevation, Math.cos(front) * labelRadius).project(camera);
+    stockReadout.style.setProperty('--stock-label-top', `${(1 - stockLabelPoint.y) * 50}%`);
+    const displayed = `${stockNumber.format(reserve / 1000)} kg`;
+    if (stockValue.value !== displayed) stockValue.value = displayed;
+  }
 
   const tickMaterial = new THREE.MeshBasicMaterial({
     map: brush, transparent: true, alphaTest: 0.025,
@@ -329,6 +377,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
         const position = chapter === 'intro' ? model.seasonPosition : timeline.position;
         group.rotation.y = rotationForDate(position);
       }
+      updateStock(chapter, timeline.position);
       labels.forEach(label => { label.material.opacity = 1; });
       return advanced;
     }
