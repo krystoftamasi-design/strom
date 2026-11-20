@@ -142,23 +142,52 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const stockOuterRadius = radius - 0.57;
   const stockGeometry = new THREE.RingGeometry(stockInnerRadius, stockOuterRadius, stockSegments, 1);
   stockGeometry.rotateX(-QUARTER);
-  const stockTrack = new THREE.Mesh(stockGeometry, new THREE.MeshBasicMaterial({
-    color: 0x9c6a2c, opacity: 0.3, transparent: true, depthWrite: false, toneMapped: false,
-  }));
-  const stockFill = new THREE.Mesh(stockGeometry.clone(), new THREE.MeshBasicMaterial({
-    color: 0xff9700, toneMapped: false,
-  }));
+  const stockInk = new THREE.MeshBasicMaterial({ color: 0x151d3a, toneMapped: false });
+  const stockOutline = new THREE.Mesh(
+    new THREE.RingGeometry(stockOuterRadius - 0.035, stockOuterRadius + 0.035, 128),
+    stockInk,
+  );
+  stockOutline.rotation.x = -QUARTER;
+  const stockDateAngle = { value: 0 };
+  const stockFillMaterial = new THREE.MeshBasicMaterial({
+    color: 0xff9700, transparent: true, depthWrite: false, toneMapped: false,
+  });
+  stockFillMaterial.onBeforeCompile = shader => {
+    shader.uniforms.uStockDateAngle = stockDateAngle;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vStockXZ;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStockXZ = position.xz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>',
+        '#include <common>\nvarying vec2 vStockXZ;\nuniform float uStockDateAngle;')
+      .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+        // Same stops as the stock window's conic mask: transparent through
+        // 45 degrees after the date marker, then rising to opaque before it.
+        float stockSweep = mod(atan(vStockXZ.x, vStockXZ.y) - uStockDateAngle, PI2);
+        float stockGap = PI * 0.25;
+        diffuseColor.a *= clamp((stockSweep - stockGap) / (PI2 - stockGap), 0.0, 1.0);`);
+  };
+  const stockFill = new THREE.Mesh(stockGeometry, stockFillMaterial);
   stockFill.name = 'SugarStockFill';
   stockFill.position.y = 0.01;
   stockGeometry.computeBoundingSphere();
-  stockFill.geometry.boundingSphere = stockGeometry.boundingSphere.clone();
-  const stockPositions = stockFill.geometry.getAttribute('position');
+  const stockPositions = stockGeometry.getAttribute('position');
   stockPositions.setUsage(THREE.DynamicDrawUsage);
-  const stockMarker = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshBasicMaterial({
-    color: 0xff9700, toneMapped: false,
-  }));
+  const stockCursor = new THREE.Group();
+  const needleTip = stockOuterRadius + 0.36;
+  const needleWidth = 0.12;
+  const stockNeedle = new THREE.Mesh(
+    new THREE.CapsuleGeometry(needleWidth / 2, needleTip - stockInnerRadius - needleWidth, 4, 8),
+    stockInk,
+  );
+  stockNeedle.name = 'SugarStockNeedle';
+  stockNeedle.rotation.x = QUARTER;
+  stockNeedle.position.set(0, 0.07, (stockInnerRadius + needleTip) / 2);
+  const stockMarker = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), stockInk);
   stockMarker.name = 'SugarStockMarker';
-  stockRing.add(stockTrack, stockFill, stockMarker);
+  stockMarker.position.y = 0.08;
+  stockCursor.add(stockNeedle, stockMarker);
+  stockRing.add(stockOutline, stockFill, stockCursor);
   const stockLabelPoint = new THREE.Vector3();
 
   function stockRadius(grams, capacity) {
@@ -201,8 +230,9 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
       lastCapacity = capacity;
     }
     const dateAngle = (position - 0.5) * QUARTER;
-    const currentRadius = stockRadius(reserve, capacity);
-    stockMarker.position.set(Math.sin(dateAngle) * currentRadius, 0.08, Math.cos(dateAngle) * currentRadius);
+    stockDateAngle.value = angleDifference(dateAngle);
+    stockCursor.rotation.y = stockDateAngle.value;
+    stockMarker.position.z = stockRadius(reserve, capacity);
     const front = group.rotation.y + dateAngle;
     const labelRadius = radius + 2.2;
     stockLabelPoint.set(Math.sin(front) * labelRadius, elevation, Math.cos(front) * labelRadius).project(camera);
@@ -421,6 +451,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
         lightInk = nextLightInk;
         activeSeason = model.season;
         ink.set(lightInk ? 0xf2f3e9 : 0x171813);
+        stockInk.color.set(lightInk ? 0xf2f3e9 : 0x151d3a);
         activeInk.set(lightInk ? 0xb2ff7c : 0x52a52e);
         activeIndex.value = SEASONS.indexOf(activeSeason);
         labels.forEach(label => label.userData.draw());
