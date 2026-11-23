@@ -28,7 +28,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const stockReadout = document.createElement('div');
   stockReadout.className = 'season-sugar-stock';
   stockReadout.hidden = true;
-  stockReadout.innerHTML = '<span>Zásoba cukrů</span> <output aria-label="Zásoba cukrů" aria-live="off"></output>';
+  stockReadout.innerHTML = '<output aria-label="Zásoba cukrů" aria-live="off"></output>';
   const stockValue = stockReadout.querySelector('output');
   const stockNumber = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 });
   document.querySelector('.chapter-panel').append(centerTick, stockReadout);
@@ -138,16 +138,12 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   stockRing.visible = false;
   group.add(stockRing);
   const stockSegments = 365;
-  const stockInnerRadius = radius - 1.8;
-  const stockOuterRadius = radius - 0.57;
+  const stockInnerRadius = radius - 1.65;
+  // The textured season ring itself acts as the outer capacity boundary.
+  const stockOuterRadius = radius - 0.12;
   const stockGeometry = new THREE.RingGeometry(stockInnerRadius, stockOuterRadius, stockSegments, 1);
   stockGeometry.rotateX(-QUARTER);
   const stockInk = new THREE.MeshBasicMaterial({ color: 0x151d3a, toneMapped: false });
-  const stockOutline = new THREE.Mesh(
-    new THREE.RingGeometry(stockOuterRadius - 0.035, stockOuterRadius + 0.035, 128),
-    stockInk,
-  );
-  stockOutline.rotation.x = -QUARTER;
   const stockDateAngle = { value: 0 };
   const stockFillMaterial = new THREE.MeshBasicMaterial({
     color: 0xff9700, transparent: true, depthWrite: false, toneMapped: false,
@@ -174,7 +170,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const stockPositions = stockGeometry.getAttribute('position');
   stockPositions.setUsage(THREE.DynamicDrawUsage);
   const stockCursor = new THREE.Group();
-  const needleTip = stockOuterRadius + 0.36;
+  const needleTip = stockOuterRadius + 0.28;
   const needleWidth = 0.12;
   const stockNeedle = new THREE.Mesh(
     new THREE.CapsuleGeometry(needleWidth / 2, needleTip - stockInnerRadius - needleWidth, 4, 8),
@@ -187,8 +183,10 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   stockMarker.name = 'SugarStockMarker';
   stockMarker.position.y = 0.08;
   stockCursor.add(stockNeedle, stockMarker);
-  stockRing.add(stockOutline, stockFill, stockCursor);
+  stockRing.add(stockFill, stockCursor);
   const stockLabelPoint = new THREE.Vector3();
+  let lastLabelLeft = '';
+  let lastLabelTop = '';
 
   function stockRadius(grams, capacity) {
     const fraction = THREE.MathUtils.clamp(grams / capacity, 0, 1);
@@ -233,10 +231,23 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
     stockDateAngle.value = angleDifference(dateAngle);
     stockCursor.rotation.y = stockDateAngle.value;
     stockMarker.position.z = stockRadius(reserve, capacity);
-    const front = group.rotation.y + dateAngle;
-    const labelRadius = radius + 2.2;
-    stockLabelPoint.set(Math.sin(front) * labelRadius, elevation, Math.cos(front) * labelRadius).project(camera);
-    stockReadout.style.setProperty('--stock-label-top', `${(1 - stockLabelPoint.y) * 50}%`);
+    // Lock the kg readout directly beside the 3D marker dot on the needle.
+    group.updateMatrixWorld(true);
+    stockMarker.getWorldPosition(stockLabelPoint).project(camera);
+    const inFront = stockLabelPoint.z > -1 && stockLabelPoint.z < 1;
+    stockReadout.hidden = !inFront;
+    if (inFront) {
+      const nextLeft = `${((stockLabelPoint.x + 1) * 50).toFixed(2)}%`;
+      const nextTop = `${((1 - stockLabelPoint.y) * 50).toFixed(2)}%`;
+      if (nextLeft !== lastLabelLeft) {
+        lastLabelLeft = nextLeft;
+        stockReadout.style.setProperty('--stock-label-left', nextLeft);
+      }
+      if (nextTop !== lastLabelTop) {
+        lastLabelTop = nextTop;
+        stockReadout.style.setProperty('--stock-label-top', nextTop);
+      }
+    }
     const displayed = `${stockNumber.format(reserve / 1000)} kg`;
     if (stockValue.value !== displayed) stockValue.value = displayed;
   }
