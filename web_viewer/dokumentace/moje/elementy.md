@@ -132,6 +132,12 @@ Definice spojení
 - Fotony používají tři varianty žlutého ručního tahu a natáčejí se podle směru letu.
 - Při plném osvětlení se vysílají až čtyři fotony za sekundu modelového času.
 
+### Detail listu ve Fotosyntéze
+
+- Kamera při vstupu přibližně za 0,8 s přeletí k samostatnému 3D listu u okraje koruny. List je natočený čelem k výchozímu pohledu. Pohyb ukazatele, dotyk nebo kolečko přelet přeruší. Při omezeném pohybu se detail otevře ihned.
+- Koruna a kmen v detailu ustoupí. Ve střední žilce a třech párech postranních žilek proudí dovnitř modrá voda a ven oranžový cukr. Žilky reagují na stejná okna a podmínky proudění jako linky na stromě.
+- Fotony, O₂ a CO₂ přejdou k listu a zmenší se jejich velikost i dolet. Při oddálení se vrátí měřítko celého stromu a krok oddálení plynule zrychlí.
+
 ### Růst listů
 
 - Nové listy při jarním rašení vyraší v jedné skupině a společně se rozvinou, i po rychlém posunu přes jaro. Pokud cukry pokryjí jen část koruny, vyberou se listy od konce pořadí opadu. Jako první se tedy do výběru počítají ty, které na podzim opadly poslední.

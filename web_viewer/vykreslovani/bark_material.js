@@ -53,6 +53,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       uSceneIllumination: uniforms.uSceneIllumination || { value: 1 },
       uMoonDirection: uniforms.uMoonDirection || { value: new THREE.Vector3(0, 1, 0) },
       uMoonIntensity: uniforms.uMoonIntensity || { value: 0 },
+      uLeafFocusStrength: uniforms.uLeafFocusStrength || { value: 0 },
+      uLeafFocusBgColor: uniforms.uLeafFocusBgColor || { value: new THREE.Color() },
       uWaterSurface: water
     });
     shader.vertexShader = `
@@ -79,6 +81,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       uniform float uSceneIllumination;
       uniform vec3 uMoonDirection;
       uniform float uMoonIntensity;
+      uniform float uLeafFocusStrength;
+      uniform vec3 uLeafFocusBgColor;
       uniform vec3 uBarkShadow;
       uniform vec3 uBarkLit;
       uniform vec4 uWaterSurface;
@@ -168,6 +172,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
         outgoingLight = mix(outgoingLight, vec3(0.01, 0.08, 0.24), coverage * 0.12);
         outgoingLight += vec3(0.025, 0.43, 1.0) * emission * uWaterSurface.y * coverage;
       }
+      if (uLeafFocusStrength >= 1.0) discard;
+      outgoingLight = mix(outgoingLight, uLeafFocusBgColor, uLeafFocusStrength);
     `);
   };
   return material;

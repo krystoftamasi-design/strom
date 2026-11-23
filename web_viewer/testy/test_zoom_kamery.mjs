@@ -18,9 +18,15 @@ for (const pixelRatio of [0.8, 1, 1.25, 2]) {
   controls.maxDistance = 140;
   const wheel = deltaY => listeners.wheel({ deltaY, preventDefault() {} });
   wheel(-100);
-  assert.ok(camera.position.length() > 17 && camera.position.length() < 50, `zoom in at pixel ratio ${pixelRatio}`);
+  const zoomedIn = camera.position.length();
+  assert.ok(zoomedIn > 17 && zoomedIn < 50, `zoom in at pixel ratio ${pixelRatio}`);
   wheel(100);
   assert.ok(Math.abs(camera.position.length() - 50) < 1e-8, `zoom out at pixel ratio ${pixelRatio}`);
+  controls.zoomOutFactor = () => 2.6;
+  wheel(-100);
+  assert.ok(Math.abs(camera.position.length() - zoomedIn) < 1e-8);
+  wheel(100);
+  assert.ok(camera.position.length() > 50, `accelerated zoom out at pixel ratio ${pixelRatio}`);
   controls.dispose();
 }
 console.log('PASS: wheel zoom stays gradual at different pixel ratios.');

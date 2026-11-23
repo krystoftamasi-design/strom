@@ -277,6 +277,40 @@ console.log('\nTEST 4: Particle Pool Stability (Extended Simulation)');
   }
 }
 
+console.log('\nTEST 5: Live particles follow the detail focus while paused');
+{
+  const reaction = new THREE.Vector3(4, 17, -1);
+  const leaf = new THREE.Vector3(8, 18, 2);
+  const sys = new PhotolysisSystem({
+    THREE, getReactionPoint: () => reaction,
+    getSunPosition: target => target.copy(reaction).add(new THREE.Vector3(0, 45, 0)),
+    photonsPerSecond: 12
+  });
+  for (let frame = 0; frame < 35; frame++) sys.update(0.1);
+  const samples = [sys.photonPool, sys.bubblePool, sys.carbonPool]
+    .map(pool => pool.find(particle => particle.active));
+  assert(samples.every(Boolean), 'Each stream has a running particle before zoom');
+  const widePositions = samples.map(({ mesh }) => mesh.getWorldPosition(new THREE.Vector3()));
+  const counts = [sys.totalPhotonsAbsorbed, sys.totalOxygenProduced, sys.totalCarbonDioxideAbsorbed];
+  sys.setDetailFocus(0.5, leaf);
+  const halfway = new THREE.Vector3().lerpVectors(reaction, leaf, 0.5);
+  assert(sys.photonGroup.localToWorld(reaction.clone()).distanceTo(halfway) < 1e-8,
+    'The reaction point follows a partial blend');
+  sys.setDetailFocus(1, leaf);
+  samples.forEach(({ mesh, active }, index) => {
+    assert(active && mesh.parent.localToWorld(reaction.clone()).distanceTo(leaf) < 1e-8,
+      'Active particle stream moves to the leaf');
+    assert(mesh.getWorldPosition(new THREE.Vector3()).distanceTo(leaf)
+      < widePositions[index].distanceTo(reaction) * 0.1, 'The detail shortens the particle path');
+  });
+  assert(samples[0].mesh.getWorldScale(new THREE.Vector3()).x < 0.1, 'The detail reduces sprite size');
+  sys.setDetailFocus(0);
+  assert(samples.every(({ mesh }, index) => mesh.getWorldPosition(new THREE.Vector3()).distanceTo(widePositions[index]) < 1e-8),
+    'Zooming back restores the same in-flight positions');
+  assert(counts[0] === sys.totalPhotonsAbsorbed && counts[1] === sys.totalOxygenProduced
+    && counts[2] === sys.totalCarbonDioxideAbsorbed, 'Zoom has no effect on reaction counts');
+}
+
 console.log('\n================================================================');
 console.log(`🎉 ALL ${passedTests}/${totalTests} ASSERTIONS PASSED SUCCESSFULLY!`);
 console.log('================================================================');

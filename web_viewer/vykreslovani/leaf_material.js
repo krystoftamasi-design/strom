@@ -224,12 +224,15 @@ const alphaDeclarations = `
   uniform float uLeafType;
   uniform float uAlphaMode;
   uniform float uLeafAlphaStrength;
+  uniform float uLeafFocusStrength;
   uniform float uLeafDepth;
   varying vec2 vLeafUv;
   varying float vLeafFallProgress;
   varying float vLeafAirborne;
 `;
 const alphaFragment = `
+  if (uLeafFocusStrength > 0.0 && (uLeafFocusStrength >= 1.0
+    || rand(gl_FragCoord.xy) < uLeafFocusStrength)) discard;
   if (vLeafFallProgress >= 0.999) discard;
   float leafFade = 1.0 - vLeafFallProgress;
   if (uLeafDepth < 0.5 && uAlphaMode > 1.5) {
@@ -273,6 +276,7 @@ function addAlpha(shader, type, reference, uniforms, depth = false) {
   shader.uniforms.uLeafType = { value: type };
   shader.uniforms.uAlphaMode = uniforms.uAlphaMode;
   shader.uniforms.uLeafAlphaStrength = uniforms.uLeafAlphaStrength;
+  shader.uniforms.uLeafFocusStrength = uniforms.uLeafFocusStrength || { value: 0 };
   shader.uniforms.uLeafDepth = { value: depth ? 1 : 0 };
   shader.vertexShader = 'varying vec2 vLeafUv;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLeafUv = uv;');
   shader.fragmentShader = alphaDeclarations + shader.fragmentShader;

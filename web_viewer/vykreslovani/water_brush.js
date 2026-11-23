@@ -17,6 +17,7 @@ export async function createWaterBrushMaterial(loader, uniforms) {
     uStrokeLength: { value: 4.0 },
     uHighlightColor: { value: new THREE.Color(0x248cff) },
     uFlowDirection: { value: 1.0 },
+    uFocusOpacity: { value: 1.0 },
     uWidthScale: { value: 1.0 },
     uFlowCutoff: { value: -1000000.0 },
     uFlowRevealBottom: { value: 0.0 }
@@ -63,6 +64,7 @@ export async function createWaterBrushMaterial(loader, uniforms) {
       uniform float uGlow;
       uniform float uSelected;
       uniform float uOpacity;
+      uniform float uFocusOpacity;
       uniform vec3 uColor;
       uniform vec3 uHighlightColor;
       uniform float uFlowDirection;
@@ -87,7 +89,7 @@ export async function createWaterBrushMaterial(loader, uniforms) {
           uFlowRevealBottom
         );
         float selectionAlpha = mix(1.0, 0.75 + 0.25 * vSelectionPulse, uSelected);
-        float alpha = stroke * uOpacity * remainingFlow * selectionAlpha;
+        float alpha = stroke * uOpacity * uFocusOpacity * remainingFlow * selectionAlpha;
         if (alpha < 1.0 / 255.0) discard;
         float pulse = sin(vFlowDistance * 3.0 - uTime * 2.2 * uFlowDirection) * 0.5 + 0.5;
         float highlight = pow(pulse, 3.5) * clamp(uGlow, 0.0, 2.5) * 0.55;

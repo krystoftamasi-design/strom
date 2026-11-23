@@ -597,7 +597,8 @@ class OrbitControls extends EventDispatcher {
 
 			if ( scope.object.isPerspectiveCamera || scope.object.isOrthographicCamera ) {
 
-				scale /= dollyScale;
+				const factor = dollyScale < 1 ? scope.zoomOutFactor?.() ?? 1 : 1;
+				scale /= Math.pow( dollyScale, factor );
 
 			} else {
 
