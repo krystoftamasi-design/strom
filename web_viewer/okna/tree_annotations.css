@@ -151,10 +151,6 @@ body[data-chapter="photosynthesis"] .tree-overlay .season-center-tick {
   width: 16px;
 }
 
-body[data-chapter="photosynthesis"] .tree-overlay :is(.season-center-tick, .season-sugar-stock) {
-  opacity: calc(1 - var(--leaf-focus, 0));
-}
-
 body.scene-night .tree-overlay .season-center-tick {
   background: #b2ff7c;
 }

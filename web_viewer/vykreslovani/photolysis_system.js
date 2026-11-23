@@ -26,8 +26,6 @@ export class PhotolysisSystem {
     this.oxygenGroup = options.oxygenGroup || new this.THREE.Group();
     this.reactionOrb = options.reactionOrb || null;
     this.carbonGroup = options.carbonGroup || this.oxygenGroup;
-    this.detailGroups = new Set([this.photonGroup, this.oxygenGroup, this.carbonGroup]);
-    this.detailBlend = 0;
     this.getFrontDirection = options.getFrontDirection || (() => this._zAxis);
     this.totalCarbonDioxideEmitted = 0;
     this.totalCarbonDioxideAbsorbed = 0;
@@ -178,29 +176,6 @@ export class PhotolysisSystem {
   setBubbleSpawnDistance(distance) {
     if (!Number.isFinite(distance)) return;
     this.bubbleSpawnDistance = Math.max(0, distance);
-  }
-
-  setDetailFocus(blend, leafCenter) {
-    if (blend === 0 && this.detailBlend === 0) return;
-    this.detailBlend = blend;
-    const scale = this.THREE.MathUtils.lerp(1, 0.085, blend);
-    const reaction = this.getReactionPoint();
-    // Keep the simulation in tree coordinates so existing particles follow
-    // the transition, even when time is paused.
-    for (const group of this.detailGroups) {
-      group.scale.setScalar(scale);
-      group.position.copy(reaction).lerp(leafCenter || reaction, blend)
-        .addScaledVector(reaction, -scale);
-    }
-    for (const photon of this.photonPool) {
-      if (photon.active) this._positionPhoton(photon);
-    }
-  }
-
-  _positionPhoton(photon) {
-    const nearStreamRatio = Math.min(1, this.streamDistance / photon.distance);
-    const travel = (1 - photon.progress) * this.THREE.MathUtils.lerp(1, nearStreamRatio, this.detailBlend);
-    photon.mesh.position.lerpVectors(photon.target, photon.origin, travel);
   }
 
   // Computes the current 3D origin point of incoming photons based on Sun vector
@@ -455,7 +430,7 @@ export class PhotolysisSystem {
     p.speed = this.photonSpeed;
     p.active = true;
 
-    this._positionPhoton(p);
+    p.mesh.position.copy(p.origin);
     p.mesh.visible = true;
 
     this.totalPhotonsEmitted++;
@@ -654,7 +629,7 @@ export class PhotolysisSystem {
         p.mesh.visible = false;
         this._onPhotonCollision();
       } else {
-        this._positionPhoton(p);
+        p.mesh.position.lerpVectors(p.origin, p.target, p.progress);
         if (camera) {
           this._vDir.copy(p.target).sub(p.origin).transformDirection(camera.matrixWorldInverse);
           p.mesh.material.rotation = Math.atan2(this._vDir.y, this._vDir.x);

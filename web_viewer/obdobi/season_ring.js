@@ -16,8 +16,6 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   group.name = 'SeasonRing';
   group.position.y = elevation;
   group.visible = false;
-  let ringOpacity = 1;
-  let ringChapter = 'intro';
   scene.add(group);
   const timeline = createSeasonTimeline(model);
   const centerTick = document.createElement('span');
@@ -424,20 +422,6 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
     group,
     get isSeeking() { return Boolean(drag) || wheelRemaining > 0; },
     updateStock,
-    setDetailFocus(blend) {
-      const opacity = 1 - blend;
-      if (opacity === ringOpacity) return;
-      ringOpacity = opacity;
-      group.visible = ringChapter !== 'intro' && opacity > 0;
-      interactive = ringChapter !== 'intro' && opacity >= 0.5;
-      const fading = opacity !== 1;
-      if (stockInk.transparent !== fading) {
-        stockInk.transparent = fading;
-        stockInk.needsUpdate = true;
-      }
-      material.opacity = stockFillMaterial.opacity = stockInk.opacity = opacity;
-      labels.forEach(label => { label.material.opacity = opacity; });
-    },
     setStockReference(reference) {
       stockReference = reference;
       stockNeedsRedraw = true;
@@ -472,15 +456,15 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
         activeIndex.value = SEASONS.indexOf(activeSeason);
         labels.forEach(label => label.userData.draw());
       }
-      ringChapter = chapter;
-      group.visible = chapter !== 'intro' && ringOpacity > 0;
-      centerTick.hidden = chapter === 'intro';
-      interactive = chapter !== 'intro' && ringOpacity >= 0.5;
+      group.visible = chapter !== 'intro';
+      centerTick.hidden = !group.visible;
+      interactive = chapter !== 'intro';
       if (!drag) {
         // No snapping or settling after a drag: keep the selected exact angle.
         const position = chapter === 'intro' ? model.seasonPosition : timeline.position;
         group.rotation.y = rotationForDate(position);
       }
+      labels.forEach(label => { label.material.opacity = 1; });
       return advanced;
     }
   };
