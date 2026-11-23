@@ -29,4 +29,4 @@
 # Projektové skilly a pravidla
 
 - Styl kódu a minimalismus hlídá pravidlo `.agents/rules/ponytail.md` (skill `ponytail` + `ponytail-audit`, `ponytail-debt`, `ponytail-review`).
-- Podrobné postupy jsou v `.agents/skills/` (načítají se podle potřeby): `ponytail`, `frontend-design`, `web-component-design`, `strom-kapitola`, `strom-docs`, `unisal-attention`.
+- Podrobné postupy jsou v `.agents/skills/` (načítají se podle potřeby): `info` (spouštěč `%info`), `ponytail`, `frontend-design`, `web-component-design`, `strom-kapitola`, `strom-docs`, `unisal-attention`.
