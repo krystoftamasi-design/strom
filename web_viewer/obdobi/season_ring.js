@@ -155,7 +155,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const stockFillMaterial = new THREE.MeshBasicMaterial({
     color: 0xff9700, transparent: true, depthWrite: false, toneMapped: false,
   });
-  stockFillMaterial.customProgramCacheKey = () => 'sugar_stock_brush_1';
+  stockFillMaterial.customProgramCacheKey = () => 'sugar_stock_brush_edge_2';
   stockFillMaterial.onBeforeCompile = shader => {
     shader.uniforms.uStockDateAngle = stockDateAngle;
     shader.uniforms.uStockBrush = { value: brush };
@@ -166,9 +166,17 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
       .replace('#include <common>',
         '#include <common>\nvarying vec2 vStockXZ;\nvarying vec2 vStockUv;\nuniform float uStockDateAngle;\nuniform sampler2D uStockBrush;')
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
-        // Mirrored brush stroke along the ring so the orange reserve matches the textured season ring.
+        // Keep the full reserve width solid and only feather the inner/outer edges with LINKA.png.
         float brushV = 1.0 - abs(fract(vStockUv.y * 4.0) * 2.0 - 1.0);
-        float brushAlpha = texture2D(uStockBrush, vec2(vStockUv.x, brushV)).a;
+        float edgeBand = 0.14;
+        float brushX = vStockUv.x < edgeBand
+          ? mix(0.18, 0.5, vStockUv.x / edgeBand)
+          : vStockUv.x > 1.0 - edgeBand
+            ? mix(0.5, 0.82, (vStockUv.x - (1.0 - edgeBand)) / edgeBand)
+            : 0.5;
+        float brushAlpha = vStockUv.x >= edgeBand && vStockUv.x <= 1.0 - edgeBand
+          ? 1.0
+          : texture2D(uStockBrush, vec2(brushX, brushV)).a;
         // Same stops as the stock window's conic mask: transparent through
         // 45 degrees after the date marker, then rising to opaque before it.
         float stockSweep = mod(atan(vStockXZ.x, vStockXZ.y) - uStockDateAngle, PI2);
