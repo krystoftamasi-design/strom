@@ -7,9 +7,9 @@ const smoothstep = (e0, e1, v) => {
   return t * t * (3 - 2 * t);
 };
 
-// Shortens a curve's top end by `trimMeters` so the branching veins occupy the
-// final stretch inside the canopy instead of sticking out past the leaves.
-export function trimCurveEnd(curve, trimMeters = 2.0) {
+// Shortens a curve's top end slightly so the main line follows the branch almost
+// to the tip before branching subtly inside the outer leaves.
+export function trimCurveEnd(curve, trimMeters = 0.55) {
   const len = curve.getLength();
   if (len <= trimMeters * 1.5) return curve;
   const endT = Math.max(0.75, 1 - trimMeters / len);
@@ -76,11 +76,11 @@ export function buildCrownVeinSegments(tip, tangent, baseRadius, flowStart = 0) 
   const segments = [];
   let maxDistance = flowStart;
 
-  // Level 1: 3 primary veins sized to finish right inside the outer canopy leaves.
+  // Level 1: 3 short primary veins branching subtly right near the branch tip inside the leaves.
   const primaries = [
-    { a: 0.04, b: 0.14, lift: 0.24, len: 0.92, rScale: 0.45 },
-    { a: -0.62, b: 0.22, lift: 0.14, len: 0.82, rScale: 0.38 },
-    { a: 0.64, b: -0.20, lift: 0.10, len: 0.78, rScale: 0.36 }
+    { a: 0.04, b: 0.12, lift: 0.18, len: 0.52, rScale: 0.45 },
+    { a: -0.52, b: 0.18, lift: 0.10, len: 0.44, rScale: 0.38 },
+    { a: 0.54, b: -0.16, lift: 0.08, len: 0.42, rScale: 0.36 }
   ];
 
   primaries.forEach((p, pi) => {

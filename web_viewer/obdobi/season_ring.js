@@ -28,7 +28,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const stockReadout = document.createElement('div');
   stockReadout.className = 'season-sugar-stock';
   stockReadout.hidden = true;
-  stockReadout.innerHTML = '<output aria-label="Zásoba cukrů" aria-live="off"></output>';
+  stockReadout.innerHTML = '<output aria-label="Zásoba cukrů" aria-live="off"></output><span class="stock-unit" aria-hidden="true">kg</span>';
   const stockValue = stockReadout.querySelector('output');
   const stockNumber = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 });
   document.querySelector('.chapter-panel').append(centerTick, stockReadout);
@@ -268,8 +268,11 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
         stockReadout.style.setProperty('--stock-label-top', nextTop);
       }
     }
-    const displayed = `${stockNumber.format(reserve / 1000)} kg`;
-    if (stockValue.value !== displayed) stockValue.value = displayed;
+    const displayed = stockNumber.format(reserve / 1000);
+    if (stockValue.value !== displayed) {
+      stockValue.value = displayed;
+      stockValue.setAttribute('aria-label', `Zásoba cukrů ${displayed} kg`);
+    }
   }
 
   const tickMaterial = new THREE.MeshBasicMaterial({

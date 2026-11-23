@@ -21,5 +21,5 @@ for (const seg of segments) {
 for (const primary of segments.filter(s => s.level === 1)) {
   assert.ok(primary.points[0].distanceTo(tip) < 1e-9, 'Primary veins start directly at the trunk tip');
 }
-assert.ok(maxDistance > 21, 'Max flow distance includes the branching veins');
+assert.ok(maxDistance > 20.4, 'Max flow distance includes the branching veins');
 console.log('PASS: 3-level tapered crown veins attach seamlessly to the branch tip.');

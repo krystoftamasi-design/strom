@@ -157,12 +157,15 @@ body.scene-night .tree-overlay .season-center-tick {
 
 .tree-overlay .season-sugar-stock {
   position: absolute;
-  left: calc(var(--stock-label-left, 50%) + 18px);
+  left: calc(var(--stock-label-left, 50%) + 8px);
   top: var(--stock-label-top, 80%);
   translate: 0 -50%;
   z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
   color: var(--ui-ink);
-  font: 700 var(--ui-value-size, clamp(20px, 1.15vw, 26px))/1.1 var(--ui-font-display, 'Nohemi', sans-serif);
+  font: 600 clamp(14px, 0.92vw, 19px)/1.1 var(--ui-font-display, 'Nohemi', sans-serif);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -170,4 +173,8 @@ body.scene-night .tree-overlay .season-center-tick {
 .tree-overlay .season-sugar-stock output {
   font: inherit;
   font-variant-numeric: tabular-nums;
+}
+
+.tree-overlay .season-sugar-stock .stock-unit {
+  font: 300 clamp(10px, 0.68vw, 13px)/1.1 var(--ui-font-text, 'Satoshi', sans-serif);
 }
