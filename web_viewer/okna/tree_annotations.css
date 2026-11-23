@@ -157,17 +157,17 @@ body.scene-night .tree-overlay .season-center-tick {
 
 .tree-overlay .season-sugar-stock {
   position: absolute;
-  left: calc(var(--stock-label-left, 50%) + 14px);
+  left: calc(var(--stock-label-left, 50%) + 18px);
   top: var(--stock-label-top, 80%);
   translate: 0 -50%;
   z-index: 2;
   color: var(--ui-ink);
-  font: 600 clamp(11px, 1.05vw, 17px)/1.2 var(--ui-font-text);
+  font: 700 var(--ui-value-size, clamp(20px, 1.15vw, 26px))/1.1 var(--ui-font-display, 'Nohemi', sans-serif);
   white-space: nowrap;
   pointer-events: none;
 }
 
 .tree-overlay .season-sugar-stock output {
-  font-weight: 700;
+  font: inherit;
   font-variant-numeric: tabular-nums;
 }

@@ -143,25 +143,37 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const stockOuterRadius = radius - 0.12;
   const stockGeometry = new THREE.RingGeometry(stockInnerRadius, stockOuterRadius, stockSegments, 1);
   stockGeometry.rotateX(-QUARTER);
+  const stockUv = stockGeometry.getAttribute('uv');
+  for (let i = 0; i <= stockSegments; i++) {
+    const v = i / stockSegments;
+    stockUv.setXY(i, 0, v);
+    stockUv.setXY(i + stockSegments + 1, 1, v);
+  }
+  stockUv.needsUpdate = true;
   const stockInk = new THREE.MeshBasicMaterial({ color: 0x151d3a, toneMapped: false });
   const stockDateAngle = { value: 0 };
   const stockFillMaterial = new THREE.MeshBasicMaterial({
     color: 0xff9700, transparent: true, depthWrite: false, toneMapped: false,
   });
+  stockFillMaterial.customProgramCacheKey = () => 'sugar_stock_brush_1';
   stockFillMaterial.onBeforeCompile = shader => {
     shader.uniforms.uStockDateAngle = stockDateAngle;
+    shader.uniforms.uStockBrush = { value: brush };
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vStockXZ;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStockXZ = position.xz;');
+      .replace('#include <common>', '#include <common>\nvarying vec2 vStockXZ;\nvarying vec2 vStockUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStockXZ = position.xz;\nvStockUv = uv;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>',
-        '#include <common>\nvarying vec2 vStockXZ;\nuniform float uStockDateAngle;')
+        '#include <common>\nvarying vec2 vStockXZ;\nvarying vec2 vStockUv;\nuniform float uStockDateAngle;\nuniform sampler2D uStockBrush;')
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+        // Mirrored brush stroke along the ring so the orange reserve matches the textured season ring.
+        float brushV = 1.0 - abs(fract(vStockUv.y * 4.0) * 2.0 - 1.0);
+        float brushAlpha = texture2D(uStockBrush, vec2(vStockUv.x, brushV)).a;
         // Same stops as the stock window's conic mask: transparent through
         // 45 degrees after the date marker, then rising to opaque before it.
         float stockSweep = mod(atan(vStockXZ.x, vStockXZ.y) - uStockDateAngle, PI2);
         float stockGap = PI * 0.25;
-        diffuseColor.a *= clamp((stockSweep - stockGap) / (PI2 - stockGap), 0.0, 1.0);`);
+        diffuseColor.a *= brushAlpha * clamp((stockSweep - stockGap) / (PI2 - stockGap), 0.0, 1.0);`);
   };
   const stockFill = new THREE.Mesh(stockGeometry, stockFillMaterial);
   stockFill.name = 'SugarStockFill';
