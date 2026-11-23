@@ -251,9 +251,9 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
     stockDateAngle.value = angleDifference(dateAngle);
     stockCursor.rotation.y = stockDateAngle.value;
     stockMarker.position.z = stockRadius(reserve, capacity);
-    // Lock the kg readout directly beside the 3D marker dot on the needle.
+    // Lock the kg readout to the fixed midpoint of the needle (independent of the moving dot).
     group.updateMatrixWorld(true);
-    stockMarker.getWorldPosition(stockLabelPoint).project(camera);
+    stockNeedle.getWorldPosition(stockLabelPoint).project(camera);
     const inFront = stockLabelPoint.z > -1 && stockLabelPoint.z < 1;
     stockReadout.hidden = !inFront;
     if (inFront) {
