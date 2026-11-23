@@ -161,6 +161,7 @@ body.scene-night .tree-overlay .season-center-tick {
   top: var(--stock-label-top, 80%);
   translate: 0 -50%;
   z-index: 2;
+  isolation: isolate;
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
@@ -168,6 +169,16 @@ body.scene-night .tree-overlay .season-center-tick {
   font: 600 clamp(14px, 0.92vw, 19px)/1.1 var(--ui-font-display, 'Nohemi', sans-serif);
   white-space: nowrap;
   pointer-events: none;
+}
+
+.tree-overlay .season-sugar-stock::before {
+  content: '';
+  position: absolute;
+  inset: -14px -16px;
+  z-index: -1;
+  background: var(--scene-bg, #dcded0);
+  -webkit-mask: url("../web_assets/leaf_alpha_1.png") center / 100% 100% no-repeat;
+  mask: url("../web_assets/leaf_alpha_1.png") center / 100% 100% no-repeat;
 }
 
 .tree-overlay .season-sugar-stock output {

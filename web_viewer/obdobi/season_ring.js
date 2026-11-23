@@ -123,7 +123,9 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
        float roundedCoverage = 1.0 - smoothstep(capRadius - 0.035, capRadius, length(capOffset));
        diffuseColor.a *= roundedCoverage;`);
   };
-  group.add(new THREE.Mesh(geometry, material));
+  const ringMesh = new THREE.Mesh(geometry, material);
+  ringMesh.renderOrder = 10;
+  group.add(ringMesh);
 
   // Calendar position determines angle. The orange band's radial width is the reserve.
   const stockHistory = createSugarStockHistory();
@@ -150,7 +152,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
     stockUv.setXY(i + stockSegments + 1, 1, v);
   }
   stockUv.needsUpdate = true;
-  const stockInk = new THREE.MeshBasicMaterial({ color: 0x151d3a, toneMapped: false });
+  const stockInk = new THREE.MeshBasicMaterial({ color: 0x151d3a, transparent: true, toneMapped: false });
   const stockDateAngle = { value: 0 };
   const stockFillMaterial = new THREE.MeshBasicMaterial({
     color: 0xff9700, transparent: true, depthWrite: false, toneMapped: false,
@@ -186,6 +188,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const stockFill = new THREE.Mesh(stockGeometry, stockFillMaterial);
   stockFill.name = 'SugarStockFill';
   stockFill.position.y = 0.01;
+  stockFill.renderOrder = 11;
   stockGeometry.computeBoundingSphere();
   const stockPositions = stockGeometry.getAttribute('position');
   stockPositions.setUsage(THREE.DynamicDrawUsage);
@@ -199,14 +202,17 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   stockNeedle.name = 'SugarStockNeedle';
   stockNeedle.rotation.x = QUARTER;
   stockNeedle.position.set(0, 0.07, (stockInnerRadius + needleTip) / 2);
+  stockNeedle.renderOrder = 12;
   const stockMarker = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), stockInk);
   stockMarker.name = 'SugarStockMarker';
   stockMarker.position.y = 0.08;
+  stockMarker.renderOrder = 12;
   stockCursor.add(stockNeedle, stockMarker);
   stockRing.add(stockFill, stockCursor);
   const stockLabelPoint = new THREE.Vector3();
   let lastLabelLeft = '';
   let lastLabelTop = '';
+  let lastStockBg = '';
 
   function stockRadius(grams, capacity) {
     const fraction = THREE.MathUtils.clamp(grams / capacity, 0, 1);
@@ -266,6 +272,11 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
       if (nextTop !== lastLabelTop) {
         lastLabelTop = nextTop;
         stockReadout.style.setProperty('--stock-label-top', nextTop);
+      }
+      const nextBg = scene.background?.getStyle?.();
+      if (nextBg && nextBg !== lastStockBg) {
+        lastStockBg = nextBg;
+        stockReadout.style.setProperty('--scene-bg', nextBg);
       }
     }
     const displayed = stockNumber.format(reserve / 1000);
