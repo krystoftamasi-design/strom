@@ -26,6 +26,7 @@
 - Git pre-commit hook hlídá dokumentaci a syntaxi JS/HTML — neobcházej ho; v PowerShellu kontroluj `$LASTEXITCODE`.
 - Ve výsledku stručně uveď skutečné změny, ověření, případná omezení a hash commitu.
 
-# Projektové skilly
+# Projektové skilly a pravidla
 
-- Podrobné postupy jsou v `.agents/skills/` (načítají se podle potřeby): `frontend-design`, `web-component-design`, `strom-kapitola`, `strom-docs`, `unisal-attention`.
+- Styl kódu a minimalismus hlídá pravidlo `.agents/rules/ponytail.md` (skill `ponytail` + `ponytail-audit`, `ponytail-debt`, `ponytail-review`).
+- Podrobné postupy jsou v `.agents/skills/` (načítají se podle potřeby): `ponytail`, `frontend-design`, `web-component-design`, `strom-kapitola`, `strom-docs`, `unisal-attention`.
