@@ -329,30 +329,27 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   }
   let pointerPosition = null;
   function syncWindowHover() {
-    let changed = false;
+    const updates = [];
+    const inRect = element => {
+      const rect = element.getBoundingClientRect();
+      return pointerPosition && pointerPosition.x >= rect.left && pointerPosition.x <= rect.right
+        && pointerPosition.y >= rect.top && pointerPosition.y <= rect.bottom;
+    };
+    // Read all panel rects before mutating classes to avoid forced reflows.
     for (const [panel, state] of linkedWindows) {
       if (state.chapter !== activeChapter) {
-        if (state.hovered) {
-          panel.classList.remove('is-pointer-over');
-          state.hovered = false;
-          changed = true;
-        }
+        if (state.hovered) updates.push([panel, state, false]);
         continue;
       }
-      const inRect = element => {
-        const rect = element.getBoundingClientRect();
-        return pointerPosition && pointerPosition.x >= rect.left && pointerPosition.x <= rect.right
-          && pointerPosition.y >= rect.top && pointerPosition.y <= rect.bottom;
-      };
-      const reveal = panel.querySelector('.annotation-reveal');
-      const hovered = Boolean(pointerPosition && (inRect(panel) || (state.open && reveal && inRect(reveal))));
-      if (state.hovered !== hovered) {
-        panel.classList.toggle('is-pointer-over', hovered);
-        state.hovered = hovered;
-        changed = true;
-      }
+      const reveal = state.open ? panel.querySelector('.annotation-reveal') : null;
+      const hovered = Boolean(pointerPosition && (inRect(panel) || (reveal && inRect(reveal))));
+      if (state.hovered !== hovered) updates.push([panel, state, hovered]);
     }
-    if (changed) syncHighlights();
+    for (const [panel, state, hovered] of updates) {
+      panel.classList.toggle('is-pointer-over', hovered);
+      state.hovered = hovered;
+    }
+    if (updates.length) syncHighlights();
   }
   let hoverFrame = 0;
   window.addEventListener('pointermove', event => {
