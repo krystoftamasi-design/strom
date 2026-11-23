@@ -32,7 +32,7 @@ export function setupLeafBreeze(materials, { leafCenters = false } = {}) {
   for (const material of materials) {
     const compile = material.onBeforeCompile;
     const cacheKey = material.customProgramCacheKey();
-    material.customProgramCacheKey = () => `${cacheKey}_breeze_4`;
+    material.customProgramCacheKey = () => `${cacheKey}_breeze_5`;
     material.onBeforeCompile = function(shader, renderer) {
       compile.call(this, shader, renderer);
       shader.uniforms.uBreezeStrength = strength;
@@ -41,7 +41,8 @@ export function setupLeafBreeze(materials, { leafCenters = false } = {}) {
       shader.vertexShader = shader.vertexShader.replace('void main() {', declarations + '\nvoid main() {');
       const center = leafCenters ? 'leafFallCenter' : 'position';
       const activeCond = leafCenters ? 'uBreezeStrength > 0.0001 && leafFallAge() <= 0.0' : 'uBreezeStrength > 0.0001';
-      if (shader.vertexShader.includes('#include <beginnormal_vertex>')) {
+      // MeshDepthMaterial wraps beginnormal_vertex in an inactive #if guard.
+      if (!material.isMeshDepthMaterial && shader.vertexShader.includes('#include <beginnormal_vertex>')) {
         shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>',
           `#include <beginnormal_vertex>
           bool _breezeActive = ${activeCond};
