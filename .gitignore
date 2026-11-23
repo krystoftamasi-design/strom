@@ -25,3 +25,12 @@ playwright-report/
 .obsidian/
 .DS_Store
 Thumbs.db
+
+# Mimo-webové složky a pracovní worktrees.
+podklady/
+experimenty/
+strom-cukry-commit/
+pages_remote/
+BLENDER/*
+!BLENDER/simplify_web_wood.py
+web_viewer/web_assets/strom_web_decimated.glb
