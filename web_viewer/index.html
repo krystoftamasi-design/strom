@@ -1181,7 +1181,7 @@
     import { loadBarkReference, loadBarkAttributes, attachBarkAttributes, createBarkMaterial } from './vykreslovani/bark_material.js?v=opt-lut-1';
     import { loadLeafReference, loadLeafAttributes, attachLeafAttributes, createLeafMaterial, createLeafDepthMaterial, setLeafEdgeTransition } from './vykreslovani/leaf_material.js?v=ipad-smooth-2';
     import { LeafControls } from './listy/leaf_controls.js?v=ipad-smooth-2';
-    import { crossedSpring } from './listy/leaf_growth_timing.js?v=1';
+    import { crossedSpring, advanceVisibleGrowth, leafFallTimeStep } from './listy/leaf_growth_timing.js?v=2';
     import { advanceDroughtLeaves, droughtLeafFall } from './listy/drought_leaf_animation.js?v=1';
     import { loadBranchDryingReference, branchDryingFrontWidth } from './listy/leaf_branch_drying.js?v=3';
     import { CanopyOcclusion } from './vykreslovani/canopy_occlusion.js?v=sky-opt-1';
@@ -3079,6 +3079,7 @@
     let leafRegrowthActive = false;
     let leafWasDry = false;
     let seasonalCanopyLimit = 1;
+    let springBudGrowth = 1;
     let appliedVisualGrowth = 1;
     let lastSeasonPosition = null;
 
@@ -3101,12 +3102,17 @@
       return day >= BEECH_CALENDAR.budburst && day < 243;
     }
 
-    function syncVisualLeafGrowth() {
+    function syncVisualLeafGrowth(realDelta = 0, seasonSpeed = 0) {
       const day = seasonDayForPosition(ecology.seasonPosition) % 365;
       const inBudburst = day >= BEECH_CALENDAR.budburst && day < BEECH_CALENDAR.fullLeaf;
-      const target = inBudburst
-        ? Math.max(0.05, Math.min(seasonalLeafGrowth(ecology.seasonPosition), leafRegrowthProgress))
-        : (leafRegrowthActive ? Math.max(0.05, leafRegrowthProgress) : 1);
+      const calendarTarget = inBudburst ? Math.max(0.05, seasonalLeafGrowth(ecology.seasonPosition)) : 1;
+      if (realDelta > 0) {
+        const effectiveSpeed = Math.max(timePlaybackSpeed, 1 + seasonSpeed * 4);
+        springBudGrowth = advanceVisibleGrowth(springBudGrowth, calendarTarget, realDelta, effectiveSpeed, getLeafRegrowthSpeed());
+      } else {
+        springBudGrowth = calendarTarget;
+      }
+      const target = Math.max(0.05, Math.min(springBudGrowth, leafRegrowthActive ? leafRegrowthProgress : 1));
       if (Math.abs(target - appliedVisualGrowth) > 0.002 || (target === 1 && appliedVisualGrowth !== 1)) {
         appliedVisualGrowth = target;
         if (typeof leafControls !== 'undefined' && leafControls?.setGrowthProgress) {
@@ -4369,19 +4375,19 @@
         if (typeof sunLabel !== 'undefined') sunLabel.quaternion.copy(camera.quaternion);
       }
       if (playbackDelta > 0 && typeof updateDripZoneAnimation === 'function') updateDripZoneAnimation(playbackDelta, simulationNow);
-      // Accelerate during late autumn and winter, before spring growth is due.
-      // Keep the same clock and paths so airborne leaves continue their flight.
-      const fallSeasonPhase = ((ecology.seasonPosition % 4) + 4) % 4;
-      const winterFallSpeed = 1 + 7 * THREE.MathUtils.smoothstep(fallSeasonPhase, 2.5, 3);
-      // Keep the flight visible even if fast playback and a slow frame coincide.
-      leafFallAnimationTime += Math.min(playbackDelta * winterFallSpeed, 0.05);
-      shaderUniforms.uLeafFallTime.value = leafFallAnimationTime;
       // Hold the sun while the ring is moving across dates.
       const beforeAdvance = ecology.seasonPosition;
       const previousSeason = lastSeasonPosition ?? beforeAdvance;
       const advanced = chapterApp.advanceSeason(playbackDelta);
       const crossedBudburst = crossedSpring(previousSeason, ecology.seasonPosition);
       const seekingSeason = !chapterApp.introduction && Boolean(seasonRingControl?.isSeeking);
+      const seasonSpeed = delta > 0 ? Math.abs(ecology.seasonPosition - previousSeason) / delta : 0;
+      // Accelerate leaf fall during winter or fast ring spins so airborne leaves finish landing.
+      const fallSeasonPhase = ((ecology.seasonPosition % 4) + 4) % 4;
+      leafFallAnimationTime += leafFallTimeStep(
+        delta, playbackDelta, fallSeasonPhase, seasonSpeed, wasLeavesAnimating || seekingSeason
+      );
+      shaderUniforms.uLeafFallTime.value = leafFallAnimationTime;
       let nextHour = timeOfDayHours;
       let modelMinutes = 0;
       if (chapterApp.introduction) {
@@ -4423,6 +4429,7 @@
         leafWasDry = false;
         leafRegrowthActive = false;
         leafRegrowthProgress = 1;
+        springBudGrowth = 0.05;
         leafControls.resetLeafFall();
         invalidateShadows();
       }
@@ -4430,10 +4437,11 @@
       updateWaterAndDrought(modelMinutes, daytimeLight);
       updateSapRetraction(playbackDelta);
       if (playbackDelta > 0) updateSeasonalLeaves(playbackDelta);
-      const visualGrowthChanged = syncVisualLeafGrowth();
+      const visualGrowthChanged = syncVisualLeafGrowth(delta, seasonSpeed);
       if (typeof sapUniforms !== 'undefined') sapUniforms.uTime.value = simulationTime * 0.5;
       updateDayNightScene(now);
-      if (playbackDelta > 0 && typeof leafControls !== 'undefined' && typeof shaderUniforms !== 'undefined') {
+      if ((playbackDelta > 0 || seasonSpeed > 0 || wasLeavesAnimating || seekingSeason)
+        && typeof leafControls !== 'undefined' && typeof shaderUniforms !== 'undefined') {
         const leavesAnimating = leafControls.updateLeafFall(
           THREE.MathUtils.clamp(shaderUniforms.uSeasonOffset.value / 0.44 + 0.5, 0, 1),
           leafFallAnimationTime,
