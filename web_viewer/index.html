@@ -1187,7 +1187,7 @@
     import { CanopyOcclusion } from './vykreslovani/canopy_occlusion.js?v=sky-opt-1';
     import { createSunClouds } from './vykreslovani/sun_clouds.js?v=2';
     import { createWaterBrushMaterial, addWaterBrushAttributes } from './vykreslovani/water_brush.js?v=highlight-width-3';
-    import { taperTubeEnd, addCrownVeins } from './vykreslovani/crown_veins.js?v=1';
+    import { trimCurveEnd, taperTubeEnd, addCrownVeins } from './vykreslovani/crown_veins.js?v=2';
     import { TreeEcology, SEASONS, MODEL_MINUTES_PER_SECOND } from './ekologie/tree_ecology.js?v=light-consumption-1';
     import { createChapters } from './kapitoly/chapters.js?v=stock-history-1';
     import { createSeedChapter } from './kapitoly/seed_chapter.js';
@@ -1886,7 +1886,8 @@
 
       curvesData.forEach((d, pathIndex) => {
         if (d.pts && d.pts.length >= 2) {
-          const curve = new THREE.CatmullRomCurve3(d.pts, false, 'centripetal');
+          const rawCurve = new THREE.CatmullRomCurve3(d.pts, false, 'centripetal');
+          const curve = pathIndex === 0 ? trimCurveEnd(rawCurve) : rawCurve;
           if (pathIndex === 0) {
             sapFlowMaxDistance = curve.getLength();
             sapFlowMinDistance = 0;
@@ -2409,7 +2410,8 @@
           } else for (let i = 0; i < 44; i++) {
             combined.push(rootCurve.getPoint(0.35 + 0.65 * i / 43).add(sideOffset));
           }
-          const greenCurve = new THREE.CatmullRomCurve3(combined, false, 'centripetal');
+          const rawGreenCurve = new THREE.CatmullRomCurve3(combined, false, 'centripetal');
+          const greenCurve = trunk ? trimCurveEnd(rawGreenCurve) : rawGreenCurve;
           if (!greenGroup.userData.sugarAnchor) {
             greenGroup.userData.sugarAnchor = greenCurve.getPointAt(0.5).toArray();
           }

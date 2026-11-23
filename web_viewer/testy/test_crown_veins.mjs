@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import * as THREE from '../web_assets/vendor/three.module.js';
-import { buildCrownVeinSegments } from '../vykreslovani/crown_veins.js';
+import { buildCrownVeinSegments, trimCurveEnd } from '../vykreslovani/crown_veins.js';
 
 const tip = new THREE.Vector3(4.33, 17.46, -0.84);
 const tangent = new THREE.Vector3(0.45, 0.85, -0.25).normalize();
 const { segments, maxDistance } = buildCrownVeinSegments(tip, tangent, 0.08, 20);
+const longCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 10, 0)]);
+const trimmed = trimCurveEnd(longCurve, 1.05);
+assert.ok(trimmed.getLength() < longCurve.getLength() - 0.9, 'Trimmed trunk ends earlier so veins stay inside the crown');
 
 const levels = new Set(segments.map(s => s.level));
 assert.deepEqual([...levels].sort(), [1, 2, 3], 'Crown veins branch across 3 levels');

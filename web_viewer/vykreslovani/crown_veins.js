@@ -7,6 +7,18 @@ const smoothstep = (e0, e1, v) => {
   return t * t * (3 - 2 * t);
 };
 
+// Shortens a curve's top end by `trimMeters` so the branching veins occupy the
+// final stretch inside the canopy instead of sticking out past the leaves.
+export function trimCurveEnd(curve, trimMeters = 1.05) {
+  const len = curve.getLength();
+  if (len <= trimMeters * 1.5) return curve;
+  const endT = Math.max(0.75, 1 - trimMeters / len);
+  const steps = Math.max(24, Math.round(len * 3));
+  const pts = [];
+  for (let i = 0; i <= steps; i++) pts.push(curve.getPointAt((i / steps) * endT));
+  return new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+}
+
 // Smoothly narrows the final section (fromT..1) of a TubeGeometry to minScale of its radius.
 export function taperTubeEnd(geometry, curve, fromT = 0.86, minScale = 0.45) {
   const pos = geometry.attributes.position;
@@ -64,11 +76,11 @@ export function buildCrownVeinSegments(tip, tangent, baseRadius, flowStart = 0) 
   const segments = [];
   let maxDistance = flowStart;
 
-  // Level 1: 3 primary veins fanning out seamlessly from the tapered trunk tip.
+  // Level 1: 3 primary veins sized to finish right inside the outer canopy leaves.
   const primaries = [
-    { a: 0.04, b: 0.14, lift: 0.28, len: 1.75, rScale: 0.45 },
-    { a: -0.62, b: 0.24, lift: 0.14, len: 1.48, rScale: 0.38 },
-    { a: 0.66, b: -0.22, lift: 0.10, len: 1.42, rScale: 0.36 }
+    { a: 0.04, b: 0.14, lift: 0.24, len: 0.92, rScale: 0.45 },
+    { a: -0.62, b: 0.22, lift: 0.14, len: 0.82, rScale: 0.38 },
+    { a: 0.64, b: -0.20, lift: 0.10, len: 0.78, rScale: 0.36 }
   ];
 
   primaries.forEach((p, pi) => {
