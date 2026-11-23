@@ -9,7 +9,7 @@ const smoothstep = (e0, e1, v) => {
 
 // Shortens a curve's top end by `trimMeters` so the branching veins occupy the
 // final stretch inside the canopy instead of sticking out past the leaves.
-export function trimCurveEnd(curve, trimMeters = 1.05) {
+export function trimCurveEnd(curve, trimMeters = 2.0) {
   const len = curve.getLength();
   if (len <= trimMeters * 1.5) return curve;
   const endT = Math.max(0.75, 1 - trimMeters / len);
