@@ -17,6 +17,7 @@
 - Použij `spustit_strom_web.bat`; výchozí URL je `http://localhost:8080/web_viewer/index.html` (zveřejněný web: https://krystoftamasi-design.github.io/strom/web_viewer/index.html).
 - Server musí obsluhovat kořen projektu (`python -m http.server 8080 --bind 127.0.0.1`); existující server znovu použij, cizí službu na portu nezastavuj, nepoužívej `file://`.
 - Finální vizuální a funkční test nech uživateli, pokud o něj výslovně nepožádá.
+- Neposílej odkazy na automatické záznamy `recording_*.mp4` z prohlížeče, pokud si je uživatel výslovně nevyžádá.
 
 # Změny, testy a Git
 
