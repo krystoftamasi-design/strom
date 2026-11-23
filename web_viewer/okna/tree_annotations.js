@@ -1,7 +1,7 @@
-import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=adjustable-value-1';
+import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=sugar-season-ring-1';
 import { veliciny, vstupyVzorce, ohlasitChybuOken, vyhladitHodnotu } from './element_ui_okna_veliciny.js?v=light-consumption-1';
 import { zkontrolovatOkna } from './element_ui_okna_kontrola.js?v=seeds-1';
-import { createSugarStockHistory } from './sugar_stock_history.js?v=seek-interpolation-1';
+import { createSugarStockHistory } from './sugar_stock_history.js?v=stock-history-1';
 import { simulateAnnualStocks } from '../ekologie/rocni_zasoba_cukru.js?v=annual-stocks-1';
 
 // Original embedded assets from ui_new.svg, at their exported stroke widths.
@@ -90,7 +90,7 @@ function createBalanceBar({ top, bottom, editable = false }) {
   return bar;
 }
 
-const stockNumber = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 });
+const waterStockNumber = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const sliderIsActive = ':active, [data-touch-drag]';
 
 function enableTouchDrag(slider, handle) {
@@ -266,7 +266,7 @@ function createElementUiOkno({ panel, body, reveal, toggle, model, definition })
       footer.replaceChildren(topMetric, bar, bottomMetric);
       panel.classList.add('element-ui-flow-window');
       if (hasStock) {
-        const { zdroj = 'model', hodnota, maximum, jednotka } = definition.zasoba;
+        const { hodnota, maximum, jednotka } = definition.zasoba;
         const stock = document.createElement('div');
         stock.className = 'element-ui-stock element-ui-stock--history';
         const label = document.createElement('div');
@@ -280,11 +280,8 @@ function createElementUiOkno({ panel, body, reveal, toggle, model, definition })
         metric.className = 'chapter-metric element-ui-stock-readout';
         const value = document.createElement('strong');
         const output = document.createElement('output');
-        output.dataset.stockSource = zdroj;
-        if (zdroj === 'model') {
-          output.dataset.stockValue = hodnota;
-          output.dataset.stockMaximum = maximum;
-        }
+        output.dataset.stockValue = hodnota;
+        output.dataset.stockMaximum = maximum;
         output.setAttribute('aria-label', `Zásoba – ${definition.nadpis}`);
         output.textContent = '—';
         const unit = document.createElement('span');
@@ -472,15 +469,12 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
     body.append(...nodes.filter(Boolean));
     panel.append(header, reveal);
     if (definition) createElementUiOkno({ panel, body, reveal, toggle, model, definition });
-    const flowBar = article.dataset.chapter === 'photosynthesis'
-      && panel.querySelector('.element-ui-balance-bar');
-    if (flowBar) {
-      const bottomMetric = flowBar.nextElementSibling;
-      // Reserve the label below the bar so the explanation ends above it.
-      const resizeDetail = new ResizeObserver(([entry]) => {
-        reveal.style.setProperty('--flow-metric-below-bar', `${entry.borderBoxSize[0].blockSize}px`);
-      });
-      resizeDetail.observe(bottomMetric, { box: 'border-box' });
+    const collapsibleValues = article.dataset.chapter === 'photosynthesis' && side === 'right'
+      ? panel.querySelector('.element-ui-values')
+      : null;
+    if (collapsibleValues) {
+      collapsibleValues.id = `${body.id}-values`;
+      toggle.setAttribute('aria-controls', `${collapsibleValues.id} ${reveal.id}`);
     }
     let expanded = false;
     function expand(open) {
@@ -497,6 +491,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
           updateContextGuide(article.dataset.chapter);
         }
       }
+      if (collapsibleValues) collapsibleValues.hidden = !open;
       body.inert = !open;
       body.setAttribute('aria-hidden', String(!open));
       panel.classList.toggle('collapsed', !open);
@@ -512,7 +507,8 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
     };
     toggle.addEventListener('click', userToggle);
     if (panel.classList.contains('element-ui-flow-window')) {
-      panel.querySelector('.element-ui-readout').addEventListener('click', event => {
+      const clickArea = collapsibleValues ? panel.querySelector('.element-ui-readout') : header;
+      clickArea.addEventListener('click', event => {
         if (!event.target.closest('button, input')) userToggle();
       });
     } else if (definition && (definition.viditelnyPrepinac || ['water', 'sugar'].includes(definition.tema))) {
@@ -654,7 +650,11 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
     if (article.dataset.chapter === 'photosynthesis') {
       const windows = document.createElement('div');
       windows.className = 'photosynthesis-windows';
-      windows.append(...article.querySelectorAll(':scope > .element-ui-okno'));
+      const leftColumn = document.createElement('div');
+      leftColumn.className = 'photosynthesis-left-column';
+      leftColumn.append(...article.querySelectorAll(':scope > .element-ui-okno[data-side="left"]'));
+      article.append(leftColumn);
+      windows.append(...article.querySelectorAll(':scope > .element-ui-okno[data-side="right"]'));
       article.append(windows);
     }
   }
@@ -713,32 +713,37 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   const stocks = [];
   let reference = {};
   let referenceKey;
-  for (const output of shell.querySelectorAll('[data-stock-source]')) {
+  for (const output of shell.querySelectorAll('[data-stock-value]')) {
     const stock = output.closest('.element-ui-stock');
     const panelChapter = output.closest('.element-ui-okno')?.dataset.chapter;
     const dial = stock?.querySelector('.element-ui-stock-dial');
     if (!dial || !panelChapter) continue;
-    const isSugar = output.dataset.stockSource === 'cukry';
+    const fillLayer = document.createElement('div');
+    fillLayer.className = 'stock-history-fill-layer';
+    fillLayer.setAttribute('aria-hidden', 'true');
+    const fillSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    fillSvg.classList.add('element-ui-stock-history');
+    fillSvg.setAttribute('viewBox', '0 0 100 100');
+    fillSvg.innerHTML = '<path class="stock-history-fill" fill-rule="evenodd"/>';
+    fillLayer.append(fillSvg);
     const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     chart.classList.add('element-ui-stock-history');
     chart.setAttribute('viewBox', '0 0 100 100');
     chart.setAttribute('role', 'img');
-    chart.setAttribute('aria-label', `Roční průběh zásoby ${isSugar ? 'cukrů' : 'vody'} od ledna nahoře po směru hodin`);
+    chart.setAttribute('aria-label', 'Roční průběh zásoby vody od ledna nahoře po směru hodin');
     chart.innerHTML = `
-      <path class="stock-history-fill" fill-rule="evenodd"/>
       <circle cx="50" cy="50" r="43" class="stock-history-capacity"/>
       <path class="stock-history-ticks" d="M50 2v7 M98 50h-7 M50 98v-7 M2 50h7"/>
       <line class="stock-history-needle"/>
       <circle class="stock-history-dot" r="3"/>
     `;
-    dial.prepend(chart);
-    const fill = chart.querySelector('.stock-history-fill');
+    dial.prepend(fillLayer, chart);
+    const fill = fillSvg.querySelector('.stock-history-fill');
     const needle = chart.querySelector('.stock-history-needle');
     const dot = chart.querySelector('.stock-history-dot');
     const history = createSugarStockHistory();
-    const referenceName = isSugar ? 'sugar' : 'water';
-    const valueKey = isSugar ? 'sugarReserve' : output.dataset.stockValue;
-    const maxKey = isSugar ? 'sugarCapacity' : output.dataset.stockMaximum;
+    const valueKey = output.dataset.stockValue;
+    const maxKey = output.dataset.stockMaximum;
     let lastPosition;
     let lastValue;
     let lastCapacity;
@@ -747,21 +752,21 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       const position = model.seasonPosition;
       const value = model[valueKey];
       const capacity = model[maxKey];
-      const guide = reference[referenceName];
+      const guide = reference.water;
       if (!force && lastPosition === position && lastValue === value && lastCapacity === capacity && lastReference === guide) return;
       lastPosition = position;
       lastValue = value;
       lastCapacity = capacity;
       lastReference = guide;
       const available = Number.isFinite(value) && Number.isFinite(capacity) && capacity > 0;
-      const displayed = available ? stockNumber.format(value / (isSugar ? 1000 : 1)) : '—';
+      const displayed = available ? waterStockNumber.format(value / 100) : '—';
       if (output.value !== displayed) output.value = displayed;
       const geometry = history.geometry(capacity, guide);
       fill.setAttribute('d', geometry?.path ?? '');
       needle.style.visibility = geometry ? 'visible' : 'hidden';
       dot.style.visibility = needle.style.visibility;
       if (!geometry) return;
-      fill.style.setProperty('--stock-history-angle', `${geometry.angle}deg`);
+      fillLayer.style.setProperty('--stock-history-angle', `${geometry.angle}deg`);
       ['x1', 'y1', 'x2', 'y2'].forEach((key, index) => needle.setAttribute(key, geometry.needle[index]));
       dot.setAttribute('cx', geometry.dot[0]);
       dot.setAttribute('cy', geometry.dot[1]);
@@ -778,6 +783,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   }
   document.getElementById('btnTimeReset')?.addEventListener('click', () => {
     for (const { reset } of stocks) reset();
+    seasonControl.resetStockHistory();
   });
 
   return {
@@ -786,6 +792,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       const key = [height, woodVolume, crownArea, sugarCapacity].join('/');
       if (stocks.length && model.ready && referenceKey !== key) {
         reference = simulateAnnualStocks(model, sugarCapacity);
+        seasonControl.setStockReference(reference.sugar);
         referenceKey = key;
       }
     },
@@ -794,6 +801,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       return seasonControl.update(chapter, playbackDelta);
     },
     update(chapter) {
+      seasonControl.updateStock(chapter);
       const chapterChanged = chapter !== activeChapter;
       if (chapter !== 'intro') {
         for (const { history, valueKey } of stocks) {
@@ -843,11 +851,12 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
             : windowId === 'kyslik' ? model.maxOxygenGramsPerMinute
             : windowId === 'co2' ? model.maxCo2GramsPerMinute
             : model.maxGlucoseGramsPerMinute;
-          // Match the precision of the readouts: whole percentages, otherwise one decimal.
-          const minimumVisible = isLight ? 0.5 : 0.05;
-          const topRatio = topValue >= minimumVisible ? clamp01(topValue / scaleMax) : 0;
+          // Match the precision of the readouts: whole percentages for light availability, otherwise one decimal.
+          const topMinVisible = isLight ? 0.5 : 0.05;
+          const bottomMinVisible = 0.05;
+          const topRatio = topValue >= topMinVisible ? clamp01(topValue / scaleMax) : 0;
           const visibleBottom = isLight ? Math.min(bottomValue, topValue) : bottomValue;
-          const bottomRatio = visibleBottom >= minimumVisible ? clamp01(visibleBottom / scaleMax) : 0;
+          const bottomRatio = visibleBottom >= bottomMinVisible ? clamp01(visibleBottom / scaleMax) : 0;
           const topRatioStr = String(topRatio);
           const bottomRatioStr = String(bottomRatio);
           if (entry.prevTop !== topRatioStr) {

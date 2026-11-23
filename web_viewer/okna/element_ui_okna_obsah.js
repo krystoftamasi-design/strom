@@ -39,11 +39,11 @@ export const oknaPodleKapitol = {
       strana: 'right',
       otevrene: false,
       vypocet: 'lightConsumption',
-      vzorecText: 'Dostupnost světla × aktivita fotosyntézy',
+      vzorecText: 'Dostupnost světla × aktivita × 2 %',
       zobrazitVzorec: true,
       zobrazitHodnotu: true,
       text: [
-        'Odhad využití světla.',
+        'Fotosyntéza využije jen asi 2 % sluneční energie; zbytek ohřívá okolí a odpařuje vodu.',
       ],
     },
     {
@@ -78,9 +78,8 @@ export const oknaPodleKapitol = {
       viditelnyPrepinac: true,
       nadpis: 'Cukry',
       tema: 'sugar',
-      strana: 'right',
+      strana: 'left',
       popis: 'Tvorba cukrů ≈ glukóza',
-      zasoba: { zdroj: 'cukry', jednotka: 'kg' },
       vypocet: 'glucoseGramsPerMinute',
       zobrazitVzorec: true,
       zobrazitHodnotu: true,
@@ -95,7 +94,7 @@ export const oknaPodleKapitol = {
       nadpis: 'Voda',
       tema: 'water',
       strana: 'right',
-      zasoba: { hodnota: 'reserve', maximum: 'capacity', jednotka: 'l' },
+      zasoba: { hodnota: 'reserve', maximum: 'capacity', jednotka: 'hl' },
       vypocet: 'waterConsumptionLitresPerHour',
       zobrazitVzorec: true,
       zobrazitHodnotu: true,
@@ -114,15 +113,6 @@ export const kontextoveTexty = {
   seeds: {
     vychozi: 'Z mnoha bukvic jen malá část doroste ve strom.',
     varianty: {},
-  },
-  photosynthesis: {
-    vychozi: 'Strom si vytváří cukry pro vlastní růst. Kyslík je odpad tohoto procesu.',
-    varianty: {
-      co2: 'Uhlík pro tvorbu dřeva pochází z CO₂ ve vzduchu.',
-      cukry: 'Z cukrů strom staví své tělo. Živé buňky listů, kmene i kořenů z nich získávají energii.',
-      voda: 'Kořeny nepřijímají hlínu, ale vodu a minerální živiny. Část přijaté vody odchází z listů jako pára.',
-      kyslik: 'Při fotosyntéze se kyslík uvolňuje. Buněčným dýcháním ho strom také spotřebovává, ve dne i v noci.',
-    },
   },
 };
 

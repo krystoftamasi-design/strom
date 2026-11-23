@@ -103,8 +103,8 @@ Definice spojení
 
 **Chování elementu**
 
-- Světle modré částice při fotosyntéze odlétají od listů. Jejich běžná velikost odpovídá H₂O.
-- Částice O₂, CO₂ a fotony se řídí stejnými podmínkami jako [linka glukózy](#glukóza-linka). Při ukončení fotosyntézy nebo začátku červenání se skryjí a nové nevznikají.
+- Světle modré částice při fotosyntéze odlétají od listů; v noci (mimo zimu a před červenáním listů, pokud probíhá dýchání) proudí dovnitř ke koruně. Jejich běžná velikost odpovídá H₂O.
+- Částice O₂, CO₂ a fotony se ve dne řídí stejnými podmínkami jako [linka glukózy](#glukóza-linka). V zimě nebo po začátku červenání se skryjí a nové nevznikají; v noci fotony ustávají, zatímco dýchání obrací směr částic O₂ (dovnitř) a CO₂ (ven).
 
 ### CO₂
 
@@ -116,7 +116,7 @@ Definice spojení
 
 **Chování elementu**
 
-- Červenooranžové částice při fotosyntéze přicházejí ke koruně. Jejich běžná velikost odpovídá H₂O.
+- Červenooranžové částice při fotosyntéze přicházejí ke koruně; v noci při dýchání odlétají od koruny ven. Jejich běžná velikost odpovídá H₂O.
 
 ### Fotony
 

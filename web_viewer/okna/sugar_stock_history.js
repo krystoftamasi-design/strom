@@ -1,4 +1,4 @@
-import { seasonDayForPosition } from '../obdobi/beech_phenology.js?v=month-clock-1';
+import { seasonDayForPosition } from '../obdobi/beech_phenology.js?v=stock-history-1';
 
 const DAYS_IN_YEAR = 365;
 const INNER_RADIUS = 24;
@@ -35,6 +35,12 @@ export function createSugarStockHistory() {
 
   return {
     clear,
+    forEachDay(reference, callback) {
+      for (let index = 0; index < DAYS_IN_YEAR; index++) {
+        const sample = daily[index];
+        callback(sample?.day ?? index, sample?.grams ?? reference[index]?.start ?? 0, index);
+      }
+    },
     sample(position, grams) {
       if (!Number.isFinite(position) || !Number.isFinite(grams)) return;
       const rawDate = seasonDayForPosition(position) + DAYS_IN_YEAR * Math.floor(position / 4);
@@ -62,6 +68,7 @@ export function createSugarStockHistory() {
     geometry(capacity, reference = []) {
       if (!current || !Number.isFinite(capacity) || capacity <= 0) return null;
       const radius = grams => INNER_RADIUS + (OUTER_RADIUS - INNER_RADIUS) * Math.max(0, Math.min(1, grams / capacity));
+      const angle = current.day / DAYS_IN_YEAR * 360;
       if (cachedCapacity !== capacity || cachedReference !== reference) {
         coordinates = [];
         cachedCapacity = capacity;
@@ -76,7 +83,7 @@ export function createSugarStockHistory() {
       const dot = coordinates[Math.floor(current.day)].split(' ');
       return {
         path: `M${coordinates.join('L')}Z${innerEdge}`,
-        angle: current.day / DAYS_IN_YEAR * 360,
+        angle,
         needle: [...dot, ...point(current.day, OUTER_RADIUS + 8)],
         dot,
       };

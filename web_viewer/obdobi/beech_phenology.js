@@ -35,6 +35,10 @@ export function seasonForMonthClock(clock) {
   const monthClock = clock - year * 12;
   const month = Math.floor(monthClock);
   const date = year * 365 + MONTH_DAYS[month] + (monthClock - month) * (MONTH_DAYS[month + 1] - MONTH_DAYS[month]);
+  return seasonPositionForDay(date);
+}
+
+export function seasonPositionForDay(date) {
   const seasonYear = Math.floor((date - QUARTER_DAYS[0]) / 365);
   const day = date - seasonYear * 365;
   const quarter = QUARTER_DAYS.findIndex(start => start > day) - 1;
