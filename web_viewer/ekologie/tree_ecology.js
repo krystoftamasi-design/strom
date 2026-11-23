@@ -311,27 +311,55 @@ export class TreeEcology {
     return net >= 0 ? net * storageShare : net;
   }
 
-  advanceSugarOnSeek(fromPosition, toPosition, daytimeLight = null, crossedBudburst = false) {
-    const skippedDays = calendarDate(toPosition) - calendarDate(fromPosition);
-    if (!Number.isFinite(skippedDays) || skippedDays <= 0) return;
-    if (crossedBudburst) {
-      const dayOfYear = seasonDayForPosition(toPosition) % 365;
-      const daysAfter = Math.max(0, dayOfYear - BEECH_CALENDAR.budburst);
-      const daysBefore = Math.max(0, skippedDays - daysAfter);
-      this.sugarReserve = clamp(
-        this.sugarReserve + this.getSugarStorageRate(daytimeLight) * daysBefore * 1440,
-        0, this.sugarCapacity
-      );
-      this.startSpringBudburst();
-      const doneFraction = dayOfYear >= BEECH_CALENDAR.fullLeaf
-        ? 1 : clamp(daysAfter / (BEECH_CALENDAR.fullLeaf - BEECH_CALENDAR.budburst), 0, 1);
-      this.sugarReserve = clamp(this.sugarReserve - this.canopyLimit * SUGAR_BUDBURST_COST * doneFraction, 0, this.sugarCapacity);
-      return;
+  advanceSugarOnSeek(fromPosition, toPosition, daytimeLight = null) {
+    const startCal = calendarDate(fromPosition);
+    const endCal = calendarDate(toPosition);
+    if (!Number.isFinite(startCal) || !Number.isFinite(endCal) || endCal <= startCal) return;
+    const light = daytimeLight ?? this.light;
+    const kLight = 0.25;
+    const meanLightResponse = (light / (light + kLight)) / (1 / (1 + kLight));
+    const capGlucose = clamp(this.sugarProductionCap, 0, 1) * Math.max(this.maxGlucoseGramsPerMinute, 0.0001);
+    const droughtLoss = 1 - clamp(this.droughtFall, 0, 1);
+    let cursor = startCal;
+    while (cursor < endCal) {
+      const calDay = Math.floor(cursor);
+      const day = ((calDay % 365) + 365) % 365;
+      if (cursor > startCal && cursor === calDay && day === BEECH_CALENDAR.budburst) {
+        this.startSpringBudburst();
+      }
+      const next = Math.min(endCal, calDay + 1);
+      const spanDays = next - cursor;
+      const growth = day < BEECH_CALENDAR.budburst || day >= BEECH_CALENDAR.leafFallEnd ? 0
+        : smoothstep(clamp((day - BEECH_CALENDAR.budburst) / (BEECH_CALENDAR.fullLeaf - BEECH_CALENDAR.budburst), 0, 1));
+      const fall = day < BEECH_CALENDAR.budburst ? 1
+        : smoothstep(clamp((day - BEECH_CALENDAR.leafFallStart) / (BEECH_CALENDAR.leafFallEnd - BEECH_CALENDAR.leafFallStart), 0, 1));
+      const colourLoss = smoothstep(clamp((day - BEECH_CALENDAR.colourStart) / (303 - BEECH_CALENDAR.colourStart), 0, 1));
+      const activeFoliage = this.canopyLimit * (1 - fall) * droughtLoss;
+      const photosyntheticFoliage = activeFoliage * (1 - colourLoss);
+      const effectiveFoliage = activeFoliage * growth;
+      // Use monthly climate normal during seeks so a single frozen weather swing does not distort skipped months.
+      const meanTemp = monthlyValue(CZECH_MONTHLY_MEAN, day);
+      const meanTempFactor = smoothstep(clamp(meanTemp / 10, 0, 1))
+        * (1 - smoothstep(clamp((meanTemp - 30) / 20, 0, 1)));
+      const dayEfficiency = meanLightResponse * this.hydration * this.co2Response
+        * meanTempFactor * this.sugarProductionFraction;
+      const dayGlucose = this.leafArea * photosyntheticFoliage * growth * dayEfficiency * konstanty.glucoseConversion;
+      const meanGlucose = 0.5 * Math.min(dayGlucose, capGlucose);
+      const meanRespFrac = 0.15 * Math.pow(2, (clamp(meanTemp, -10, 40) - 20) / 10) * (0.2 + 0.8 * effectiveFoliage);
+      const meanRespiration = this.leafArea * konstanty.glucoseConversion * meanRespFrac;
+      const budburstRate = day >= BEECH_CALENDAR.budburst && day < BEECH_CALENDAR.fullLeaf
+        ? this.canopyLimit * SUGAR_BUDBURST_COST / BUDBURST_MINUTES
+        : 0;
+      const autumnReturnRate = day >= BEECH_CALENDAR.leafFallStart && day < BEECH_CALENDAR.leafFallEnd
+        ? this.canopyLimit * droughtLoss * SUGAR_AUTUMN_RETURN / AUTUMN_RETURN_MINUTES
+        : 0;
+      const net = (meanGlucose + autumnReturnRate) - (meanRespiration + budburstRate);
+      const storagePriority = clamp((0.75 - this.canopyLimit) / 0.75, 0, 1);
+      const storageShare = SURPLUS_TO_STORAGE + (0.25 - SURPLUS_TO_STORAGE) * storagePriority;
+      const rate = net >= 0 ? net * storageShare : net;
+      this.sugarReserve = clamp(this.sugarReserve + rate * spanDays * 1440, 0, this.sugarCapacity);
+      cursor = next;
     }
-    this.sugarReserve = clamp(
-      this.sugarReserve + this.getSugarStorageRate(daytimeLight) * skippedDays * 1440,
-      0, this.sugarCapacity
-    );
   }
 
   // The viewer supplies the same model-minute increment used by its clock.
