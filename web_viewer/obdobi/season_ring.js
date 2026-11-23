@@ -18,20 +18,14 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   group.visible = false;
   scene.add(group);
   const timeline = createSeasonTimeline(model);
-  const centerTick = document.createElement('span');
-  centerTick.className = 'season-center-tick';
-  const markerPosition = `${RING_MARKER_X * 100}%`;
-  centerTick.style.left = markerPosition;
-  document.documentElement.style.setProperty('--season-ring-marker-x', markerPosition);
-  centerTick.hidden = true;
-  centerTick.setAttribute('aria-hidden', 'true');
+  document.documentElement.style.setProperty('--season-ring-marker-x', `${RING_MARKER_X * 100}%`);
   const stockReadout = document.createElement('div');
   stockReadout.className = 'season-sugar-stock';
   stockReadout.hidden = true;
   stockReadout.innerHTML = '<output aria-label="Zásoba cukrů" aria-live="off"></output><span class="stock-unit" aria-hidden="true">kg</span>';
   const stockValue = stockReadout.querySelector('output');
   const stockNumber = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 });
-  document.querySelector('.chapter-panel').append(centerTick, stockReadout);
+  document.querySelector('.chapter-panel').append(stockReadout);
   const viewProjection = new THREE.Matrix4();
   function rotationForDate(position) {
     camera.updateMatrixWorld();
@@ -502,7 +496,6 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
         labels.forEach(label => label.userData.draw());
       }
       group.visible = chapter !== 'intro';
-      centerTick.hidden = !group.visible;
       interactive = chapter !== 'intro';
       if (!drag) {
         // No snapping or settling after a drag: keep the selected exact angle.
