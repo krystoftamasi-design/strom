@@ -17,9 +17,10 @@ Pokud už slunce zapadlo, stisk pauzy se počítá a průvodce přejde ke kruhu.
 
 | Okamžik | Text pro uživatele |
 | --- | --- |
-| První otevření kapitoly. Zvýrazní se nadpis Cukry. | V listech vznikají cukry. Klikni na **Cukry**. |
+| První otevření kapitoly. Zvýrazní se nadpis Fotosyntéza i kontextový text pod ním. | Nejdřív si přečti text pod nadpisem. Vysvětluje, proč strom tvoří cukry. |
+| Uživatel pokračuje. Zvýrazní se hlavní okno Cukry. | Teď klikni na **Cukry**. Je to hlavní okno téhle kapitoly. |
 | Otevře se detail. Zvýrazní se pruhy v okně. | Pruhy v g/min ukazují tvorbu a spotřebu. |
-| Uživatel pokračuje. Zvýrazní se hodnota v kg na kruhu. | Kg ukazují, kolik cukrů má strom v zásobě. Posuň rok dopředu k rašení. |
+| Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. | V Období jsme kruhem měnili datum a sledovali korunu. Zatoč jím i tady a posuň datum k jarnímu rašení. Jak se přitom změní zásoba cukrů v kg? |
 | Uživatel dojde k rašení. Zvýrazní se koruna. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Uživatel pokračuje. Objeví se odkaz na Transpiraci. | Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci. |
 
