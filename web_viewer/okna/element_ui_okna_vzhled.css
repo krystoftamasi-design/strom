@@ -1363,7 +1363,7 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 
 .tree-overlay .photosynthesis-left-column {
   position: absolute;
-  inset: calc(var(--photosynthesis-top) + var(--ui-main-heading-size) + 32px) auto
+  inset: calc(var(--photosynthesis-top) + var(--ui-main-heading-size) + 48px) auto
     calc(100% - var(--photosynthesis-controls-top) + 16px) 6%;
   width: 29%;
   max-width: 420px;
