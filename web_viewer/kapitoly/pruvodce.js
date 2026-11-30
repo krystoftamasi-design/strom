@@ -168,6 +168,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       previousHoles = cutouts;
       holes.innerHTML = cutouts;
     }
+    if (retryAt !== null) return;
     const { width: cardWidth, height: cardHeight } = card.getBoundingClientRect();
     const anchor = bounds[0];
     const gap = 14;

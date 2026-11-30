@@ -16,7 +16,7 @@ Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané p
 | Setmí se. Zvýrazní se kruh a čas při ručním posunu stojí. | Den vystřídala noc. Kruh ukazuje, kde jsi v roce. Posuň ho, až se listy na podzim začnou barvit. |
 | Uživatel dojde k podzimnímu zbarvování listů. Zvýrazní se koruna a objeví se odkaz na Fotosyntézu. | Co strom spotřebuje, když na jaře raší? Podíváme se na to ve Fotosyntéze. |
 
-Když slunce zmizí dřív, než uživatel stiskne pauzu, průvodce ukáže „Nevadí, zkus to znova.“ Po krátké prodlevě vrátí denní čas na 16:30 a zopakuje první krok.
+Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě nahradí věta „Nevadí, zkus to znova.“ Po krátké prodlevě průvodce vrátí denní čas na 16:30 a zopakuje první krok.
 
 ## Fotosyntéza
 
