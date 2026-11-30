@@ -654,8 +654,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
         ...article.querySelectorAll(':scope > .element-ui-okno[data-side="left"]'),
       );
       windows.append(...article.querySelectorAll(':scope > .element-ui-okno[data-side="right"]'));
-      leftColumn.append(windows);
-      article.append(leftColumn);
+      article.append(leftColumn, windows);
     }
   }
 

@@ -1379,13 +1379,19 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 
 .tree-overlay .photosynthesis-windows {
   --flow-toggle-angle: 0deg;
+  position: absolute;
+  inset: var(--photosynthesis-top) 1% 6% 70%;
   container: photosynthesis-windows / inline-size;
+  box-sizing: border-box;
   display: grid;
-  flex: 1 0 auto;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
   align-content: space-between;
   row-gap: clamp(12px, 2vh, 24px);
+  padding: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .tree-overlay .element-ui-okno[data-chapter="photosynthesis"] {
@@ -1671,6 +1677,10 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-
   body[data-chapter="photosynthesis"] .season-date-card .time-playback-buttons svg {
     width: 30px;
     height: 30px;
+  }
+
+  .tree-overlay .photosynthesis-windows {
+    inset: calc(var(--photosynthesis-top) + var(--ui-main-heading-size) + 16px) 4% 24% 52%;
   }
 
   .tree-overlay .photosynthesis-left-column {

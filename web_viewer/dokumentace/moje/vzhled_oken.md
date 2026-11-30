@@ -49,7 +49,8 @@ history:
 
 - V Transpiraci a Semenaci je uprostřed obrazovky velký nápis „soon ....“ písmem Nohemi Light. Obsah za ním je silně rozostřený a mírně ztmavený, menu zůstává ostré.
 
-- Fotosyntéza má nadpis ve stejné výšce jako Období. Pod ním je vlevo kontextový text, okno Cukry a pak Světlo, O₂, CO₂ a Voda. Tematická okna vyplňují zbývající výšku až k ovládání času. Při otevření detailů nebo nedostatku místa se celý sloupec posouvá. Datum je u levého spodního okraje.
+- Fotosyntéza má nadpis ve stejné výšce jako Období. Pod ním je vlevo kontextový text a hlavní okno Cukry. Ovládání času a datum jsou pod touto plochou.
+- Vpravo jsou pod sebou Světlo, O₂, CO₂ a Voda, rozložené po dostupné výšce pravého sloupce. Pokud se okna do sloupce nevejdou, lze ho posouvat.
 - V Období jsou vlevo samostatný nadpis a průvodce. Kruh ročních období a ovládání času zůstávají u stromu.
 - Kruh období má krátké štětcové rysky mezi úseky. Pevná ryska dole je výrazná plná zelená čára ve středu obrazovky (50 %) v ose stromu; ve Fotosyntéze je široká 16 px. Začátek každého úseku míjí pevnou rysku v den začátku období. V tu chvíli se úsek i jeho popisek zbarví světle zeleně.
 - Ve Fotosyntéze vede uvnitř kruhu období oranžový graf zásoby cukrů. Poloha po obvodu odpovídá datu a šířka výplně od vnitřního okraje odpovídá podílu zásoby na kapacitě, přičemž samotný texturovaný kruh období tvoří vnější maximum. Tmavá ryska s tečkou označuje aktuální den a hodnotu. Od rysky je prvních 45° po směru času výplň průhledná, pak plynule zesiluje až k rysce. Přechod i ryska zůstávají na místě a časová osa kolem nich rotuje. Hned vpravo od tečky na rysce je připnutá samotná hodnota v kilogramech.
@@ -68,7 +69,7 @@ history:
 - Pravý sloupec začíná na 52 % a má šířku 44 %; okna Transpirace mají horní okraje 26 / 46 / 70 % a výšku 17 %.
 - Hlavní okno: levý okraj 4 %, horní 65 %, šířka 44 %, výška 24 %; minimální výška oken se ruší. Odsazení obsahu je 12 px, tematický tah má šířku 5 px a hlavní 6 px. Tematický detail má nad sebou mezeru 8 px.
 - Používá se společná typografická škála pro úzkou obrazovku, bez výjimek podle délky nadpisu.
-- Vzorce i přehledy vstupů se mohou zalomit. Ve Fotosyntéze zůstává jeden levý sloupec široký 44 % a detaily se otevírají pod pruhy. Jemný obrys písma pomáhá oddělit text od kresby stromu.
+- Vzorce i přehledy vstupů se mohou zalomit. Ve Fotosyntéze jsou oba sloupce široké 44 % a detaily se otevírají pod pruhy. Jemný obrys písma pomáhá oddělit text od kresby stromu.
 
 ### Písmo
 
