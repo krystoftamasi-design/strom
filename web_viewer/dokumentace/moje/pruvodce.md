@@ -2,7 +2,7 @@
 
 První průchod Obdobím a Fotosyntézou. Průvodce se otevře při první návštěvě po načtení stromu. Dokončení i přeskočení si web pamatuje v prohlížeči pro každou kapitolu zvlášť.
 
-V lokálním náhledu se průvodce spustí při každém otevření kapitoly a stav dokončení ani přeskočení se neukládá.
+V lokálním náhledu se průvodce spustí při každém otevření kapitoly a stav dokončení ani přeskočení se neukládá. Karta pro testování ukazuje číslo aktuálního kroku a celkový počet kroků kapitoly.
 
 Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané prvky v původním jasu. U výřezu je krátký text se štětcovým tahem ze stejné textury jako pruhy Cukrů. Ovládat lze zvýrazněný ovladač a tlačítka průvodce. Přeskočit lze také klávesou Escape. Na zvýrazněném kruhu posouvá rok šipka doprava.
 

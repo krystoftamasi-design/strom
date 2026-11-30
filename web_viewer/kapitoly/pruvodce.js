@@ -46,6 +46,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       <rect width="100%" height="100%" mask="url(#chapter-guide-cutouts)"/>
     </svg>
     <section class="chapter-guide-text" role="region" aria-label="Průvodce">
+      <small data-guide-step hidden></small>
       <p aria-live="polite" aria-atomic="true"></p>
       <div class="chapter-guide-actions">
         <button type="button" data-guide-skip>Přeskočit</button>
@@ -54,6 +55,8 @@ export function createChapterGuide({ shell, model, scene, select }) {
     </section>`;
   document.body.append(guide);
   const card = guide.querySelector('.chapter-guide-text');
+  const stepNumber = card.querySelector('[data-guide-step]');
+  stepNumber.hidden = !localPreview;
   const text = card.querySelector('p');
   const skip = card.querySelector('[data-guide-skip]');
   const next = card.querySelector('[data-guide-next]');
@@ -97,6 +100,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
   function setStep() {
     const current = step();
     restoreCanvas();
+    if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
     next.hidden = !current.next;
     next.textContent = current.next || 'Dál';
