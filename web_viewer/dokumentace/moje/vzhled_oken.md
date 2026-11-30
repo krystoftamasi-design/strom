@@ -49,14 +49,13 @@ history:
 
 - V Transpiraci a Semenaci je uprostřed obrazovky velký nápis „soon ....“ písmem Nohemi Light. Obsah za ním je silně rozostřený a mírně ztmavený, menu zůstává ostré.
 
-- Fotosyntéza má vlevo samostatný nadpis kapitoly a pod ním samostatné posuvné okno Cukry. Ovládání času je pod touto plochou a datum u levého spodního okraje.
+- Fotosyntéza má nadpis ve stejné výšce jako Období. Pod ním je vlevo kontextový text, okno Cukry a pak Světlo, O₂, CO₂ a Voda. Tematická okna vyplňují zbývající výšku až k ovládání času. Při otevření detailů nebo nedostatku místa se celý sloupec posouvá. Datum je u levého spodního okraje.
 - V Období jsou vlevo samostatný nadpis a průvodce. Kruh ročních období a ovládání času zůstávají u stromu.
 - Kruh období má krátké štětcové rysky mezi úseky. Pevná ryska dole je výrazná plná zelená čára ve středu obrazovky (50 %) v ose stromu; ve Fotosyntéze je široká 16 px. Začátek každého úseku míjí pevnou rysku v den začátku období. V tu chvíli se úsek i jeho popisek zbarví světle zeleně.
 - Ve Fotosyntéze vede uvnitř kruhu období oranžový graf zásoby cukrů. Poloha po obvodu odpovídá datu a šířka výplně od vnitřního okraje odpovídá podílu zásoby na kapacitě, přičemž samotný texturovaný kruh období tvoří vnější maximum. Tmavá ryska s tečkou označuje aktuální den a hodnotu. Od rysky je prvních 45° po směru času výplň průhledná, pak plynule zesiluje až k rysce. Přechod i ryska zůstávají na místě a časová osa kolem nich rotuje. Hned vpravo od tečky na rysce je připnutá samotná hodnota v kilogramech.
 
 - Aktuální vzor oken: Transpirace; původní grafický podklad: [podklad rozhraní](../../web_assets/ui_from_af/Untitled.svg), přibližně 2020 × 1143 px; procenta se vztahují k ploše rozhraní.
 - Transpirace má vlevo průvodce (32 % výšky) a hlavní okno dole; tematická okna jsou vpravo a střed zůstává volný pro strom.
-- Fotosyntéza řadí vpravo od stromu Světlo, O₂, CO₂ a Vodu pod sebe. Celý pravý sloupec lze posouvat.
 - Transpirace: vpravo shora Teplota, Chlazení a Příjem vody; první sloupec se přizpůsobuje nezalomenému nadpisu a tlačítku.
 - Hlavní okno Transpirace: levý okraj 6 %, horní okraj 65 %, šířka 55 %, výška 21 %, nejméně 140 px.
 - Pravá okna Transpirace: levý okraj 68 %, šířka 29 %, horní okraje 28 / 48 / 68 %, výška 14 %, nejméně 85 px.
@@ -65,11 +64,11 @@ history:
 
 ### Úzká obrazovka
 
-- Do šířky 700 px zůstávají dva pevné sloupce. V Transpiraci se detaily otevírají pod údaji a mají vlastní posuv.
+- Do šířky 700 px má Transpirace dva pevné sloupce. Detaily se otevírají pod údaji a mají vlastní posuv.
 - Pravý sloupec začíná na 52 % a má šířku 44 %; okna Transpirace mají horní okraje 26 / 46 / 70 % a výšku 17 %.
 - Hlavní okno: levý okraj 4 %, horní 65 %, šířka 44 %, výška 24 %; minimální výška oken se ruší. Odsazení obsahu je 12 px, tematický tah má šířku 5 px a hlavní 6 px. Tematický detail má nad sebou mezeru 8 px.
 - Používá se společná typografická škála pro úzkou obrazovku, bez výjimek podle délky nadpisu.
-- Vzorce i přehledy vstupů se mohou zalomit. Ve Fotosyntéze začíná pravý sloupec v úrovni okna Cukry a detail se otevírá pod pruhy. Jemný obrys písma pomáhá oddělit text od kresby stromu.
+- Vzorce i přehledy vstupů se mohou zalomit. Ve Fotosyntéze zůstává jeden levý sloupec široký 44 % a detaily se otevírají pod pruhy. Jemný obrys písma pomáhá oddělit text od kresby stromu.
 
 ### Písmo
 

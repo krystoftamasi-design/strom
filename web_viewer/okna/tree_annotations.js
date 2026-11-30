@@ -1,4 +1,4 @@
-import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=sugar-season-ring-1';
+import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=photosynthesis-layout-1';
 import { veliciny, vstupyVzorce, ohlasitChybuOken, vyhladitHodnotu } from './element_ui_okna_veliciny.js?v=light-consumption-1';
 import { zkontrolovatOkna } from './element_ui_okna_kontrola.js?v=seeds-1';
 import { createSugarStockHistory } from './sugar_stock_history.js?v=stock-history-1';
@@ -649,10 +649,13 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       windows.className = 'photosynthesis-windows';
       const leftColumn = document.createElement('div');
       leftColumn.className = 'photosynthesis-left-column';
-      leftColumn.append(...article.querySelectorAll(':scope > .element-ui-okno[data-side="left"]'));
-      article.append(leftColumn);
+      leftColumn.append(
+        contextGuides.get('photosynthesis'),
+        ...article.querySelectorAll(':scope > .element-ui-okno[data-side="left"]'),
+      );
       windows.append(...article.querySelectorAll(':scope > .element-ui-okno[data-side="right"]'));
-      article.append(windows);
+      leftColumn.append(windows);
+      article.append(leftColumn);
     }
   }
 

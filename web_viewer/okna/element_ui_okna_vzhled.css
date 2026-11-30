@@ -1336,13 +1336,8 @@ body.scene-night .chapter-context-guide .transpiration-legend {
   }
 }
 
-/* Photosynthesis keeps sugar with the guide and the other topics in a separate column. */
 .tree-overlay :is([data-chapter="photosynthesis"], [data-chapter="seasons"]) {
   --photosynthesis-top: 25%;
-}
-
-.tree-overlay article[data-chapter="photosynthesis"] {
-  --photosynthesis-top: 14%;
 }
 
 .tree-overlay :is(.photosynthesis-title, .scene-chapter-title) {
@@ -1367,29 +1362,30 @@ body.scene-night .chapter-context-guide .transpiration-legend {
   width: 29%;
   max-width: 420px;
   box-sizing: border-box;
-  padding: 0 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 24px);
+  padding: 0 10px 6px;
   margin-left: -10px;
   overflow-y: auto;
   overscroll-behavior: contain;
   pointer-events: auto;
 }
 
+.tree-overlay .photosynthesis-left-column .chapter-context-guide {
+  position: static;
+  width: auto;
+}
+
 .tree-overlay .photosynthesis-windows {
   --flow-toggle-angle: 0deg;
-  position: absolute;
-  inset: var(--photosynthesis-top) 1% 6% 70%;
   container: photosynthesis-windows / inline-size;
-  box-sizing: border-box;
   display: grid;
+  flex: 1 0 auto;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
-  align-content: start;
-  row-gap: clamp(24px, 4.5vh, 48px);
-  padding: 6px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  align-content: space-between;
+  row-gap: clamp(12px, 2vh, 24px);
 }
 
 .tree-overlay .element-ui-okno[data-chapter="photosynthesis"] {
@@ -1428,8 +1424,8 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 
 .tree-overlay .element-ui-okno[data-chapter="photosynthesis"][data-side="left"] {
   --flow-toggle-angle: 0deg;
-  margin-top: clamp(10px, 2vh, 20px);
   row-gap: 8px;
+  flex-shrink: 0;
 }
 
 .tree-overlay .element-ui-okno[data-chapter="photosynthesis"][data-side="left"] .element-ui-readout > header {
@@ -1565,9 +1561,8 @@ body.scene-night .tree-overlay .element-ui-flow-window {
   font-size: clamp(12px, 1vw, 16px);
 }
 
-.tree-overlay :is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .chapter-context-guide {
+.tree-overlay [data-chapter="seasons"] .chapter-context-guide {
   top: calc(var(--photosynthesis-top) + var(--ui-main-heading-size) + 16px);
-  max-height: max(0px, calc(83% - var(--photosynthesis-top) - var(--ui-main-heading-size) - 16px));
   overflow-y: auto;
   pointer-events: auto;
 }
@@ -1606,10 +1601,6 @@ body.scene-night .tree-overlay .element-ui-flow-window {
 
   .tree-overlay article[data-chapter="photosynthesis"] :is(.element-ui-trigger, .element-ui-balance-marker-cap, .element-ui-balance-limit-cap) {
     text-shadow: none;
-  }
-
-  .tree-overlay article:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .chapter-context-guide {
-    max-height: max(0px, calc(39vh - var(--photosynthesis-top) - var(--ui-main-heading-size) - 24px));
   }
 
   .tree-overlay :is([data-chapter="photosynthesis"], [data-chapter="seasons"]) {
@@ -1651,7 +1642,7 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-
   height: clamp(40px, 3.2vw, 50px);
 }
 
-.tree-overlay article:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .chapter-context-guide {
+.tree-overlay article[data-chapter="seasons"] .chapter-context-guide {
   max-height: max(0px, calc(var(--photosynthesis-controls-top) - var(--photosynthesis-top) - var(--ui-main-heading-size) - 32px));
 }
 
@@ -1680,14 +1671,6 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-
   body[data-chapter="photosynthesis"] .season-date-card .time-playback-buttons svg {
     width: 30px;
     height: 30px;
-  }
-
-  .tree-overlay article[data-chapter="photosynthesis"] {
-    --photosynthesis-top: 12%;
-  }
-
-  .tree-overlay .photosynthesis-windows {
-    inset: calc(var(--photosynthesis-top) + var(--ui-main-heading-size) + 16px) 4% 24% 52%;
   }
 
   .tree-overlay .photosynthesis-left-column {

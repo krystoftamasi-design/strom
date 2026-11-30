@@ -106,6 +106,15 @@ export const oknaPodleKapitol = {
 };
 
 export const kontextoveTexty = {
+  photosynthesis: {
+    vychozi: 'Cukry jsou hlavním produktem fotosyntézy. Strom je využívá k růstu a při jejich tvorbě se uvolňuje kyslík.',
+    varianty: {
+      co2: 'Uhlík pro tvorbu dřeva pochází z CO₂ ve vzduchu.',
+      cukry: 'Z cukrů strom staví své tělo. Živé buňky listů, kmene i kořenů z nich získávají energii.',
+      voda: 'Kořeny nepřijímají hlínu, ale vodu a minerální živiny. Část přijaté vody odchází z listů jako pára.',
+      kyslik: 'Při fotosyntéze se kyslík uvolňuje. Buněčným dýcháním ho strom také spotřebovává, ve dne i v noci.',
+    },
+  },
   seasons: {
     vychozi: 'Na jaře buk raší, v létě má plnou korunu a na podzim se jeho listy zbarví a opadají. Přes zimu čekají nové listy schované v pupenech.',
     varianty: {},
