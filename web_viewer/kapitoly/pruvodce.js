@@ -67,7 +67,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
   try { seen = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); } catch { /* Optional storage. */ }
   let chapter = null;
   let index = 0;
-  let sunHasSet = false;
+  let retryAt = null;
   let yearTarget = 0;
   let returnFocus = null;
   let canvasAttributes = null;
@@ -75,6 +75,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
   let nextPaint = 0;
   const step = () => steps[chapter]?.[index];
   const keyboardTarget = () => {
+    if (retryAt !== null) return skip;
     switch (step()?.action) {
       case 'pause':
       case 'resume': return pause;
@@ -120,6 +121,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* Optional storage. */ }
     }
     chapter = null;
+    retryAt = null;
     guide.hidden = true;
     restoreCanvas();
     if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
@@ -152,7 +154,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
   function paint() {
     const width = window.innerWidth;
     const height = window.innerHeight;
-    const bounds = step().show.flatMap(target => {
+    const bounds = (retryAt === null ? step().show : []).flatMap(target => {
       if (['ring', 'sun', 'crown'].includes(target)) return scene.bounds(target) || [];
       return elementsFor(target).filter(el => el && !el.hidden).map(el => el.getBoundingClientRect());
     }).filter(box => box.right > box.left && box.bottom > box.top).map(box => ({
@@ -196,7 +198,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
     document.addEventListener(type, event => {
       const action = step()?.action;
       if (!chapter || guide.contains(event.target)) return;
-      if ((action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
+      if (retryAt === null && (action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
       if (action === 'sugar' && sugarHeader.contains(event.target)) return;
       if (action === 'ring' && event.target === canvas && (type === 'click' ||
         (type === 'pointerdown' && event.button === 0 && event.isPrimary) ||
@@ -227,7 +229,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
 
   return {
     get active() { return Boolean(chapter); },
-    get holdsTime() { return chapter === 'photosynthesis' || step()?.action === 'ring' || step()?.chapter === 'photosynthesis'; },
+    get holdsTime() { return retryAt !== null || chapter === 'photosynthesis' || step()?.action === 'ring' || step()?.chapter === 'photosynthesis'; },
     showChapter(id) {
       if (chapter === id) return;
       close();
@@ -235,22 +237,29 @@ export function createChapterGuide({ shell, model, scene, select }) {
       returnFocus = shell.querySelector('article:not([hidden]) h2');
       chapter = id;
       index = 0;
-      sunHasSet = false;
       scene.prepare(id);
       guide.hidden = false;
       setStep();
     },
     update(now) {
       if (!chapter) return;
+      if (retryAt !== null) {
+        if (now >= retryAt) {
+          retryAt = null;
+          scene.prepare(chapter);
+          setStep();
+        }
+        return;
+      }
       const { action } = step();
       const paused = pause.getAttribute('aria-pressed') === 'true';
       const night = model.sunElevation < -3;
-      if (action === 'pause' && night && !sunHasSet) {
-        sunHasSet = true;
-        text.textContent = 'Slunce zapadlo. Zastav čas.';
-      }
-      if (action === 'pause' && paused) {
-        if (sunHasSet) index += 2;
+      if (action === 'pause' && model.sunElevation <= -6) {
+        retryAt = now + 1700;
+        text.textContent = 'Nevadí, zkus to znova.';
+        skip.focus({ preventScroll: true });
+        paint();
+      } else if (action === 'pause' && paused) {
         advance();
       } else if ((action === 'resume' && !paused) || (action === 'night' && night) ||
         (action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') ||
