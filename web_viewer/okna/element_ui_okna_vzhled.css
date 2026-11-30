@@ -1454,6 +1454,10 @@ body.scene-night .chapter-context-guide .transpiration-legend {
   align-items: center;
 }
 
+.tree-overlay .element-ui-okno[data-chapter="photosynthesis"][data-side="right"].collapsed .element-ui-readout > header {
+  translate: 0 8px;
+}
+
 .tree-overlay .element-ui-okno[data-chapter="photosynthesis"][data-side="right"] .element-ui-trigger {
   grid-column: 2;
   grid-row: 1;

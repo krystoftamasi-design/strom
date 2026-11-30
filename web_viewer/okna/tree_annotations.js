@@ -495,11 +495,36 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       toggle.textContent = open ? '−' : '+';
       toggle.setAttribute('aria-expanded', String(open));
     }
+    let openingAnimations = [];
     const userToggle = () => {
       dismissToggleHint();
+      const animateOpening = !expanded && collapsibleValues
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const previousTop = animateOpening ? header.getBoundingClientRect().top : 0;
+      for (const animation of openingAnimations) animation.cancel();
+      openingAnimations = [];
       expand(!expanded);
       if (expanded && article.dataset.chapter === 'photosynthesis' && matchMedia('(max-width: 700px)').matches) {
         panel.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      }
+      if (animateOpening) {
+        const headingDuration = 420;
+        const barsDuration = 240;
+        const offset = previousTop - header.getBoundingClientRect().top;
+        openingAnimations = [
+          header.animate(
+            [{ translate: `0 ${offset}px` }, { translate: '0 0' }],
+            { duration: headingDuration, easing: 'ease-in-out' },
+          ),
+          collapsibleValues.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            { delay: headingDuration, duration: barsDuration, easing: 'ease-out', fill: 'backwards' },
+          ),
+          reveal.animate(
+            [{ opacity: 0, translate: '-18px 0' }, { opacity: 1, translate: '0 0' }],
+            { delay: headingDuration + barsDuration, duration: 360, easing: 'ease-out', fill: 'backwards' },
+          ),
+        ];
       }
     };
     toggle.addEventListener('click', userToggle);
