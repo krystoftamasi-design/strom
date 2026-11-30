@@ -1,7 +1,7 @@
 import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_veliciny.js?v=light-consumption-1';
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
 import { createTreeAnnotations } from '../okna/tree_annotations.js?v=photosynthesis-open-2';
-import { createChapterGuide } from './pruvodce.js?v=5';
+import { createChapterGuide } from './pruvodce.js?v=6';
 
 const chapters = [
   ['seasons', 'Období'], ['photosynthesis', 'Fotosyntéza'], ['transpiration', 'Transpirace'],

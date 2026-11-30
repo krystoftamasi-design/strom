@@ -1189,7 +1189,7 @@
     import { createWaterBrushMaterial, addWaterBrushAttributes } from './vykreslovani/water_brush.js?v=highlight-width-3';
     import { trimCurveEnd, taperTubeEnd, addCrownVeins } from './vykreslovani/crown_veins.js?v=4';
     import { TreeEcology, SEASONS, MODEL_MINUTES_PER_SECOND } from './ekologie/tree_ecology.js?v=light-consumption-1';
-    import { createChapters } from './kapitoly/chapters.js?v=chapter-guide-5';
+    import { createChapters } from './kapitoly/chapters.js?v=chapter-guide-6';
     import { createSeedChapter } from './kapitoly/seed_chapter.js';
     import { createTreeBird } from './vykreslovani/tree_bird.js?v=perch-grid-1';
     import { createSeasonRing } from './obdobi/season_ring.js?v=chapter-guide-1';
@@ -4135,6 +4135,7 @@
       const rect = canvas.getBoundingClientRect();
       const sun = target === 'sun';
       const height = ecology.height || 24.5;
+      const lowerEdge = target === 'tree' ? 0 : height * 0.40;
       const span = sun ? sunMesh1.scale.x / 2 : 8.5;
       guideAxis.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
       if (sun) {
@@ -4147,7 +4148,7 @@
           if (sun) {
             guidePoint.copy(guideSunCenter).addScaledVector(guideSunUp, y * span);
           } else {
-            guidePoint.set(0, height * (y < 0 ? 0.40 : 1.03), 0);
+            guidePoint.set(0, y < 0 ? lowerEdge : height * 1.03, 0);
           }
           guidePoint.addScaledVector(guideAxis, side * span).project(camera);
           if (guidePoint.z <= -1 || guidePoint.z >= 1) continue;

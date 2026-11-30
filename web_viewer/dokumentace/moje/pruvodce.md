@@ -12,8 +12,8 @@ Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané p
 | --- | --- |
 | Průvodce začne v 16:30 modelového času. Zvýrazní Slunce a pauzu. | Slunce zapadá. Zastav ho, než ti zmizí. |
 | Uživatel stiskne pauzu. | Čas stojí. Stiskni znovu a nech slunce zapadnout. |
-| Uživatel obnoví čas. | Sleduj, jak se den mění v noc. |
-| Setmí se. Zvýrazní se kruh a čas při ručním posunu stojí. | Den vystřídala noc. Kruh ukazuje, kde jsi v roce. Posuň ho, až se listy na podzim začnou barvit. |
+| Uživatel obnoví čas. Zvýrazní se celý strom a Slunce, dokud je vidět. | Sleduj, jak se den mění v noc. |
+| Po úplném setmění zůstane noc 1,2 sekundy na obrazovce. Potom se zvýrazní kruh i celý strom. Čas při ručním posunu stojí. | Den vystřídala noc. Kruh ukazuje, kde jsi v roce. Posuň ho, až se listy na podzim začnou barvit. |
 | Uživatel dojde k podzimnímu zbarvování listů. Zvýrazní se koruna a objeví se odkaz na Fotosyntézu. | Co strom spotřebuje, když na jaře raší? Podíváme se na to ve Fotosyntéze. |
 
 Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě nahradí věta „Nevadí, zkus to znova.“ Po krátké prodlevě průvodce vrátí denní čas na 16:30 a zopakuje první krok.
