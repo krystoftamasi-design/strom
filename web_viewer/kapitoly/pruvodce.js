@@ -26,6 +26,7 @@ const storageKey = 'strom.guide.v1';
 const modelDay = position => seasonDayForPosition(position) + 365 * Math.floor(position / 4);
 
 export function createChapterGuide({ shell, model, scene, select }) {
+  const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const pause = document.getElementById('btnTimePause');
   const canvas = document.getElementById('canvas3d');
   const sugar = shell.querySelector('[data-window-id="cukry"]');
@@ -114,7 +115,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
 
   function close(complete = false) {
     if (!chapter) return;
-    if (complete) {
+    if (complete && !localPreview) {
       seen.add(chapter);
       try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* Optional storage. */ }
     }
@@ -230,7 +231,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
     showChapter(id) {
       if (chapter === id) return;
       close();
-      if (!Object.hasOwn(steps, id) || seen.has(id)) return;
+      if (!Object.hasOwn(steps, id) || (!localPreview && seen.has(id))) return;
       returnFocus = shell.querySelector('article:not([hidden]) h2');
       chapter = id;
       index = 0;
