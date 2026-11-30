@@ -1380,7 +1380,7 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 .tree-overlay .photosynthesis-windows {
   --flow-toggle-angle: 0deg;
   position: absolute;
-  inset: var(--photosynthesis-top) 1% 6% 70%;
+  inset: var(--chapter-nav-top) 1% 6% 70%;
   container: photosynthesis-windows / inline-size;
   box-sizing: border-box;
   display: grid;
@@ -1699,7 +1699,8 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-
   }
 
   .tree-overlay .photosynthesis-windows {
-    inset: calc(var(--photosynthesis-top) + var(--ui-main-heading-size) + 16px) 4% 24% 52%;
+    inset-inline: 52% 4%;
+    bottom: 24%;
   }
 
   .tree-overlay .photosynthesis-left-column {

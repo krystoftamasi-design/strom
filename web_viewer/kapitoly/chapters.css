@@ -1,6 +1,6 @@
 @font-face { font-family: 'Satoshi'; src: url('../web_assets/fonts/Satoshi-Variable.ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: 'Nohemi'; src: url('../web_assets/fonts/Nohemi-VF.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-body.has-chapters { --font-sans: 'Nohemi', sans-serif; --font-mono: 'Nohemi', sans-serif; }
+body.has-chapters { --font-sans: 'Nohemi', sans-serif; --font-mono: 'Nohemi', sans-serif; --chapter-nav-top: 7%; }
 .has-chapters h1, .has-chapters h2, .has-chapters h3, .chapter-nav { font-family: 'Satoshi', sans-serif; }
 .has-chapters [hidden] { display: none !important; }
 .has-chapters .brand-info p { font-family: 'Nohemi', sans-serif; }
@@ -150,12 +150,12 @@ body.has-chapters:has(.chapter-content > article[data-chapter="intro"]:not([hidd
 /* Navigation occupies the former date position. */
 body.has-chapters .chapter-nav,
 body.has-chapters:has(.chapter-content > article[data-chapter="intro"]:not([hidden])) .chapter-nav {
-  left: 6%; right: 32%; top: 7%; transform: none;
+  left: 6%; right: 32%; top: var(--chapter-nav-top); transform: none;
 }
 @media (max-width: 700px) {
   body.has-chapters .chapter-nav,
   body.has-chapters:has(.chapter-content > article[data-chapter="intro"]:not([hidden])) .chapter-nav {
-    left: 4%; right: 52%; top: 7%;
+    left: 4%; right: 52%;
   }
 }
 
