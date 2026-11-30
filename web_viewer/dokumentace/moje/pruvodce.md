@@ -15,4 +15,12 @@ Pokud už slunce zapadlo, stisk pauzy se počítá a průvodce přejde ke kruhu.
 
 ## Fotosyntéza
 
-Texty připravíme v dalším kroku.
+| Okamžik | Text pro uživatele |
+| --- | --- |
+| První otevření kapitoly. Zvýrazní se nadpis Cukry. | V listech vznikají cukry. Klikni na **Cukry**. |
+| Otevře se detail. Zvýrazní se pruhy v okně. | Pruhy v g/min ukazují tvorbu a spotřebu. |
+| Uživatel pokračuje. Zvýrazní se hodnota v kg na kruhu. | Kg ukazují, kolik cukrů má strom v zásobě. Posuň rok dopředu k rašení. |
+| Uživatel dojde k rašení. Zvýrazní se koruna. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
+| Uživatel pokračuje. Objeví se odkaz na Transpiraci. | Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci. |
+
+Při přímém vstupu do Fotosyntézy lze připomenout pauzu větou „Chceš víc času? Stiskni pauzu.“ Průvodce končí pozvánkou do Transpirace.
