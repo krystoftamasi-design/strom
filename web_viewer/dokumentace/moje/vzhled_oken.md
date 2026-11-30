@@ -49,7 +49,7 @@ history:
 
 - V Transpiraci a Semenaci je uprostřed obrazovky velký nápis „soon ....“ písmem Nohemi Light. Obsah za ním je silně rozostřený a mírně ztmavený, menu zůstává ostré.
 
-- Fotosyntéza má nadpis ve stejné výšce jako Období. Pod ním je vlevo kontextový text a hlavní okno Cukry. Ovládání času a datum jsou pod touto plochou.
+- Fotosyntéza má nadpis ve stejné výšce jako Období. Pod ním je vlevo kontextový text a hlavní okno Cukry. Pro otevřený detail se využívá prostor až k tlačítkům ovládání času. Na nízké obrazovce lze obsah posouvat se skrytým posuvníkem. Datum je dole.
 - Vpravo jsou pod sebou Světlo, O₂, CO₂ a Voda. Sloupec začíná ve výšce horního menu. Řádky mají stejnou výšku podle dostupného místa a otevření okna neposouvá ostatní nadpisy. Sloupec i delší obsah lze posouvat se skrytým posuvníkem.
 - V Období jsou vlevo samostatný nadpis a průvodce. Kruh ročních období a ovládání času zůstávají u stromu.
 - Kruh období má krátké štětcové rysky mezi úseky. Pevná ryska dole je výrazná plná zelená čára ve středu obrazovky (50 %) v ose stromu; ve Fotosyntéze je široká 16 px. Začátek každého úseku míjí pevnou rysku v den začátku období. V tu chvíli se úsek i jeho popisek zbarví světle zeleně.

@@ -1358,13 +1358,13 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 .tree-overlay .photosynthesis-left-column {
   position: absolute;
   inset: calc(var(--photosynthesis-top) + var(--ui-main-heading-size) + 16px) auto
-    calc(100% - var(--photosynthesis-controls-top) + 16px) 6%;
+    calc(100% - var(--photosynthesis-controls-top) - var(--photosynthesis-playback-offset) + 10px) 6%;
   width: 29%;
   max-width: 420px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 2vh, 24px);
+  gap: clamp(8px, 1vh, 14px);
   padding: 0 10px 6px;
   margin-left: -10px;
   overflow-y: auto;
@@ -1394,6 +1394,8 @@ body.scene-night .chapter-context-guide .transpiration-legend {
   overscroll-behavior: contain;
 }
 
+.tree-overlay .photosynthesis-left-column,
+.tree-overlay .photosynthesis-left-column .annotation-reveal,
 .tree-overlay .photosynthesis-windows,
 .tree-overlay .photosynthesis-windows > .element-ui-okno,
 .tree-overlay .photosynthesis-windows .annotation-reveal {
@@ -1635,6 +1637,7 @@ body.scene-night .tree-overlay .element-ui-flow-window {
 
 body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay {
   --photosynthesis-controls-top: 55%;
+  --photosynthesis-playback-offset: calc(clamp(18px, 1.6vw, 30px) * 1.2 + 8px);
 }
 
 body[data-chapter="photosynthesis"] .tree-overlay {
@@ -1651,7 +1654,7 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay
 
 body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-card .time-playback-panel {
   position: absolute;
-  top: calc(clamp(18px, 1.6vw, 30px) * 1.2 + 8px);
+  top: var(--photosynthesis-playback-offset);
   left: 0;
   width: max-content;
   justify-content: space-between;
@@ -1682,10 +1685,7 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-
 
   body[data-chapter="photosynthesis"] .tree-overlay {
     --photosynthesis-controls-top: 78%;
-  }
-
-  body[data-chapter="photosynthesis"] .season-date-card .time-playback-panel {
-    top: 0;
+    --photosynthesis-playback-offset: 0px;
   }
 
   body[data-chapter="photosynthesis"] .season-date-card .time-playback-buttons button {
