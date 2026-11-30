@@ -5,10 +5,10 @@ const steps = {
     { text: 'Slunce zapadá. Zastav ho, než ti zmizí.', show: ['pause', 'sun'], action: 'pause' },
     { text: 'Čas stojí. Stiskni znovu a nech slunce zapadnout.', show: ['pause', 'sun'], action: 'resume' },
     { text: 'Sleduj, jak se den mění v noc.', show: ['sun', 'tree'], action: 'night' },
-    { text: 'Den vystřídala noc. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení.',
+    { text: 'Zase je ráno. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení.',
       show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst - 0.5, stopAtTarget: true },
-    { text: 'Co strom spotřebuje, když na jaře raší? Podíváme se na to ve Fotosyntéze.',
-      show: ['crown'], next: 'Fotosyntéza', chapter: 'photosynthesis' },
+    { text: 'Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje?',
+      show: ['crown'], action: 'budburst', next: 'Fotosyntéza', chapter: 'photosynthesis' },
   ],
   photosynthesis: [
     { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'], next: 'Dál' },
@@ -73,7 +73,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let chapter = null;
   let index = 0;
   let retryAt = null;
-  let nightReadyAt = null;
+  let nightSeen = false;
   let ringTarget = null;
   let ringComplete = false;
   let returnFocus = null;
@@ -82,6 +82,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let nextPaint = 0;
   let interactive = null;
   const step = () => steps[chapter]?.[index];
+  const budburstUnderway = () => modelDay(model.seasonPosition) - modelDay(ringTarget) >= 4;
   const keyboardTarget = () => {
     if (retryAt !== null) return skip;
     switch (step()?.action) {
@@ -115,13 +116,15 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
     back.hidden = index === 0;
-    next.hidden = !current.next;
+    next.hidden = !current.next || (current.action === 'budburst' && !budburstUnderway());
     next.textContent = current.next || 'Dál';
     ringComplete = false;
     if (current.action === 'ring') {
       if (ringTarget === null) {
         const day = modelDay(model.seasonPosition);
-        const targetDay = current.day + 365 * Math.floor((day - current.day) / 365 + 1);
+        const year = Math.floor((day - current.day) / 365);
+        const alreadyBudding = chapter === 'photosynthesis' && day <= BEECH_CALENDAR.fullLeaf + 365 * year;
+        const targetDay = current.day + 365 * (alreadyBudding ? year : year + 1);
         ringTarget = seasonPositionForDay(targetDay);
       }
       ringComplete = model.seasonPosition >= ringTarget;
@@ -153,7 +156,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     }
     chapter = null;
     retryAt = null;
-    nightReadyAt = null;
+    nightSeen = false;
     scene.setRingLimit(null);
     guide.hidden = true;
     document.body.classList.remove('chapter-guide-active');
@@ -164,7 +167,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   }
 
   function advance() {
-    nightReadyAt = null;
+    nightSeen = false;
     if (step().chapter) {
       const destination = step().chapter;
       const keepSeason = chapter === 'seasons' && destination === 'photosynthesis';
@@ -180,7 +183,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   function previous() {
     if (index === 0) return;
     index--;
-    nightReadyAt = null;
+    nightSeen = false;
     const { action } = step();
     if (['pause', 'resume', 'night'].includes(action)) scene.prepare(chapter, action === 'resume');
     setStep();
@@ -278,8 +281,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   return {
     get active() { return Boolean(chapter); },
     get holdsTime() {
-      return retryAt !== null || nightReadyAt !== null || chapter === 'photosynthesis'
-        || step()?.action === 'ring' || step()?.chapter === 'photosynthesis';
+      return retryAt !== null || chapter === 'photosynthesis' || step()?.action === 'ring';
     },
     showChapter(id) {
       if (chapter === id) return;
@@ -306,7 +308,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       }
       const { action } = step();
       const paused = pause.getAttribute('aria-pressed') === 'true';
-      if (action === 'night' && model.sunElevation <= -10) nightReadyAt ??= now + 1200;
+      if (action === 'night' && model.sunElevation <= -10) nightSeen = true;
       if (action === 'pause' && model.sunElevation <= -6) {
         retryAt = now + 1700;
         text.textContent = 'Nevadí, zkus to znova.';
@@ -315,10 +317,13 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
         paint();
       } else if (action === 'pause' && paused) {
         advance();
-      } else if ((action === 'resume' && !paused) || (nightReadyAt !== null && now >= nightReadyAt) ||
+      } else if ((action === 'resume' && !paused) || (action === 'night' && nightSeen && model.sunElevation >= 10) ||
         (action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') ||
         (action === 'ring' && !ringComplete && !scene.seekingRing() && model.seasonPosition >= ringTarget)) {
         advance();
+      } else if (action === 'budburst' && next.hidden && budburstUnderway()) {
+        next.hidden = false;
+        paint();
       } else if (now >= nextPaint) {
         nextPaint = now + 50;
         paint();

@@ -15,8 +15,8 @@ Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokonč
 | Průvodce začne v 16:30 modelového času. Zvýrazní Slunce a pauzu. | Slunce zapadá. Zastav ho, než ti zmizí. |
 | Uživatel stiskne pauzu. | Čas stojí. Stiskni znovu a nech slunce zapadnout. |
 | Uživatel obnoví čas. Zvýrazní se celý strom a Slunce, dokud je vidět. | Sleduj, jak se den mění v noc. |
-| Po setmění zůstane noc 1,2 sekundy na obrazovce. Potom se zvýrazní kruh i celý strom. Čas při ručním posunu stojí. | Den vystřídala noc. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení. |
-| Kruh se zastaví 24. dubna, těsně před začátkem rašení, a průvodce přejde na další krok. Zvýrazní se koruna a objeví se odkaz na Fotosyntézu. Při přechodu tímto odkazem se datum přenese. | Co strom spotřebuje, když na jaře raší? Podíváme se na to ve Fotosyntéze. |
+| Průvodce nechá proběhnout noc až do rána. Pak se zvýrazní kruh i celý strom a automatický běh času se zastaví. | Zase je ráno. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení. |
+| Kruh se zastaví 24. dubna, těsně před začátkem rašení. Čas se rozběhne a zvýrazní se koruna. Odkaz na Fotosyntézu se objeví, až se začnou rozvíjet listy. Při přechodu tímto odkazem se datum přenese. | Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje? |
 
 Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě nahradí věta „Nevadí, zkus to znova.“ Po krátké prodlevě průvodce vrátí denní čas na 16:30 a zopakuje první krok.
 
@@ -31,4 +31,4 @@ Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stej
 | Uživatel dojde k rašení. Zvýrazní se koruna. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Uživatel pokračuje. Objeví se odkaz na Transpiraci. | Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci. |
 
-Fotosyntéza začíná za denního světla. Automatický běh času při průchodu stojí a kruh lze posouvat ručně. Po skončení se obnoví předchozí nastavení běhu času. Průvodce končí pozvánkou do Transpirace.
+Fotosyntéza začíná za denního světla. Automatický běh času při průchodu stojí a kruh lze posouvat ručně. Pokud už strom při příchodu raší, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času. Průvodce končí pozvánkou do Transpirace.
