@@ -27,7 +27,7 @@ history:
 
 - Tlačítko +/− vedlejšího okna se zvýrazní při najetí na celou plochu okna včetně otevřeného detailu. Při najetí přímo na tlačítko se zvětší o 8 % s přechodem 160 ms. Aktivní nápověda provede jemný pulz každých 8 sekund. Při systémovém omezení pohybu se animace vypínají. Aktivaci a ukončení určuje [Obsah oken](okna.md).
 
-- Okna mají pevné místo v rozhraní nezávisle na stromu a kameře. Při otevření pravého okna Fotosyntézy se nejdřív posune nahoru nadpis s tlačítkem (420 ms), pak se zobrazí pruhy (240 ms) a nakonec vyjede text zleva (360 ms). Při systémovém omezení pohybu se obsah otevře ihned.
+- Okna mají pevné místo v rozhraní nezávisle na stromu a kameře. Při otevření pravého okna Fotosyntézy se nejdřív posune nahoru nadpis s tlačítkem (330 ms), pak se vysune text zleva (280 ms) a nakonec se zobrazí pruhy (180 ms). Při systémovém omezení pohybu se obsah otevře ihned.
 - Změny hodnot neposouvají údaje ani sousední okna. Ve Fotosyntéze má hodnota pevné místo přibližně pro „100 %“ a celý blok údajů je klikací. U ostatních oken prázdná plocha propouští myš ke stromu.
 - Bloky jsou bez výplně a rámečku. Mimo Fotosyntézu mají vlevo nepravidelný svislý tah v barvě tématu.
 - Tematická okna Fotosyntézy používají návrh z Affinity. Vedle nadpisu je malované tlačítko +/−. Pod záhlavím jsou dva řádky s popiskem vlevo a hodnotou s jednotkou vpravo. Mezi řádky leží dvojitý vodorovný pruh s texturou z Affinity, vysoký přibližně 34 až 45 px (horní a dolní kolej oddělená mezerou 2 až 3 px).
@@ -50,7 +50,7 @@ history:
 - V Transpiraci a Semenaci je uprostřed obrazovky velký nápis „soon ....“ písmem Nohemi Light. Obsah za ním je silně rozostřený a mírně ztmavený, menu zůstává ostré.
 
 - Fotosyntéza má nadpis ve stejné výšce jako Období. Pod ním je vlevo kontextový text a hlavní okno Cukry. Ovládání času a datum jsou pod touto plochou.
-- Vpravo jsou pod sebou Světlo, O₂, CO₂ a Voda, rozložené po dostupné výšce pravého sloupce. Pokud se okna do sloupce nevejdou, lze ho posouvat.
+- Vpravo jsou pod sebou Světlo, O₂, CO₂ a Voda. Řádky mají stejnou výšku podle dostupného místa a otevření okna neposouvá ostatní nadpisy. Sloupec i delší obsah lze posouvat se skrytým posuvníkem.
 - V Období jsou vlevo samostatný nadpis a průvodce. Kruh ročních období a ovládání času zůstávají u stromu.
 - Kruh období má krátké štětcové rysky mezi úseky. Pevná ryska dole je výrazná plná zelená čára ve středu obrazovky (50 %) v ose stromu; ve Fotosyntéze je široká 16 px. Začátek každého úseku míjí pevnou rysku v den začátku období. V tu chvíli se úsek i jeho popisek zbarví světle zeleně.
 - Ve Fotosyntéze vede uvnitř kruhu období oranžový graf zásoby cukrů. Poloha po obvodu odpovídá datu a šířka výplně od vnitřního okraje odpovídá podílu zásoby na kapacitě, přičemž samotný texturovaný kruh období tvoří vnější maximum. Tmavá ryska s tečkou označuje aktuální den a hodnotu. Od rysky je prvních 45° po směru času výplň průhledná, pak plynule zesiluje až k rysce. Přechod i ryska zůstávají na místě a časová osa kolem nich rotuje. Hned vpravo od tečky na rysce je připnutá samotná hodnota v kilogramech.

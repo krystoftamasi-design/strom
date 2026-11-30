@@ -504,25 +504,25 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       for (const animation of openingAnimations) animation.cancel();
       openingAnimations = [];
       expand(!expanded);
-      if (expanded && article.dataset.chapter === 'photosynthesis' && matchMedia('(max-width: 700px)').matches) {
+      if (expanded && article.dataset.chapter === 'photosynthesis' && side === 'left' && matchMedia('(max-width: 700px)').matches) {
         panel.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       }
       if (animateOpening) {
-        const headingDuration = 420;
-        const barsDuration = 240;
+        const headingDuration = 330;
+        const textDuration = 280;
         const offset = previousTop - header.getBoundingClientRect().top;
         openingAnimations = [
           header.animate(
             [{ translate: `0 ${offset}px` }, { translate: '0 0' }],
             { duration: headingDuration, easing: 'ease-in-out' },
           ),
+          reveal.animate(
+            [{ opacity: 0, translate: '-12px 0' }, { opacity: 1, translate: '0 0' }],
+            { delay: headingDuration, duration: textDuration, easing: 'ease-out', fill: 'backwards' },
+          ),
           collapsibleValues.animate(
             [{ opacity: 0 }, { opacity: 1 }],
-            { delay: headingDuration, duration: barsDuration, easing: 'ease-out', fill: 'backwards' },
-          ),
-          reveal.animate(
-            [{ opacity: 0, translate: '-18px 0' }, { opacity: 1, translate: '0 0' }],
-            { delay: headingDuration + barsDuration, duration: 360, easing: 'ease-out', fill: 'backwards' },
+            { delay: headingDuration + textDuration, duration: 180, easing: 'ease-out', fill: 'backwards' },
           ),
         ];
       }
