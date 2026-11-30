@@ -1,7 +1,7 @@
 import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_veliciny.js?v=light-consumption-1';
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
-import { createTreeAnnotations } from '../okna/tree_annotations.js?v=photosynthesis-open-2';
-import { createChapterGuide } from './pruvodce.js?v=7';
+import { createTreeAnnotations } from '../okna/tree_annotations.js?v=guide-hover-1';
+import { createChapterGuide } from './pruvodce.js?v=8';
 
 const chapters = [
   ['seasons', 'Období'], ['photosynthesis', 'Fotosyntéza'], ['transpiration', 'Transpirace'],
@@ -167,7 +167,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
     blackWindowTitles.textContent = enabled ? 'Nadpisy oken: černé' : 'Nadpisy oken: barvy';
   });
   const treeAnnotations = createTreeAnnotations({ shell, model, createSeasonControl, setElementHighlight });
-  const guide = createChapterGuide({ shell, model, scene: guideScene, select });
+  const guide = createChapterGuide({ shell, model, scene: guideScene, select, resetWindowHover: treeAnnotations.resetWindowHover });
 
   let chapter = 'intro', ready = false, introTime = 0, saved = null, lastUI = -Infinity, introStarted = false;
   const setInput = (id, value) => {

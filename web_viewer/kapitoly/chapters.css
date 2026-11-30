@@ -251,6 +251,14 @@ body:is([data-chapter="transpiration"], [data-chapter="seeds"]) .chapter-nav {
   pointer-events: none;
 }
 
+body.chapter-guide-active :not(.chapter-guide, .chapter-guide *, [data-guide-interactive], [data-guide-interactive] *) {
+  pointer-events: none !important;
+}
+
+body.chapter-guide-active [data-guide-interactive] {
+  pointer-events: auto;
+}
+
 .chapter-guide-shade {
   position: absolute;
   inset: 0;

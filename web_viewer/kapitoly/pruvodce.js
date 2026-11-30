@@ -25,7 +25,7 @@ const steps = {
 const storageKey = 'strom.guide.v1';
 const modelDay = position => seasonDayForPosition(position) + 365 * Math.floor(position / 4);
 
-export function createChapterGuide({ shell, model, scene, select }) {
+export function createChapterGuide({ shell, model, scene, select, resetWindowHover }) {
   const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const pause = document.getElementById('btnTimePause');
   const canvas = document.getElementById('canvas3d');
@@ -80,6 +80,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
   let canvasAttributes = null;
   let previousHoles = '';
   let nextPaint = 0;
+  let interactive = null;
   const step = () => steps[chapter]?.[index];
   const keyboardTarget = () => {
     if (retryAt !== null) return skip;
@@ -91,6 +92,13 @@ export function createChapterGuide({ shell, model, scene, select }) {
       default: return next.hidden ? skip : next;
     }
   };
+
+  function setInteractive(target) {
+    interactive?.removeAttribute('data-guide-interactive');
+    interactive = target;
+    interactive?.setAttribute('data-guide-interactive', '');
+    resetWindowHover();
+  }
 
   function restoreCanvas() {
     if (!canvasAttributes) return;
@@ -128,8 +136,10 @@ export function createChapterGuide({ shell, model, scene, select }) {
       }
     }
     scene.setRingLimit(current.stopAtTarget && !ringComplete ? ringTarget : null);
-    if (current.action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') sugarButton.click();
     const target = keyboardTarget();
+    const pointerTarget = target === sugarButton ? sugarHeader : target;
+    setInteractive(guide.contains(pointerTarget) ? null : pointerTarget);
+    if (current.action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') sugarButton.click();
     if (current.action === 'sugar') target.scrollIntoView({ block: 'nearest' });
     target.focus({ preventScroll: true });
     paint();
@@ -146,6 +156,8 @@ export function createChapterGuide({ shell, model, scene, select }) {
     nightReadyAt = null;
     scene.setRingLimit(null);
     guide.hidden = true;
+    document.body.classList.remove('chapter-guide-active');
+    setInteractive(null);
     restoreCanvas();
     if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
     returnFocus = null;
@@ -279,6 +291,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       ringTarget = null;
       scene.prepare(id);
       guide.hidden = false;
+      document.body.classList.add('chapter-guide-active');
       setStep();
     },
     update(now) {
@@ -297,6 +310,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       if (action === 'pause' && model.sunElevation <= -6) {
         retryAt = now + 1700;
         text.textContent = 'Nevadí, zkus to znova.';
+        setInteractive(null);
         skip.focus({ preventScroll: true });
         paint();
       } else if (action === 'pause' && paused) {

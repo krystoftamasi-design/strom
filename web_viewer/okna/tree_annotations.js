@@ -330,6 +330,8 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   let pointerPosition = null;
   function syncWindowHover() {
     const updates = [];
+    const guideActive = document.body.classList.contains('chapter-guide-active');
+    const guideTarget = guideActive && pointerPosition?.target.closest?.('[data-guide-interactive]');
     const inRect = element => {
       const rect = element.getBoundingClientRect();
       return pointerPosition && pointerPosition.x >= rect.left && pointerPosition.x <= rect.right
@@ -342,7 +344,9 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
         continue;
       }
       const reveal = state.open ? panel.querySelector('.annotation-reveal') : null;
-      const hovered = Boolean(pointerPosition && (inRect(panel) || (reveal && inRect(reveal))));
+      const hovered = guideActive
+        ? Boolean(guideTarget && panel.contains(guideTarget))
+        : Boolean(pointerPosition && (inRect(panel) || (reveal && inRect(reveal))));
       if (state.hovered !== hovered) updates.push([panel, state, hovered]);
     }
     for (const [panel, state, hovered] of updates) {
@@ -354,7 +358,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   let hoverFrame = 0;
   window.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
-    pointerPosition = { x: event.clientX, y: event.clientY };
+    pointerPosition = { x: event.clientX, y: event.clientY, target: event.target };
     if (!hoverFrame) {
       hoverFrame = requestAnimationFrame(() => {
         hoverFrame = 0;
@@ -362,14 +366,16 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       });
     }
   }, { passive: true });
-  window.addEventListener('pointerout', event => {
-    if (event.relatedTarget) return;
+  function resetWindowHover() {
     pointerPosition = null;
     if (hoverFrame) {
       cancelAnimationFrame(hoverFrame);
       hoverFrame = 0;
     }
     syncWindowHover();
+  }
+  window.addEventListener('pointerout', event => {
+    if (!event.relatedTarget) resetWindowHover();
   });
   const content = shell.querySelector('.chapter-content');
   const kontrola = zkontrolovatOkna({
@@ -804,6 +810,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   });
 
   return {
+    resetWindowHover,
     prepareStockHistory() {
       const { height, woodVolume, crownArea, sugarCapacity } = model;
       const key = [height, woodVolume, crownArea, sugarCapacity].join('/');
