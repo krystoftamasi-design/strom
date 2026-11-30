@@ -51,7 +51,7 @@ history:
 
 - Fotosyntéza má nadpis ve stejné výšce jako Období. Pod ním je vlevo kontextový text a hlavní okno Cukry. Pro otevřený detail se využívá prostor až k tlačítkům ovládání času. Na nízké obrazovce lze obsah posouvat se skrytým posuvníkem. Datum je dole.
 - Vpravo jsou pod sebou Světlo, O₂, CO₂ a Voda. Sloupec začíná ve výšce horního menu. Řádky mají stejnou výšku podle dostupného místa a otevření okna neposouvá ostatní nadpisy. Sloupec i delší obsah lze posouvat se skrytým posuvníkem.
-- V Období jsou vlevo samostatný nadpis a průvodce. Kruh ročních období a ovládání času zůstávají u stromu.
+- V Období jsou vlevo samostatný nadpis a průvodce. Kruh ročních období je u stromu a [ovládání času](prvky.md#ovládání-času) má stejnou polohu jako ve Fotosyntéze.
 - Kruh období má krátké štětcové rysky mezi úseky. Pevná ryska dole je výrazná plná zelená čára ve středu obrazovky (50 %) v ose stromu; ve Fotosyntéze je široká 16 px. Začátek každého úseku míjí pevnou rysku v den začátku období. V tu chvíli se úsek i jeho popisek zbarví světle zeleně.
 - Ve Fotosyntéze vede uvnitř kruhu období oranžový graf zásoby cukrů. Poloha po obvodu odpovídá datu a šířka výplně od vnitřního okraje odpovídá podílu zásoby na kapacitě, přičemž samotný texturovaný kruh období tvoří vnější maximum. Tmavá ryska s tečkou označuje aktuální den a hodnotu. Od rysky je prvních 45° po směru času výplň průhledná, pak plynule zesiluje až k rysce. Přechod i ryska zůstávají na místě a časová osa kolem nich rotuje. Hned vpravo od tečky na rysce je připnutá samotná hodnota v kilogramech.
 

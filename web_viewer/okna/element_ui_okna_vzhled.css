@@ -1358,7 +1358,7 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 .tree-overlay .photosynthesis-left-column {
   position: absolute;
   inset: calc(var(--photosynthesis-top) + var(--ui-main-heading-size) + 16px) auto
-    calc(100% - var(--photosynthesis-controls-top) - var(--photosynthesis-playback-offset) + 10px) 6%;
+    calc(100% - var(--chapter-playback-top) + 10px) 6%;
   width: 29%;
   max-width: 420px;
   box-sizing: border-box;
@@ -1636,16 +1636,11 @@ body.scene-night .tree-overlay .element-ui-flow-window {
 }
 
 body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay {
-  --photosynthesis-controls-top: 55%;
-  --photosynthesis-playback-offset: calc(clamp(18px, 1.6vw, 30px) * 1.2 + 8px);
-}
-
-body[data-chapter="photosynthesis"] .tree-overlay {
-  --photosynthesis-controls-top: 73%;
+  --chapter-playback-top: 78%;
 }
 
 body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay .season-date-card {
-  top: var(--photosynthesis-controls-top);
+  top: var(--chapter-playback-top);
   bottom: 6vh;
   align-items: end;
   width: max-content;
@@ -1654,48 +1649,29 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay
 
 body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-card .time-playback-panel {
   position: absolute;
-  top: var(--photosynthesis-playback-offset);
+  top: 0;
   left: 0;
   width: max-content;
   justify-content: space-between;
 }
 
-body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-card .time-playback-buttons button {
-  width: clamp(62px, 5.1vw, 80px);
-  height: clamp(62px, 5.1vw, 80px);
-}
-
-body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-card .time-playback-buttons svg {
-  width: clamp(40px, 3.2vw, 50px);
-  height: clamp(40px, 3.2vw, 50px);
-}
-
 .tree-overlay article[data-chapter="seasons"] .chapter-context-guide {
-  max-height: max(0px, calc(var(--photosynthesis-controls-top) - var(--photosynthesis-top) - var(--ui-main-heading-size) - 32px));
+  max-height: max(0px, calc(var(--chapter-playback-top) - var(--photosynthesis-top) - var(--ui-main-heading-size) - 32px));
 }
 
 @media (max-width: 700px) {
-  body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay {
-    --photosynthesis-controls-top: 40%;
-  }
-
   body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay .season-date-card {
     bottom: 4%;
   }
 
-  body[data-chapter="photosynthesis"] .tree-overlay {
-    --photosynthesis-controls-top: 78%;
-    --photosynthesis-playback-offset: 0px;
-  }
-
-  body[data-chapter="photosynthesis"] .season-date-card .time-playback-buttons button {
+  body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-card .time-playback-buttons button {
     width: 44px;
     height: 44px;
   }
 
-  body[data-chapter="photosynthesis"] .season-date-card .time-playback-buttons svg {
-    width: 30px;
-    height: 30px;
+  body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-card .time-playback-buttons svg {
+    width: 24px;
+    height: 24px;
   }
 
   .tree-overlay .photosynthesis-windows {
