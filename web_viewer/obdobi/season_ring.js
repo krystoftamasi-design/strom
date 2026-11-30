@@ -354,6 +354,8 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   let interactive = false;
   let suppressClick = false;
   let wheelRemaining = 0;
+  let guideLimit = Infinity;
+  const moveTo = position => timeline.moveTo(Math.min(position, guideLimit));
   let lastUpdate = performance.now();
   let canvasBox = null;
   const activeTouchPointers = new Set();
@@ -419,7 +421,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
     const rotationStep = angleDifference(target.angle - drag.angle);
     drag.angle = target.angle;
     drag.moved ||= Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 5;
-    if (drag.moved) timeline.moveTo(timeline.position - rotationStep / QUARTER);
+    if (drag.moved) moveTo(timeline.position - rotationStep / QUARTER);
     group.rotation.y = rotationForDate(timeline.position);
   }, true);
   function finish(event) {
@@ -434,7 +436,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
       const seasonIndex = SEASONS.indexOf(previous.season);
       let next = Math.floor(timeline.position / 4) * 4 + seasonIndex;
       if (next < timeline.position) next += 4;
-      timeline.moveTo(next);
+      moveTo(next);
     }
     suppressClick = true;
     canvas.style.cursor = event.pointerType === 'touch' ? '' : 'grab';
@@ -462,7 +464,12 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
     group,
     get isSeeking() { return Boolean(drag) || wheelRemaining > 0; },
     hitsGuideTarget(event) { return interactive && Boolean(hit(event)); },
-    advanceForGuide() { timeline.moveTo(timeline.position + 0.16); },
+    advanceForGuide() { moveTo(timeline.position + 0.16); },
+    setGuideLimit(position) {
+      guideLimit = position ?? Infinity;
+      wheelRemaining = 0;
+      cancelRingDrag();
+    },
     guideBounds() {
       const rect = canvas.getBoundingClientRect();
       let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
@@ -502,8 +509,8 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
       else if (!drag && wheelRemaining > 0) {
         const step = reduceMotion.matches ? wheelRemaining : wheelRemaining * (1 - Math.exp(-2.5 * elapsed));
         const advance = wheelRemaining - step < 0.001 ? wheelRemaining : step;
-        timeline.moveTo(timeline.position + advance);
-        wheelRemaining -= advance;
+        moveTo(timeline.position + advance);
+        wheelRemaining = timeline.position >= guideLimit ? 0 : wheelRemaining - advance;
       }
       const advanced = timeline.update(chapter, Boolean(drag) || movingByWheel, playbackDelta);
       if (nextLightInk !== lightInk || model.season !== activeSeason) {

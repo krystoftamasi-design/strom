@@ -1,12 +1,12 @@
-import { BEECH_CALENDAR, seasonDayForPosition } from '../obdobi/beech_phenology.js?v=month-clock-1';
+import { BEECH_CALENDAR, seasonDayForPosition, seasonPositionForDay } from '../obdobi/beech_phenology.js?v=month-clock-1';
 
 const steps = {
   seasons: [
     { text: 'Slunce zapadá. Zastav ho, než ti zmizí.', show: ['pause', 'sun'], action: 'pause' },
     { text: 'Čas stojí. Stiskni znovu a nech slunce zapadnout.', show: ['pause', 'sun'], action: 'resume' },
     { text: 'Sleduj, jak se den mění v noc.', show: ['sun', 'tree'], action: 'night' },
-    { text: 'Den vystřídala noc. Kruh ukazuje, kde jsi v roce. Posuň ho, až se listy na podzim začnou barvit.',
-      show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.colourStart },
+    { text: 'Den vystřídala noc. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení.',
+      show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst - 0.5, stopAtTarget: true },
     { text: 'Co strom spotřebuje, když na jaře raší? Podíváme se na to ve Fotosyntéze.',
       show: ['crown'], next: 'Fotosyntéza', chapter: 'photosynthesis' },
   ],
@@ -49,6 +49,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       <small data-guide-step hidden></small>
       <p aria-live="polite" aria-atomic="true"></p>
       <div class="chapter-guide-actions">
+        <button type="button" data-guide-back>Zpět</button>
         <button type="button" data-guide-skip>Přeskočit</button>
         <button type="button" data-guide-next>Dál</button>
       </div>
@@ -58,6 +59,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
   const stepNumber = card.querySelector('[data-guide-step]');
   stepNumber.hidden = !localPreview;
   const text = card.querySelector('p');
+  const back = card.querySelector('[data-guide-back]');
   const skip = card.querySelector('[data-guide-skip]');
   const next = card.querySelector('[data-guide-next]');
   const holes = guide.querySelector('mask g');
@@ -72,7 +74,8 @@ export function createChapterGuide({ shell, model, scene, select }) {
   let index = 0;
   let retryAt = null;
   let nightReadyAt = null;
-  let yearTarget = 0;
+  let ringTarget = null;
+  let ringComplete = false;
   let returnFocus = null;
   let canvasAttributes = null;
   let previousHoles = '';
@@ -84,7 +87,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       case 'pause':
       case 'resume': return pause;
       case 'sugar': return sugarButton;
-      case 'ring': return canvas;
+      case 'ring': return ringComplete ? next : canvas;
       default: return next.hidden ? skip : next;
     }
   };
@@ -103,16 +106,29 @@ export function createChapterGuide({ shell, model, scene, select }) {
     restoreCanvas();
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
+    back.hidden = index === 0;
     next.hidden = !current.next;
     next.textContent = current.next || 'Dál';
+    ringComplete = false;
     if (current.action === 'ring') {
-      const day = modelDay(model.seasonPosition);
-      yearTarget = current.day + 365 * Math.floor((day - current.day) / 365 + 1);
-      canvasAttributes = ['tabindex', 'aria-label', 'aria-describedby'].map(name => [name, canvas.getAttribute(name)]);
-      canvas.tabIndex = 0;
-      canvas.setAttribute('aria-label', 'Kruh ročních období');
-      canvas.setAttribute('aria-describedby', ringKeys.id);
+      if (ringTarget === null) {
+        const day = modelDay(model.seasonPosition);
+        const targetDay = current.day + 365 * Math.floor((day - current.day) / 365 + 1);
+        ringTarget = seasonPositionForDay(targetDay);
+      }
+      ringComplete = model.seasonPosition >= ringTarget;
+      if (ringComplete) {
+        text.textContent = chapter === 'seasons' ? 'Jsi těsně před rašením.' : 'Tady začíná rašení.';
+        next.hidden = false;
+      } else {
+        canvasAttributes = ['tabindex', 'aria-label', 'aria-describedby'].map(name => [name, canvas.getAttribute(name)]);
+        canvas.tabIndex = 0;
+        canvas.setAttribute('aria-label', 'Kruh ročních období');
+        canvas.setAttribute('aria-describedby', ringKeys.id);
+      }
     }
+    scene.setRingLimit(current.stopAtTarget && !ringComplete ? ringTarget : null);
+    if (current.action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') sugarButton.click();
     const target = keyboardTarget();
     if (current.action === 'sugar') target.scrollIntoView({ block: 'nearest' });
     target.focus({ preventScroll: true });
@@ -128,6 +144,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
     chapter = null;
     retryAt = null;
     nightReadyAt = null;
+    scene.setRingLimit(null);
     guide.hidden = true;
     restoreCanvas();
     if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
@@ -138,12 +155,22 @@ export function createChapterGuide({ shell, model, scene, select }) {
     nightReadyAt = null;
     if (step().chapter) {
       const destination = step().chapter;
+      const keepSeason = chapter === 'seasons' && destination === 'photosynthesis';
       close(true);
-      select(destination);
+      select(destination, { keepSeason });
       if (!chapter) shell.querySelector('article:not([hidden]) h2')?.focus({ preventScroll: true });
       return;
     }
     index++;
+    setStep();
+  }
+
+  function previous() {
+    if (index === 0) return;
+    index--;
+    nightReadyAt = null;
+    const { action } = step();
+    if (['pause', 'resume', 'night'].includes(action)) scene.prepare(chapter, action === 'resume');
     setStep();
   }
 
@@ -196,6 +223,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
   }
 
   skip.addEventListener('click', () => close(true));
+  back.addEventListener('click', previous);
   next.addEventListener('click', advance);
   guide.addEventListener('click', event => event.stopPropagation());
   const block = event => {
@@ -208,7 +236,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       if (!chapter || guide.contains(event.target)) return;
       if (retryAt === null && (action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
       if (action === 'sugar' && sugarHeader.contains(event.target)) return;
-      if (action === 'ring' && event.target === canvas && (type === 'click' ||
+      if (action === 'ring' && !ringComplete && event.target === canvas && (type === 'click' ||
         (type === 'pointerdown' && event.button === 0 && event.isPrimary) ||
         (type === 'wheel' && !event.ctrlKey)) && (type === 'click' || scene.hitsRing(event))) return;
       block(event);
@@ -226,7 +254,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       close(true);
     } else if (event.key === 'Tab') {
       block(event);
-      const order = [...new Set([keyboardTarget(), skip])];
+      const order = [...new Set([keyboardTarget(), back, skip])].filter(button => !button.hidden);
       const shift = event.shiftKey ? order.length - 1 : 1;
       order[(order.indexOf(document.activeElement) + shift) % order.length].focus({ preventScroll: true });
     } else if (event.target === canvas) {
@@ -248,6 +276,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
       returnFocus = shell.querySelector('article:not([hidden]) h2');
       chapter = id;
       index = 0;
+      ringTarget = null;
       scene.prepare(id);
       guide.hidden = false;
       setStep();
@@ -274,7 +303,7 @@ export function createChapterGuide({ shell, model, scene, select }) {
         advance();
       } else if ((action === 'resume' && !paused) || (nightReadyAt !== null && now >= nightReadyAt) ||
         (action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') ||
-        (action === 'ring' && !scene.seekingRing() && modelDay(model.seasonPosition) >= yearTarget)) {
+        (action === 'ring' && !ringComplete && !scene.seekingRing() && model.seasonPosition >= ringTarget)) {
         advance();
       } else if (now >= nextPaint) {
         nextPaint = now + 50;

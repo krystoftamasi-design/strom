@@ -1,7 +1,7 @@
 import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_veliciny.js?v=light-consumption-1';
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
 import { createTreeAnnotations } from '../okna/tree_annotations.js?v=photosynthesis-open-2';
-import { createChapterGuide } from './pruvodce.js?v=6';
+import { createChapterGuide } from './pruvodce.js?v=7';
 
 const chapters = [
   ['seasons', 'Období'], ['photosynthesis', 'Fotosyntéza'], ['transpiration', 'Transpirace'],
@@ -175,7 +175,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   };
-  function select(id) {
+  function select(id, { keepSeason = false } = {}) {
     if (!chapters.some(([key]) => key === id)) return;
     if (id === 'intro' && chapter !== 'intro') {
       saved = { season: model.season, elevation: Number(document.getElementById('sliderSunElevation').value), azimuth: Number(document.getElementById('sliderLightRot').value) };
@@ -186,7 +186,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
       setInput('sliderSunElevation', saved.elevation);
       setInput('sliderLightRot', saved.azimuth);
     }
-    if (id === 'photosynthesis' && chapter !== id) applySeason('summer');
+    if (id === 'photosynthesis' && chapter !== id && !keepSeason) applySeason('summer');
     chapter = id;
     titleTestButton.hidden = id !== 'photosynthesis';
     shell.querySelectorAll('[data-chapter]').forEach(a => { a.hidden = a.dataset.chapter !== id; });

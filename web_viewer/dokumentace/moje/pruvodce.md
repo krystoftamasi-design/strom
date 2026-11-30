@@ -6,6 +6,8 @@ V lokálním náhledu se průvodce spustí při každém otevření kapitoly a s
 
 Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané prvky v původním jasu. U výřezu je krátký text se štětcovým tahem ze stejné textury jako pruhy Cukrů. Ovládat lze zvýrazněný ovladač a tlačítka průvodce. Přeskočit lze také klávesou Escape. Na zvýrazněném kruhu posouvá rok šipka doprava.
 
+Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě a lze pokračovat tlačítkem **Dál**.
+
 ## Období
 
 | Okamžik | Text pro uživatele |
@@ -13,8 +15,8 @@ Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané p
 | Průvodce začne v 16:30 modelového času. Zvýrazní Slunce a pauzu. | Slunce zapadá. Zastav ho, než ti zmizí. |
 | Uživatel stiskne pauzu. | Čas stojí. Stiskni znovu a nech slunce zapadnout. |
 | Uživatel obnoví čas. Zvýrazní se celý strom a Slunce, dokud je vidět. | Sleduj, jak se den mění v noc. |
-| Po úplném setmění zůstane noc 1,2 sekundy na obrazovce. Potom se zvýrazní kruh i celý strom. Čas při ručním posunu stojí. | Den vystřídala noc. Kruh ukazuje, kde jsi v roce. Posuň ho, až se listy na podzim začnou barvit. |
-| Uživatel dojde k podzimnímu zbarvování listů. Zvýrazní se koruna a objeví se odkaz na Fotosyntézu. | Co strom spotřebuje, když na jaře raší? Podíváme se na to ve Fotosyntéze. |
+| Po setmění zůstane noc 1,2 sekundy na obrazovce. Potom se zvýrazní kruh i celý strom. Čas při ručním posunu stojí. | Den vystřídala noc. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení. |
+| Kruh se zastaví 24. dubna, těsně před začátkem rašení, a průvodce přejde na další krok. Zvýrazní se koruna a objeví se odkaz na Fotosyntézu. Při přechodu tímto odkazem se datum přenese. | Co strom spotřebuje, když na jaře raší? Podíváme se na to ve Fotosyntéze. |
 
 Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě nahradí věta „Nevadí, zkus to znova.“ Po krátké prodlevě průvodce vrátí denní čas na 16:30 a zopakuje první krok.
 
