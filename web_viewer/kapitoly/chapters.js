@@ -1,6 +1,7 @@
 import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_veliciny.js?v=light-consumption-1';
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
 import { createTreeAnnotations } from '../okna/tree_annotations.js?v=photosynthesis-open-2';
+import { createChapterGuide } from './pruvodce.js?v=1';
 
 const chapters = [
   ['seasons', 'Období'], ['photosynthesis', 'Fotosyntéza'], ['transpiration', 'Transpirace'],
@@ -18,7 +19,7 @@ const rootDiagram = `<svg class="root-diagram" viewBox="0 0 300 210" role="img" 
   <g fill="#d9dfd3" font-size="10" font-family="Nohemi, sans-serif"><text x="190" y="43">Prodlužovací oblast</text><text x="190" y="89">Přechodová zóna</text><text x="190" y="121">Dělivá oblast</text><text x="190" y="151">Čepička</text><text x="20" y="200">Překážka → signál → změna růstu</text></g>
 </svg>`;
 
-export function createChapters({ model, applySeason, setSun, setAzimuth, setVisualChapter, introFrame, focusRoots, project, getAnchors, getCrownBounds, createSeasonControl, setElementHighlight }) {
+export function createChapters({ model, applySeason, setSun, setAzimuth, setVisualChapter, introFrame, focusRoots, project, getAnchors, getCrownBounds, createSeasonControl, setElementHighlight, guideScene }) {
   document.body.classList.add('has-chapters');
   const drawer = document.getElementById('controlsPanel');
   drawer.classList.add('collapsed');
@@ -166,6 +167,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
     blackWindowTitles.textContent = enabled ? 'Nadpisy oken: černé' : 'Nadpisy oken: barvy';
   });
   const treeAnnotations = createTreeAnnotations({ shell, model, createSeasonControl, setElementHighlight });
+  const guide = createChapterGuide({ shell, model, scene: guideScene, select });
 
   let chapter = 'intro', ready = false, introTime = 0, saved = null, lastUI = -Infinity, introStarted = false;
   const setInput = (id, value) => {
@@ -202,10 +204,14 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
     setVisualChapter(id);
     lastUI = -Infinity;
     document.body.dataset.chapter = id;
+    if (ready) guide.showChapter(id);
   }
   nav.addEventListener('click', event => {
     const button = event.target.closest('[data-open-chapter]');
-    if (button) { select(button.dataset.openChapter); shell.querySelector('article:not([hidden]) h2')?.focus({ preventScroll: true }); }
+    if (button) {
+      select(button.dataset.openChapter);
+      if (!guide.active) shell.querySelector('article:not([hidden]) h2')?.focus({ preventScroll: true });
+    }
   });
   shell.querySelectorAll('h2').forEach(h => { h.tabIndex = -1; });
 
@@ -337,6 +343,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
   return {
     get introduction() { return chapter === 'intro'; },
     get chapter() { return chapter; },
+    get guideHoldsTime() { return guide.holdsTime; },
     select,
     advanceSeason(playbackDelta) {
       return ready && treeAnnotations.advanceSeason(chapter, playbackDelta);
@@ -347,6 +354,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
       // Refresh the current model after evaluation, even while its clock is paused.
       const now = performance.now();
       if (now - lastUI >= 50) { render(); lastUI = now; }
+      guide.update(now);
     },
     modelReady() {
       treeAnnotations.prepareStockHistory();
@@ -378,6 +386,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
       saved = { season: model.season, elevation: model.sunElevation, azimuth: Number(document.getElementById('sliderLightRot').value) };
       setVisualChapter(chapter);
       render();
+      guide.showChapter(chapter);
     },
     tick(delta) {
       if (!ready || document.hidden) return;

@@ -1,0 +1,264 @@
+import { BEECH_CALENDAR, seasonDayForPosition } from '../obdobi/beech_phenology.js?v=month-clock-1';
+
+const steps = {
+  seasons: [
+    { text: 'Slunce zapadá. Zastav ho, než ti zmizí.', show: ['pause', 'sun'], action: 'pause' },
+    { text: 'Čas stojí. Stiskni znovu a nech slunce zapadnout.', show: ['pause', 'sun'], action: 'resume' },
+    { text: 'Sleduj, jak se den mění v noc.', show: ['sun', 'crown'], action: 'night' },
+    { text: 'Den vystřídala noc. Kruh ukazuje, kde jsi v roce. Posuň ho, až se listy na podzim začnou barvit.',
+      show: ['ring'], action: 'ring', day: BEECH_CALENDAR.colourStart },
+    { text: 'Co strom spotřebuje, když na jaře raší? Podíváme se na to ve Fotosyntéze.',
+      show: ['crown'], next: 'Fotosyntéza', chapter: 'photosynthesis' },
+  ],
+  photosynthesis: [
+    { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'], next: 'Dál' },
+    { text: 'Klikni na Cukry. Je to hlavní okno téhle kapitoly.', show: ['sugar'], action: 'sugar' },
+    { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'], next: 'Dál' },
+    { text: 'Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění.',
+      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst },
+    { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.', show: ['crown'], next: 'Dál' },
+    { text: 'Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci.',
+      show: ['crown'], next: 'Transpirace', chapter: 'transpiration' },
+  ],
+};
+
+const storageKey = 'strom.guide.v1';
+const modelDay = position => seasonDayForPosition(position) + 365 * Math.floor(position / 4);
+
+export function createChapterGuide({ shell, model, scene, select }) {
+  const pause = document.getElementById('btnTimePause');
+  const canvas = document.getElementById('canvas3d');
+  const sugar = shell.querySelector('[data-window-id="cukry"]');
+  const sugarHeader = sugar.querySelector('.element-ui-readout > header');
+  const sugarButton = sugarHeader.querySelector('button');
+  const sugarBars = sugar.querySelector('.element-ui-values');
+  const photo = shell.querySelector('article[data-chapter="photosynthesis"]');
+  const guide = document.createElement('div');
+  guide.className = 'chapter-guide';
+  guide.hidden = true;
+  guide.innerHTML = `
+    <svg class="chapter-guide-shade" aria-hidden="true">
+      <mask id="chapter-guide-cutouts">
+        <rect width="100%" height="100%" fill="white"/>
+        <g fill="black"></g>
+      </mask>
+      <rect width="100%" height="100%" mask="url(#chapter-guide-cutouts)"/>
+    </svg>
+    <section class="chapter-guide-text" role="region" aria-label="Průvodce">
+      <p aria-live="polite" aria-atomic="true"></p>
+      <div class="chapter-guide-actions">
+        <button type="button" data-guide-skip>Přeskočit</button>
+        <button type="button" data-guide-next>Dál</button>
+      </div>
+    </section>`;
+  document.body.append(guide);
+  const card = guide.querySelector('.chapter-guide-text');
+  const text = card.querySelector('p');
+  const skip = card.querySelector('[data-guide-skip]');
+  const next = card.querySelector('[data-guide-next]');
+  const holes = guide.querySelector('mask g');
+  const ringKeys = document.createElement('span');
+  ringKeys.id = 'chapter-guide-ring-keys';
+  ringKeys.hidden = true;
+  ringKeys.textContent = 'Posuň rok šipkou doprava.';
+  guide.append(ringKeys);
+  let seen = new Set();
+  try { seen = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); } catch { /* Optional storage. */ }
+  let chapter = null;
+  let index = 0;
+  let sunHasSet = false;
+  let yearTarget = 0;
+  let returnFocus = null;
+  let canvasAttributes = null;
+  let previousHoles = '';
+  let nextPaint = 0;
+  const step = () => steps[chapter]?.[index];
+  const keyboardTarget = () => {
+    switch (step()?.action) {
+      case 'pause':
+      case 'resume': return pause;
+      case 'sugar': return sugarButton;
+      case 'ring': return canvas;
+      default: return next.hidden ? skip : next;
+    }
+  };
+
+  function restoreCanvas() {
+    if (!canvasAttributes) return;
+    for (const [name, value] of canvasAttributes) {
+      if (value === null) canvas.removeAttribute(name);
+      else canvas.setAttribute(name, value);
+    }
+    canvasAttributes = null;
+  }
+
+  function setStep() {
+    const current = step();
+    restoreCanvas();
+    text.textContent = current.text;
+    next.hidden = !current.next;
+    next.textContent = current.next || 'Dál';
+    if (current.action === 'ring') {
+      const day = modelDay(model.seasonPosition);
+      yearTarget = current.day + 365 * Math.floor((day - current.day) / 365 + 1);
+      canvasAttributes = ['tabindex', 'aria-label', 'aria-describedby'].map(name => [name, canvas.getAttribute(name)]);
+      canvas.tabIndex = 0;
+      canvas.setAttribute('aria-label', 'Kruh ročních období');
+      canvas.setAttribute('aria-describedby', ringKeys.id);
+    }
+    const target = keyboardTarget();
+    if (current.action === 'sugar') target.scrollIntoView({ block: 'nearest' });
+    target.focus({ preventScroll: true });
+    paint();
+  }
+
+  function close(complete = false) {
+    if (!chapter) return;
+    if (complete) {
+      seen.add(chapter);
+      try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* Optional storage. */ }
+    }
+    chapter = null;
+    guide.hidden = true;
+    restoreCanvas();
+    if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+    returnFocus = null;
+  }
+
+  function advance() {
+    if (step().chapter) {
+      const destination = step().chapter;
+      close(true);
+      select(destination);
+      if (!chapter) shell.querySelector('article:not([hidden]) h2')?.focus({ preventScroll: true });
+      return;
+    }
+    index++;
+    setStep();
+  }
+
+  function elementsFor(target) {
+    switch (target) {
+      case 'pause': return [pause];
+      case 'intro': return [...photo.querySelectorAll('.photosynthesis-title, .chapter-context-guide')];
+      case 'sugar': return [sugarHeader];
+      case 'bars': return [sugarBars];
+      case 'stock': return [shell.querySelector('.season-sugar-stock')];
+      default: return [];
+    }
+  }
+
+  function paint() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const bounds = step().show.flatMap(target => {
+      if (['ring', 'sun', 'crown'].includes(target)) return scene.bounds(target) || [];
+      return elementsFor(target).filter(el => el && !el.hidden).map(el => el.getBoundingClientRect());
+    }).filter(box => box.right > box.left && box.bottom > box.top).map(box => ({
+      left: Math.max(0, Math.floor(box.left - 9)),
+      top: Math.max(0, Math.floor(box.top - 9)),
+      right: Math.min(width, Math.ceil(box.right + 9)),
+      bottom: Math.min(height, Math.ceil(box.bottom + 9)),
+    })).filter(box => box.right > box.left && box.bottom > box.top);
+    const cutouts = bounds.map(box => `<rect x="${box.left}" y="${box.top}" width="${box.right - box.left}" height="${box.bottom - box.top}" rx="15"/>`).join('');
+    if (previousHoles !== cutouts) {
+      previousHoles = cutouts;
+      holes.innerHTML = cutouts;
+    }
+    const { width: cardWidth, height: cardHeight } = card.getBoundingClientRect();
+    const anchor = bounds[0];
+    const gap = 14;
+    const clampX = x => Math.round(Math.max(gap, Math.min(width - cardWidth - gap, x)));
+    const clampY = y => Math.round(Math.max(gap, Math.min(height - cardHeight - gap, y)));
+    const left = anchor?.left ?? gap;
+    const top = anchor?.top ?? gap;
+    const right = anchor?.right ?? gap;
+    const bottom = anchor?.bottom ?? gap;
+    const positions = [[left, top - cardHeight - gap], [right + gap, top], [left - cardWidth - gap, top],
+      [left, bottom + gap], [gap, gap], [width - cardWidth - gap, height - cardHeight - gap]];
+    const overlap = ([x, y]) => bounds.reduce((area, box) => area +
+      Math.max(0, Math.min(box.right, x + cardWidth) - Math.max(box.left, x)) *
+      Math.max(0, Math.min(box.bottom, y + cardHeight) - Math.max(box.top, y)), 0);
+    const [x, y] = positions.map(([x, y]) => [clampX(x), clampY(y)])
+      .reduce((best, point) => overlap(point) < overlap(best) ? point : best);
+    card.style.translate = `${x}px ${y}px`;
+  }
+
+  skip.addEventListener('click', () => close(true));
+  next.addEventListener('click', advance);
+  guide.addEventListener('click', event => event.stopPropagation());
+  const block = event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  for (const type of ['pointerdown', 'click', 'wheel', 'contextmenu']) {
+    document.addEventListener(type, event => {
+      const action = step()?.action;
+      if (!chapter || guide.contains(event.target)) return;
+      if ((action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
+      if (action === 'sugar' && sugarHeader.contains(event.target)) return;
+      if (action === 'ring' && event.target === canvas && (type === 'click' ||
+        (type === 'pointerdown' && event.button === 0 && event.isPrimary) ||
+        (type === 'wheel' && !event.ctrlKey)) && (type === 'click' || scene.hitsRing(event))) return;
+      block(event);
+    }, { capture: true, passive: false });
+  }
+  document.addEventListener('focusin', event => {
+    if (chapter && !guide.contains(event.target) && event.target !== keyboardTarget()) {
+      keyboardTarget().focus({ preventScroll: true });
+    }
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (!chapter) return;
+    if (event.key === 'Escape') {
+      block(event);
+      close(true);
+    } else if (event.key === 'Tab') {
+      block(event);
+      const order = [...new Set([keyboardTarget(), skip])];
+      const shift = event.shiftKey ? order.length - 1 : 1;
+      order[(order.indexOf(document.activeElement) + shift) % order.length].focus({ preventScroll: true });
+    } else if (event.target === canvas) {
+      if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') scene.advanceRing();
+      block(event);
+    }
+  }, true);
+
+  return {
+    get active() { return Boolean(chapter); },
+    get holdsTime() { return chapter === 'photosynthesis' || step()?.action === 'ring' || step()?.chapter === 'photosynthesis'; },
+    showChapter(id) {
+      if (chapter === id) return;
+      close();
+      if (!Object.hasOwn(steps, id) || seen.has(id)) return;
+      returnFocus = shell.querySelector('article:not([hidden]) h2');
+      chapter = id;
+      index = 0;
+      sunHasSet = false;
+      scene.prepare(id);
+      guide.hidden = false;
+      setStep();
+    },
+    update(now) {
+      if (!chapter) return;
+      const { action } = step();
+      const paused = pause.getAttribute('aria-pressed') === 'true';
+      const night = model.sunElevation < -3;
+      if (action === 'pause' && night && !sunHasSet) {
+        sunHasSet = true;
+        text.textContent = 'Slunce zapadlo. Zastav čas.';
+      }
+      if (action === 'pause' && paused) {
+        if (sunHasSet) index += 2;
+        advance();
+      } else if ((action === 'resume' && !paused) || (action === 'night' && night) ||
+        (action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') ||
+        (action === 'ring' && !scene.seekingRing() && modelDay(model.seasonPosition) >= yearTarget)) {
+        advance();
+      } else if (now >= nextPaint) {
+        nextPaint = now + 50;
+        paint();
+      }
+    },
+  };
+}

@@ -349,6 +349,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const pointer = new THREE.Vector2();
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -elevation);
   const point = new THREE.Vector3();
+  const guidePoint = new THREE.Vector3();
   let drag = null;
   let interactive = false;
   let suppressClick = false;
@@ -460,6 +461,25 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   return {
     group,
     get isSeeking() { return Boolean(drag) || wheelRemaining > 0; },
+    hitsGuideTarget(event) { return interactive && Boolean(hit(event)); },
+    advanceForGuide() { timeline.moveTo(timeline.position + 0.16); },
+    guideBounds() {
+      const rect = canvas.getBoundingClientRect();
+      let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+      for (let i = 0; i < 16; i++) {
+        const angle = i * Math.PI / 8;
+        const outer = radius + 1.9;
+        guidePoint.set(Math.sin(angle) * outer, elevation, Math.cos(angle) * outer).project(camera);
+        if (guidePoint.z <= -1 || guidePoint.z >= 1) continue;
+        const x = rect.left + (guidePoint.x + 1) * rect.width / 2;
+        const y = rect.top + (1 - guidePoint.y) * rect.height / 2;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+      return Number.isFinite(left) ? { left, top, right, bottom } : null;
+    },
     updateStock,
     setStockReference(reference) {
       stockReference = reference;
