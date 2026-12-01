@@ -1197,8 +1197,8 @@
     import { seasonColorForPosition } from './obdobi/season_timeline.js?v=beech-calendar-1';
     import {
       BEECH_CALENDAR, seasonDayForPosition, beechLeafFallProgress,
-      monthClockForSeason, solarHoursForMonthClock, seasonPositionAtDaylightHour
-    } from './obdobi/beech_phenology.js?v=month-clock-3';
+      monthClockForSeason, advanceSolarHour
+    } from './obdobi/beech_phenology.js?v=month-clock-4';
 
     const ecology = new TreeEcology();
 
@@ -4181,9 +4181,6 @@
           ecology.dayCycleEnabled = true;
           document.getElementById('chkDayNight').checked = true;
           if (chapter === 'seasons') {
-            const position = seasonPositionAtDaylightHour(ecology.seasonPosition, timeOfDayHours);
-            ecology.setSeasonPosition(position);
-            lastSeasonPosition = position;
             timePaused = paused;
             syncTimePlaybackControls();
           }
@@ -4470,9 +4467,8 @@
         modelMinutes = playbackDelta * MODEL_MINUTES_PER_SECOND * (night ? 14 : 5);
         nextHour = (timeOfDayHours + modelMinutes / 60) % 24;
       } else if (!seekingSeason && advanced) {
-        const deltaHours = solarHoursForMonthClock(monthClockForSeason(ecology.seasonPosition))
-          - solarHoursForMonthClock(monthClockForSeason(beforeAdvance));
-        nextHour = ((timeOfDayHours + deltaHours) % 24 + 24) % 24;
+        const elapsedMonths = monthClockForSeason(ecology.seasonPosition) - monthClockForSeason(beforeAdvance);
+        nextHour = advanceSolarHour(timeOfDayHours, elapsedMonths);
         const calendarDate = position => seasonDayForPosition(position) + 365 * Math.floor(position / 4);
         modelMinutes = Math.max(0, (calendarDate(ecology.seasonPosition) - calendarDate(beforeAdvance)) * 1440);
       }
