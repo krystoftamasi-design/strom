@@ -47,23 +47,28 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     <svg class="chapter-guide-shade" aria-hidden="true">
       <defs>
         <g id="chapter-guide-holes" fill="black"></g>
-        <filter id="chapter-guide-pencil-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-          <feMorphology operator="dilate" radius="5"/>
-          <feGaussianBlur stdDeviation="13" result="softEdge"/>
-          <feTurbulence type="fractalNoise" baseFrequency=".16 .58" numOctaves="2" seed="11"
+        <filter id="chapter-guide-graphite" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <feComposite in="SourceAlpha" in2="SourceAlpha" operator="arithmetic" k1="-1" k2="1" result="softEdges"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="2" seed="11"
             x="0" y="0" width="128" height="128" stitchTiles="stitch"/>
-          <feTile result="pencilGrain"/>
-          <feDisplacementMap in="softEdge" in2="pencilGrain" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+          <feTile/>
+          <feComponentTransfer>
+            <feFuncA type="table" tableValues="0 0 .04 .22 .60 1"/>
+          </feComponentTransfer>
+          <feComposite in2="softEdges" operator="in" result="grain"/>
+          <feComposite in="SourceGraphic" in2="grain" operator="out"/>
         </filter>
         <g id="chapter-guide-soft-holes">
-          <use href="#chapter-guide-holes" filter="url(#chapter-guide-pencil-edge)"/>
+          <use href="#chapter-guide-holes" filter="url(#chapter-guide-graphite)"/>
         </g>
         <mask id="chapter-guide-cutouts">
           <rect width="100%" height="100%" fill="white"/>
           <use href="#chapter-guide-soft-holes"/>
         </mask>
         <mask id="chapter-guide-text-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-          <rect data-guide-text-halo fill="white" rx="20" filter="url(#chapter-guide-pencil-edge)"/>
+          <g filter="url(#chapter-guide-graphite)">
+            <rect data-guide-text-halo fill="white" rx="28" style="filter: blur(22px)"/>
+          </g>
           <use href="#chapter-guide-soft-holes"/>
         </mask>
       </defs>
@@ -280,7 +285,15 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       right: Math.min(width, Math.ceil(box.right + 9)),
       bottom: Math.min(height, Math.ceil(box.bottom + 9)),
     })).filter(box => box.right > box.left && box.bottom > box.top);
-    const cutouts = bounds.map(box => `<rect x="${box.left}" y="${box.top}" width="${box.right - box.left}" height="${box.bottom - box.top}" rx="15"/>`).join('');
+    const cutouts = bounds.map(box => {
+      const boxWidth = box.right - box.left;
+      const boxHeight = box.bottom - box.top;
+      const shortSide = Math.min(boxWidth, boxHeight);
+      const blur = Math.min(24, shortSide * .12);
+      const inset = Math.round(blur * .45);
+      const radius = Math.min(120, Math.round(shortSide * .32));
+      return `<rect x="${box.left + inset}" y="${box.top + inset}" width="${boxWidth - 2 * inset}" height="${boxHeight - 2 * inset}" rx="${radius}" style="filter: blur(${blur}px)"/>`;
+    }).join('');
     const cardRect = card.getBoundingClientRect();
     const textRect = text.getBoundingClientRect();
     if (previousHoles !== cutouts) {
@@ -301,7 +314,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       textHalo.setAttribute('y', haloY);
       textHalo.setAttribute('width', haloWidth);
       textHalo.setAttribute('height', haloHeight);
-      const featherMargin = 48;
+      const featherMargin = 72;
       const top = haloY - featherMargin;
       const right = width - haloX - haloWidth - featherMargin;
       const bottom = height - haloY - haloHeight - featherMargin;
