@@ -199,6 +199,13 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const width = window.innerWidth;
     const height = window.innerHeight;
     const bounds = (retryAt === null ? step().show : []).flatMap(target => {
+      if (target === 'tree' && step().action === 'night') {
+        const tree = scene.bounds('tree');
+        const ring = scene.bounds('ring');
+        if (tree && ring) return [{ left: Math.min(tree.left, ring.left), top: Math.min(tree.top, ring.top),
+          right: Math.max(tree.right, ring.right), bottom: Math.max(tree.bottom, ring.bottom) }];
+        return tree || ring || [];
+      }
       if (['ring', 'sun', 'crown', 'tree'].includes(target)) return scene.bounds(target) || [];
       return elementsFor(target).filter(el => el && !el.hidden).map(el => el.getBoundingClientRect());
     }).filter(box => box.right > box.left && box.bottom > box.top).map(box => ({
@@ -215,7 +222,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     if (retryAt !== null) return;
     const { width: cardWidth, height: cardHeight } = card.getBoundingClientRect();
     if (step().action === 'night') {
-      card.style.translate = '14px 14px';
+      card.style.translate = `${Math.max(14, width - cardWidth - 0.06 * width)}px ${Math.max(14, height * 0.25)}px`;
       return;
     }
     const anchor = bounds[0];
