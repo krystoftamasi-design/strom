@@ -1,6 +1,6 @@
 import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_veliciny.js?v=light-consumption-1';
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
-import { createTreeAnnotations } from '../okna/tree_annotations.js?v=no-window-strokes';
+import { createTreeAnnotations } from '../okna/tree_annotations.js?v=closed-sugar';
 import { createChapterGuide } from './pruvodce.js?v=budburst-step';
 import { BEECH_CALENDAR, seasonPositionForDay } from '../obdobi/beech_phenology.js?v=month-clock-3';
 
@@ -188,7 +188,10 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
       setInput('sliderLightRot', saved.azimuth);
     }
     if (id === 'seasons' && chapter !== id) applySeason('spring', seasonPositionForDay(BEECH_CALENDAR.fullLeaf));
-    if (id === 'photosynthesis' && chapter !== id && !keepSeason) applySeason('summer');
+    if (id === 'photosynthesis' && chapter !== id) {
+      if (!keepSeason) applySeason('summer');
+      treeAnnotations.closeSugarDetails?.();
+    }
     chapter = id;
     titleTestButton.hidden = id !== 'photosynthesis';
     shell.querySelectorAll('[data-chapter]').forEach(a => { a.hidden = a.dataset.chapter !== id; });

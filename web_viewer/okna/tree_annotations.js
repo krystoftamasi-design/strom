@@ -278,6 +278,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   const linkedWindows = new Map();
   const contextSelections = new Map();
   const contextGuides = new Map();
+  let closeSugarDetails;
   let activeChapter = null;
   const previousHighlights = new Map();
   function syncHighlights() {
@@ -510,6 +511,11 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       h.addEventListener('click', userToggle);
     }
     expand(definition ? Boolean(definition.otevrene) : article.dataset.chapter === 'intro' || article.dataset.chapter === 'seasons');
+    if (article.dataset.chapter === 'photosynthesis' && definition?.id === 'cukry') {
+      closeSugarDetails = () => {
+        if (expanded) expand(false);
+      };
+    }
     header.append(h, toggle);
     article.append(panel);
   }
@@ -778,6 +784,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
 
   return {
     resetWindowHover,
+    closeSugarDetails,
     prepareStockHistory() {
       const { height, woodVolume, crownArea, sugarCapacity } = model;
       const key = [height, woodVolume, crownArea, sugarCapacity].join('/');
