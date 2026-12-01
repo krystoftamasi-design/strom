@@ -268,7 +268,7 @@ body.chapter-guide-active [data-guide-interactive] {
 }
 
 .chapter-guide-shade {
-  background: #0003;
+  background: #0006;
   backdrop-filter: blur(3px);
   mask: url('#chapter-guide-cutouts');
 }
@@ -282,8 +282,6 @@ body.chapter-guide-active [data-guide-interactive] {
   max-width: min(24ch, calc(100vw - 28px));
   color: #fff;
   text-align: left;
-  -webkit-text-stroke: 1.25px #181818;
-  paint-order: stroke fill;
   font: 500 clamp(18px, 1.35vw, 24px)/1.3 'Nohemi', sans-serif;
   pointer-events: auto;
 }
