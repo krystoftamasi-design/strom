@@ -349,28 +349,6 @@ body.scene-night .tree-overlay .element-ui-okno .ui-word {
   display: none;
 }
 
-.tree-overlay .element-ui-okno .element-ui-edge {
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 8px;
-  height: 65%;
-  pointer-events: none;
-  background: var(--ui-topic);
-  -webkit-mask: var(--ui-edge-variant) center / 100% 100% no-repeat;
-  mask: var(--ui-edge-variant) center / 100% 100% no-repeat;
-}
-
-.tree-overlay .element-ui-okno[data-main-window="true"] .element-ui-edge {
-  height: 100%;
-  width: 12px;
-}
-
-.tree-overlay .element-ui-flow-window .element-ui-edge {
-  display: none;
-}
-
 .tree-overlay .element-ui-flow-window .element-ui-readout {
   gap: 2px;
 }
@@ -999,13 +977,6 @@ body.scene-night .tree-overlay .element-ui-balance-bar {
     gap: 2px;
   }
 
-  .tree-overlay .element-ui-okno .element-ui-edge {
-    width: 5px;
-  }
-
-  .tree-overlay .element-ui-okno[data-main-window="true"] .element-ui-edge {
-    width: 6px;
-  }
 }
 
 /* The chapter guide sits outside the shared window layout. */

@@ -4,35 +4,7 @@ import { zkontrolovatOkna } from './element_ui_okna_kontrola.js?v=seeds-1';
 import { createSugarStockHistory } from './sugar_stock_history.js?v=stock-history-1';
 import { simulateAnnualStocks } from '../ekologie/rocni_zasoba_cukru.js?v=annual-stocks-1';
 
-// Original embedded assets from ui_new.svg, at their exported stroke widths.
-const strokes = {
-  vertical: [
-    { file: 'ui_linka_svisla_1.png', width: 9, height: 67 },
-    { file: 'ui_linka_svisla_2.png', width: 7, height: 32 },
-    { file: 'ui_linka_svisla_3.png', width: 6, height: 31 },
-    { file: 'ui_linka_svisla_4.png', width: 8, height: 32 },
-    { file: 'ui_linka_svisla_5.png', width: 7, height: 69 },
-  ],
-  horizontal: [
-    { file: 'ui_linka_vodorovna_1.png', width: 200, height: 5 },
-    { file: 'ui_linka_vodorovna_2.png', width: 201, height: 6 },
-    { file: 'ui_linka_vodorovna_3.png', width: 250, height: 6 },
-  ],
-};
-const strokeBags = { vertical: [], horizontal: [] };
 const waterAvailabilityMax = model => Math.max(model.seasonalWaterLimit * 2, model.waterInput, 0.001);
-function pickUiWindowStroke(direction) {
-  const bag = strokeBags[direction];
-  if (!bag.length) {
-    bag.push(...strokes[direction]);
-    for (let i = bag.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [bag[i], bag[j]] = [bag[j], bag[i]];
-    }
-  }
-  const stroke = bag.pop();
-  return { ...stroke, url: new URL(`../web_assets/${stroke.file}`, import.meta.url).href };
-}
 
 function createBalanceBar({ top, bottom, editable = false }) {
   const bar = document.createElement('div');
@@ -156,12 +128,7 @@ function createElementUiOkno({ panel, body, reveal, toggle, model, definition })
   const isFlowChapter = panel.dataset.chapter === 'photosynthesis';
   if (formula && !isFlowChapter) readout.append(formula);
   panel.insertBefore(readout, reveal);
-  const edge = panel.querySelector('.annotation-frame-left');
-  for (const frame of panel.querySelectorAll('.annotation-frame')) if (frame !== edge) frame.remove();
-  edge.classList.add('element-ui-edge');
-  const stroke = pickUiWindowStroke('vertical');
-  panel.style.setProperty('--ui-edge-variant', `url("${stroke.url}")`);
-  edge.dataset.variant = stroke.file;
+  for (const frame of panel.querySelectorAll('.annotation-frame')) frame.remove();
   if (isFlowChapter && !definition.hlavni) {
     const current = footer.querySelector('.chapter-metric');
     const unavailable = document.createElement('div');

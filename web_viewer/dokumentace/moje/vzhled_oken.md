@@ -29,7 +29,7 @@ history:
 
 - Okna mají pevné místo v rozhraní nezávisle na stromu a kameře. Při otevření pravého okna Fotosyntézy se nejdřív posune nahoru nadpis s tlačítkem (330 ms), pak se vysune text zleva (280 ms) a nakonec se zobrazí pruhy (180 ms). Při systémovém omezení pohybu se obsah otevře ihned.
 - Změny hodnot neposouvají údaje ani sousední okna. Ve Fotosyntéze má hodnota pevné místo přibližně pro „100 %“ a celý blok údajů je klikací. U ostatních oken prázdná plocha propouští myš ke stromu.
-- Bloky jsou bez výplně a rámečku. Mimo Fotosyntézu mají vlevo nepravidelný svislý tah v barvě tématu.
+- Bloky jsou bez výplně a rámečku.
 - Tematická okna Fotosyntézy používají návrh z Affinity. Vedle nadpisu je malované tlačítko +/−. Pod záhlavím jsou dva řádky s popiskem vlevo a hodnotou s jednotkou vpravo. Mezi řádky leží dvojitý vodorovný pruh s texturou z Affinity, vysoký přibližně 34 až 45 px (horní a dolní kolej oddělená mezerou 2 až 3 px).
 - Podklad obou kolejí je ve dne tmavě modrý (`#151d3a`) a v noci světlejší (`#a3adc6`). Horní kolej zobrazuje horní údaj s barvou tématu, dolní kolej dolní údaj ve světlejším odstínu; oba tahy jsou samostatné a nepřekrývají se. U kyslíku, CO₂ a cukrů je nahoře produkce (`p`) a dole spotřeba (`s`), na škále 0 až maximum modelu pro plnou korunu. U vody patří horní řádek dostupnosti a dolní spotřebě (`s`); u světla patří horní řádek dostupnosti a dolní spotřebě (`s`). Škála vody odpovídá rozsahu dostupnosti vody (nejméně základnímu odparu) a škála světla je 0 až 100 %. Ovládání dostupnosti světla má viditelný úchyt, rozšířenou plochu a viditelný klávesnicový fokus.
 - Pruhy mají zrcadlové koncovky. U upravitelných hodnot (dostupnost Světla a stropy Cukrů a Vody) nahrazuje horní pravou tmavou koncovku červený pohyblivý konec baru (`#ff1700`) se symbolem `−`, který lze táhnout myší i dotykem po celé délce horní koleje (0 až 100 %) a ovládat klávesnicí s viditelným fokusem. Při hodnotě zaokrouhlené na nulu zůstává písmenová značka na začátku pruhu a výplň daného toku má nulovou délku. Úchyt Světla ukazuje ruční nastavení a zůstává na místě i při změnách denního světla. V automatickém režimu je vpravo. Lze jej ovládat i z nulové polohy.
@@ -60,14 +60,14 @@ history:
 - Transpirace: vpravo shora Teplota, Chlazení a Příjem vody; první sloupec se přizpůsobuje nezalomenému nadpisu a tlačítku.
 - Hlavní okno Transpirace: levý okraj 6 %, horní okraj 65 %, šířka 55 %, výška 21 %, nejméně 140 px.
 - Pravá okna Transpirace: levý okraj 68 %, šířka 29 %, horní okraje 28 / 48 / 68 %, výška 14 %, nejméně 85 px.
-- Levé odsazení obsahu je 20 px. Tematický tah má šířku 8 px a 65 % výšky vlastního okna; hlavní tah 12 px a 100 %. Nepravidelný obrys vybírá jedna z pěti obrazových masek.
+- Levé odsazení obsahu je 20 px.
 - Mezi okny zůstává volný prostor; dlouhý detail se posouvá uvnitř svého okna. Výjimka Semenace: stručné detaily i kontext jsou bez posuvníků, celé čitelné a bez ořezu; detail tematického okna je pod nadpisem.
 
 ### Úzká obrazovka
 
 - Do šířky 700 px má Transpirace dva pevné sloupce. Detaily se otevírají pod údaji a mají vlastní posuv.
 - Pravý sloupec začíná na 52 % a má šířku 44 %; okna Transpirace mají horní okraje 26 / 46 / 70 % a výšku 17 %.
-- Hlavní okno: levý okraj 4 %, horní 65 %, šířka 44 %, výška 24 %; minimální výška oken se ruší. Odsazení obsahu je 12 px, tematický tah má šířku 5 px a hlavní 6 px. Tematický detail má nad sebou mezeru 8 px.
+- Hlavní okno: levý okraj 4 %, horní 65 %, šířka 44 %, výška 24 %; minimální výška oken se ruší. Odsazení obsahu je 12 px. Tematický detail má nad sebou mezeru 8 px.
 - Používá se společná typografická škála pro úzkou obrazovku, bez výjimek podle délky nadpisu.
 - Vzorce i přehledy vstupů se mohou zalomit. Ve Fotosyntéze jsou oba sloupce široké 44 % a detaily se otevírají pod pruhy. Jemný obrys písma pomáhá oddělit text od kresby stromu.
 
@@ -86,13 +86,13 @@ history:
 
 - Číselné hodnoty ve Fotosyntéze používají barvu běžného textu podle denního nebo nočního režimu.
 
-- Běžný text, nadpisy, tematické jednotky a vzorce používají ve dne `#181818` a v noci `#f0f2e9`. Barva tématu patří levým tahům a hodnotám mimo Fotosyntézu.
+- Běžný text, nadpisy, tematické jednotky a vzorce používají ve dne `#181818` a v noci `#f0f2e9`. Hodnoty mimo Fotosyntézu používají barvu tématu.
 - Transpirace a Příjem vody: modrá `#2f49d6`; Teplota a Chlazení: růžovočervená `#ff1f4c`.
 - Další témata: světlo `#ffcc00`, kyslík `#4fa2da`, CO₂ `#e5241c`, cukry `#ff9700` (dolní pruh `#ffc572`), listy `#51b700`, kořeny `#311619`.
 
 ### Šablona jednoho okna podle Transpirace
 
-- Vzorem tematického okna je Teplota, Chlazení nebo Příjem vody; hlavní variantou je Transpirace. Společný základ tvoří barevný tah, blok údajů a samostatný detail podle pravidel výše.
+- Vzorem tematického okna je Teplota, Chlazení nebo Příjem vody; hlavní variantou je Transpirace. Společný základ tvoří blok údajů a samostatný detail podle pravidel výše.
 - Tematické okno má první sloupec široký podle nezalomeného nadpisu a tlačítka; detail dostává zbývající šířku po odečtení mezery. Hlavní varianta používá samostatný detail pod údaji.
 - Nadpis nebo tlačítko přepíná detail. Tlačítko je dostupné klávesnicí a oznamuje otevření. Viditelnost vzorce se řídí jeho umístěním v bloku údajů nebo v detailu. Výchozí stav určuje [Obsah oken](okna.md).
 - Samostatní kontextoví průvodci sdílejí typografii. Text má v Období, Fotosyntéze a Transpiraci přibližně 19–31 px, na úzké obrazovce 16 px. Kompaktní průvodce Semenací má přibližně 12–17 px.
