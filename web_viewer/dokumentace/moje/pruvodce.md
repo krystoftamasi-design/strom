@@ -6,7 +6,7 @@ V lokálním náhledu se průvodce spustí při každém otevření kapitoly a s
 
 Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané prvky v původním jasu. U výřezu je krátký text se štětcovým tahem ze stejné textury jako pruhy Cukrů. Na kliknutí i najetí myší reaguje jen zvýrazněný ovladač a tlačítka průvodce. Klávesa Escape průvodce ukončí. Na zvýrazněném kruhu posouvá rok šipka doprava.
 
-Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení právě zobrazené výzvy. V prvním kroku Fotosyntézy má tlačítko text **Další**. V posledním kroku Fotosyntézy otevře Transpiraci. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
+Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení právě zobrazené výzvy. V prvním kroku Fotosyntézy má tlačítko text **Další**. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
 
 ## Období
 
@@ -33,6 +33,6 @@ Průvodce přejde ze sedmého kroku na osmý, jakmile jsou současně otevřená
 | Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. Kruh se při posunu zastaví 24. dubna, těsně před rašením. | Žlutý pruh ukazuje zásobu cukrů, která vzniká z předešlé bilance cukrů. Posuň rok těsně před rašení a sleduj její změnu. |
 | Zvýrazní se koruna i kruh pod stromem. Karta zůstane na místě z předchozího kroku. Simulace se rozběhne a po sedmi sekundách průvodce automaticky přejde k dalšímu kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Zvýrazní se ostatní okna Fotosyntézy. | Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken. |
-| Uživatel pokračuje. Poslední krok nabídne přechod do Transpirace. | Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí. |
+| **Další** i kliknutí mimo kartu ukončí průvodce a uvolní ovládání Fotosyntézy. | Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí. |
 
-Fotosyntéza začíná za denního světla. Automatický běh času je během průvodce pozastavený mimo sedmisekundovou ukázku rašení. Pokud už datum dosáhlo cíle 24. dubna, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času. Průvodce končí pozvánkou do Transpirace.
+Fotosyntéza začíná za denního světla. Automatický běh času je během průvodce pozastavený mimo sedmisekundovou ukázku rašení. Pokud už datum dosáhlo cíle 24. dubna, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času.

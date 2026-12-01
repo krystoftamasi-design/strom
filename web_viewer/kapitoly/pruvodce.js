@@ -23,7 +23,7 @@ const steps = {
     { text: 'Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken.',
       show: ['other-windows'] },
     { text: 'Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí.',
-      show: ['crown'], chapter: 'transpiration' },
+      show: ['crown'], finish: true },
   ],
 };
 
