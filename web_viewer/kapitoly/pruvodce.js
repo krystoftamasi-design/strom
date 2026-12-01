@@ -1,4 +1,4 @@
-import { BEECH_CALENDAR, seasonDayForPosition, seasonPositionForDay } from '../obdobi/beech_phenology.js?v=month-clock-1';
+import { BEECH_CALENDAR, seasonDayForPosition, seasonPositionForDay } from '../obdobi/beech_phenology.js?v=month-clock-5';
 
 const steps = {
   seasons: [

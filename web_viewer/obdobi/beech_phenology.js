@@ -42,7 +42,9 @@ export function seasonPositionForDay(date) {
   const seasonYear = Math.floor((date - QUARTER_DAYS[0]) / 365);
   const day = date - seasonYear * 365;
   const quarter = QUARTER_DAYS.findIndex(start => start > day) - 1;
-  return seasonYear * 4 + quarter + (day - QUARTER_DAYS[quarter]) / (QUARTER_DAYS[quarter + 1] - QUARTER_DAYS[quarter]);
+  const position = seasonYear * 4 + quarter + (day - QUARTER_DAYS[quarter]) / (QUARTER_DAYS[quarter + 1] - QUARTER_DAYS[quarter]);
+  // An exact stop at budburst must not round back into winter when read.
+  return day === BEECH_CALENDAR.budburst && seasonDayForPosition(position) < day ? position + 1e-12 : position;
 }
 
 // A month takes 24 / 0.45 seconds at 1×. Keep two real seconds for the night.
