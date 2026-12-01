@@ -4,7 +4,7 @@ const steps = {
   seasons: [
     { text: 'Slunce zapadá. Zastav ho, než ti zmizí.', show: ['pause', 'sun'], action: 'pause' },
     { text: 'Čas stojí. Stiskni znovu a nech slunce zapadnout.', show: ['pause', 'sun'], action: 'resume' },
-    { text: 'Sleduj, jak se den mění v noc.', show: ['tree'], action: 'night' },
+    { text: 'Sleduj, jak se den mění v noc.', show: ['whole-tree'], action: 'night' },
     { text: 'Zase je ráno. Otoč kruhem přes rok až k jarnímu rašení.',
       show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst + 7, stopAtTarget: true },
     { text: 'Sleduj, jak raší listy. Teď už víš, jak ovládat čas stromu. Zkus si to! Až budeš chtít zjistit, z čeho strom roste, přejdi v menu do Fotosyntézy.',
@@ -13,17 +13,17 @@ const steps = {
   photosynthesis: [
     { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'] },
     { text: 'Klikni na Cukry. Je to hlavní okno téhle kapitoly.', show: ['sugar'], action: 'sugar' },
-    { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
+    { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['sugar-intro'] },
     { text: 'Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů.',
-      show: ['bars'], action: 'sugar-limit' },
+      show: ['sugar-handle'], action: 'sugar-limit' },
     { text: 'Kg ukazují zásobu. Posuň rok na začátek rašení a sleduj její změnu.',
       show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst + 6, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
-      show: ['ring', 'crown'], keepRingPosition: true, playForMs: 8000 },
+      show: ['ring', 'crown'], ringCardOffset: .1, playForMs: 8000 },
     { text: 'Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken.',
       show: ['other-windows'] },
     { text: 'Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí.',
-      show: ['crown'], finish: true },
+      show: ['whole-tree'], cardRight: true, finish: true },
   ],
 };
 
@@ -252,7 +252,8 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       case 'pause': return [pause];
       case 'intro': return [...photo.querySelectorAll('.photosynthesis-title, .chapter-context-guide')];
       case 'sugar': return [sugarHeader];
-      case 'bars': return [sugarBars];
+      case 'sugar-intro': return [sugarHeader, sugarBars];
+      case 'sugar-handle': return [sugarBars.querySelector('.element-ui-balance-limit')];
       case 'other-windows': return [...photo.querySelectorAll('[data-window-id]:not([data-window-id="cukry"])')];
       case 'stock': return [shell.querySelector('.season-sugar-stock')];
       default: return [];
@@ -272,7 +273,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const width = window.innerWidth;
     const height = window.innerHeight;
     const bounds = (retryAt === null ? step().show : []).flatMap(target => {
-      if (target === 'tree' && step().action === 'night') {
+      if (target === 'whole-tree') {
         const tree = scene.bounds('tree');
         const ring = scene.bounds('ring');
         if (tree && ring) return enclosingBounds(tree, ring);
@@ -281,7 +282,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       if (['ring', 'sun', 'crown', 'tree'].includes(target)) return scene.bounds(target) || [];
       const boxes = elementsFor(target).filter(el => el && !el.hidden).map(el => el.getBoundingClientRect())
         .filter(box => box.width > 0 && box.height > 0);
-      if (target === 'intro' && boxes.length === 2) return enclosingBounds(...boxes);
+      if ((target === 'intro' || target === 'sugar-intro') && boxes.length === 2) return enclosingBounds(...boxes);
       return boxes;
     }).filter(box => box.right > box.left && box.bottom > box.top).map(box => ({
       left: Math.max(0, Math.floor(box.left - 9)),
@@ -324,9 +325,13 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const gap = 14;
     const clampX = x => Math.round(Math.max(gap, Math.min(width - cardWidth - gap, x)));
     const clampY = y => Math.round(Math.max(gap, Math.min(height - cardHeight - gap, y)));
-    if (step().keepRingPosition && ringCardPosition) {
+    if (step().ringCardOffset && ringCardPosition) {
       const [x, y] = ringCardPosition;
-      card.style.translate = `${clampX(x)}px ${clampY(y)}px`;
+      card.style.translate = `${clampX(x)}px ${clampY(y + height * step().ringCardOffset)}px`;
+      return;
+    }
+    if (step().cardRight && anchor && anchor.right + cardWidth + 2 * gap <= width) {
+      card.style.translate = `${clampX(anchor.right + gap)}px ${clampY((height - cardHeight) / 2)}px`;
       return;
     }
     const left = anchor?.left ?? gap;

@@ -28,11 +28,11 @@ Průvodce přejde ze sedmého kroku na osmý, jakmile jsou současně otevřená
 | --- | --- |
 | První krok průvodce zavře detail okna Cukry a skryje jeho pruhy i zásobu. Jeden souvislý výřez zvýrazní nadpis Fotosyntéza a kontextový text pod ním. | Přečti si, proč strom tvoří cukry. |
 | Uživatel pokračuje. Zvýrazní se nadpis hlavního okna Cukry. | Klikni na Cukry. Je to hlavní okno téhle kapitoly. |
-| Po otevření detailu nebo přeskočení předchozího kroku se zobrazí pruhy a zásoba. Pruhy se zvýrazní. | Pruhy v g/min ukazují tvorbu a spotřebu. |
-| Zvýrazněné pruhy zůstanou v okně Cukry. Během průvodce lze červený posuvník ovládat pouze v tomto kroku. Pokud je tvorba cukrů stále snížená, průvodce dvě sekundy po posledním posunu přejde dál a obnoví původní polohu posuvníku i limit tvorby. | Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů. |
+| Po otevření detailu nebo přeskočení předchozího kroku se zobrazí pruhy a zásoba. Jeden výřez zvýrazní nadpis okna i pruhy. | Pruhy v g/min ukazují tvorbu a spotřebu. |
+| Výřez zvýrazní pohyblivý červený konec horního pruhu Cukrů. Během průvodce lze červený posuvník ovládat pouze v tomto kroku. Pokud je tvorba cukrů stále snížená, průvodce dvě sekundy po posledním posunu přejde dál a obnoví původní polohu posuvníku i limit tvorby. | Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů. |
 | Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. Kruh se při posunu zastaví 1. května, šest dní po začátku rašení. | Žlutý pruh ukazuje zásobu cukrů, která vzniká z předešlé bilance cukrů. Posuň rok na začátek rašení a sleduj její změnu. |
-| Zvýrazní se koruna i kruh pod stromem. Instrukce zůstane na místě z předchozího kroku. Simulace se rozběhne a po osmi sekundách průvodce automaticky přejde k dalšímu kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
+| Zvýrazní se koruna i kruh pod stromem. Instrukce se posune níž oproti předchozímu kroku. Simulace se rozběhne a po osmi sekundách průvodce automaticky přejde k dalšímu kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Zvýrazní se ostatní okna Fotosyntézy. | Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken. |
-| **Další** i kliknutí mimo oblast instrukce ukončí průvodce a uvolní ovládání Fotosyntézy. | Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí. |
+| Zvýrazní se celý strom včetně kořenů. Pokud je vedle něj dost místa, instrukce je napravo. **Další** i kliknutí mimo oblast instrukce ukončí průvodce a uvolní ovládání Fotosyntézy. | Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí. |
 
 Fotosyntéza začíná za denního světla. Automatický běh času je během průvodce pozastavený mimo osm sekund trvající ukázku rašení. Pokud už datum dosáhlo cíle 1. května, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času.
