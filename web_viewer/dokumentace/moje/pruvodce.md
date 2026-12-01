@@ -32,4 +32,4 @@ Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stej
 | Uživatel dojde za konec rašení. Zvýrazní se koruna i kruh pod stromem. Karta zůstane na místě z předchozího kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Uživatel pokračuje. Poslední krok nabídne přechod do Transpirace. | Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci. |
 
-Fotosyntéza začíná za denního světla. Automatický běh času při průchodu stojí a kruh lze posouvat ručně. Pokud už strom při příchodu raší, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času. Průvodce končí pozvánkou do Transpirace.
+Fotosyntéza začíná za denního světla. Automatický běh času při průchodu stojí a kruh lze posouvat ručně. Pokud už datum ukazuje 14. května, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času. Průvodce končí pozvánkou do Transpirace.

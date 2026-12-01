@@ -16,8 +16,8 @@ const steps = {
     { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
     { text: 'Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů.',
       show: ['bars'], action: 'sugar-limit' },
-    { text: 'Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění.',
-      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst, stopAtTarget: true },
+    { text: 'Kg ukazují zásobu. Posuň rok dopředu až za konec rašení a sleduj, jak se mění.',
+      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.fullLeaf + 1, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
       show: ['ring', 'crown'], keepRingPosition: true },
     { text: 'Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci.',
@@ -148,13 +148,14 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       if (ringTarget === null) {
         const day = modelDay(model.seasonPosition);
         const year = Math.floor((day - current.day) / 365);
-        const alreadyBudding = chapter === 'photosynthesis' && day <= BEECH_CALENDAR.fullLeaf + 365 * year;
-        const targetDay = current.day + 365 * (alreadyBudding ? year : year + 1);
+        const lastTargetDay = current.day + 365 * year;
+        const onTargetDay = chapter === 'photosynthesis' && day < lastTargetDay + 1;
+        const targetDay = onTargetDay ? lastTargetDay : lastTargetDay + 365;
         ringTarget = seasonPositionForDay(targetDay);
       }
       ringComplete = model.seasonPosition >= ringTarget;
       if (ringComplete) {
-        text.textContent = chapter === 'seasons' ? 'Strom už raší.' : 'Tady začíná rašení.';
+        text.textContent = chapter === 'seasons' ? 'Strom už raší.' : 'Rašení už skončilo.';
       } else {
         canvasAttributes = ['tabindex', 'aria-label', 'aria-describedby'].map(name => [name, canvas.getAttribute(name)]);
         canvas.tabIndex = 0;
