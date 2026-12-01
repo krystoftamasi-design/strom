@@ -268,7 +268,7 @@ body.chapter-guide-active [data-guide-interactive] {
 }
 
 .chapter-guide-shade {
-  background: #000c;
+  background: #0003;
   backdrop-filter: blur(3px);
   mask: url('#chapter-guide-cutouts');
 }
