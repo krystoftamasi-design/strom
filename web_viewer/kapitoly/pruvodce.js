@@ -16,10 +16,10 @@ const steps = {
     { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
     { text: 'Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů.',
       show: ['bars'], action: 'sugar-limit' },
-    { text: 'Kg ukazují zásobu. Posuň rok dopředu až za konec rašení a sleduj, jak se mění.',
-      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.fullLeaf + 1, stopAtTarget: true },
+    { text: 'Kg ukazují zásobu. Posuň rok těsně před rašení a sleduj její změnu.',
+      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst - 0.5, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
-      show: ['ring', 'crown'], keepRingPosition: true },
+      show: ['ring', 'crown'], keepRingPosition: true, playForMs: 7000 },
     { text: 'Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken.',
       show: ['other-windows'] },
     { text: 'Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí.',
@@ -89,6 +89,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let savedSugarLimit = null;
   let sugarProductionAtStepStart;
   let sugarLimitAdvanceAt = null;
+  let playbackAdvanceAt = null;
   let restoringSugarLimit = false;
   const step = () => steps[chapter]?.[index];
   const isWindowStep = () => chapter === 'photosynthesis' && index === 6;
@@ -133,6 +134,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   function setStep() {
     const current = step();
     restoreSugarLimit();
+    playbackAdvanceAt = current.playForMs ? performance.now() + current.playForMs : null;
     sugarLimit.inert = current.action !== 'sugar-limit';
     if (current.action === 'sugar-limit') {
       savedSugarLimit = sugarLimit.value;
@@ -155,13 +157,13 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
         const day = modelDay(model.seasonPosition);
         const year = Math.floor((day - current.day) / 365);
         const lastTargetDay = current.day + 365 * year;
-        const onTargetDay = chapter === 'photosynthesis' && day < lastTargetDay + 1;
+        const onTargetDay = chapter === 'photosynthesis' && day < Math.ceil(lastTargetDay);
         const targetDay = onTargetDay ? lastTargetDay : lastTargetDay + 365;
         ringTarget = seasonPositionForDay(targetDay);
       }
       ringComplete = model.seasonPosition >= ringTarget;
       if (ringComplete) {
-        text.textContent = chapter === 'seasons' ? 'Strom už raší.' : 'Rašení už skončilo.';
+        text.textContent = chapter === 'seasons' ? 'Strom už raší.' : 'Posun je hotový.';
       } else {
         canvasAttributes = ['tabindex', 'aria-label', 'aria-describedby'].map(name => [name, canvas.getAttribute(name)]);
         canvas.tabIndex = 0;
@@ -181,6 +183,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   function close(complete = false) {
     if (!chapter) return;
     restoreSugarLimit();
+    playbackAdvanceAt = null;
     sugarLimit.inert = false;
     if (chapter === 'photosynthesis') sugarBars.hidden = false;
     if (complete && !localPreview) {
@@ -371,8 +374,9 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
 
   return {
     get active() { return Boolean(chapter); },
+    get playsTime() { return playbackAdvanceAt !== null; },
     get holdsTime() {
-      return retryAt !== null || chapter === 'photosynthesis' || step()?.action === 'ring';
+      return retryAt !== null || (chapter === 'photosynthesis' && playbackAdvanceAt === null) || step()?.action === 'ring';
     },
     showChapter(id) {
       if (chapter === id) return;
@@ -390,7 +394,8 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     },
     update(now) {
       if (!chapter) return;
-      if (sugarLimitAdvanceAt !== null && now >= sugarLimitAdvanceAt) {
+      const advanceAt = playbackAdvanceAt ?? sugarLimitAdvanceAt;
+      if (advanceAt !== null && now >= advanceAt) {
         advance();
         return;
       }

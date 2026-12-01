@@ -1,7 +1,7 @@
 import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_veliciny.js?v=light-consumption-1';
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
 import { createTreeAnnotations } from '../okna/tree_annotations.js?v=closed-sugar';
-import { createChapterGuide } from './pruvodce.js?v=guide-open-window';
+import { createChapterGuide } from './pruvodce.js?v=guide-spring-playback';
 import { BEECH_CALENDAR, seasonPositionForDay } from '../obdobi/beech_phenology.js?v=month-clock-3';
 
 const chapters = [
@@ -347,6 +347,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
     get introduction() { return chapter === 'intro'; },
     get chapter() { return chapter; },
     get guideHoldsTime() { return guide.holdsTime; },
+    get guidePlaysTime() { return guide.playsTime; },
     select,
     advanceSeason(playbackDelta) {
       return ready && treeAnnotations.advanceSeason(chapter, playbackDelta);
