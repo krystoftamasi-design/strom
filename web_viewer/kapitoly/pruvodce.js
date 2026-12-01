@@ -45,12 +45,29 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   guide.hidden = true;
   guide.innerHTML = `
     <svg class="chapter-guide-shade" aria-hidden="true">
-      <mask id="chapter-guide-cutouts">
-        <rect width="100%" height="100%" fill="white"/>
-        <g fill="black"></g>
-      </mask>
+      <defs>
+        <g id="chapter-guide-holes" fill="black"></g>
+        <filter id="chapter-guide-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <feMorphology operator="dilate" radius="12"/>
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+        <filter id="chapter-guide-text-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <feGaussianBlur stdDeviation="8"/>
+        </filter>
+        <mask id="chapter-guide-cutouts">
+          <rect width="100%" height="100%" fill="white"/>
+          <use href="#chapter-guide-holes" filter="url(#chapter-guide-edge)"/>
+          <!-- The original holes keep their full clarity through the feathered edges. -->
+          <use href="#chapter-guide-holes"/>
+        </mask>
+        <mask id="chapter-guide-text-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <rect data-guide-text-halo fill="white" rx="20" filter="url(#chapter-guide-text-edge)"/>
+          <use href="#chapter-guide-holes"/>
+        </mask>
+      </defs>
       <rect width="100%" height="100%" mask="url(#chapter-guide-cutouts)"/>
     </svg>
+    <div class="chapter-guide-text-backdrop" aria-hidden="true"></div>
     <section class="chapter-guide-text" role="region" aria-label="Průvodce">
       <small data-guide-step hidden></small>
       <p aria-live="polite" aria-atomic="true"></p>
@@ -66,7 +83,9 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   const text = card.querySelector('p');
   const back = card.querySelector('[data-guide-back]');
   const next = card.querySelector('[data-guide-next]');
-  const holes = guide.querySelector('mask g');
+  const holes = guide.querySelector('#chapter-guide-holes');
+  const textHalo = guide.querySelector('[data-guide-text-halo]');
+  const textBackdrop = guide.querySelector('.chapter-guide-text-backdrop');
   const ringKeys = document.createElement('span');
   ringKeys.id = 'chapter-guide-ring-keys';
   ringKeys.hidden = true;
@@ -84,6 +103,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let returnFocus = null;
   let canvasAttributes = null;
   let previousHoles = '';
+  let previousTextHalo = '';
   let nextPaint = 0;
   let interactive = null;
   let savedSugarLimit = null;
@@ -259,14 +279,34 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       bottom: Math.min(height, Math.ceil(box.bottom + 9)),
     })).filter(box => box.right > box.left && box.bottom > box.top);
     const cutouts = bounds.map(box => `<rect x="${box.left}" y="${box.top}" width="${box.right - box.left}" height="${box.bottom - box.top}" rx="15"/>`).join('');
+    const cardRect = card.getBoundingClientRect();
+    const textRect = text.getBoundingClientRect();
     if (previousHoles !== cutouts) {
       previousHoles = cutouts;
       holes.innerHTML = cutouts;
     }
-    if (retryAt !== null) return;
-    const { width: cardWidth, height: cardHeight } = card.getBoundingClientRect();
+    const { width: cardWidth, height: cardHeight } = cardRect;
+    function placeCard(x, y) {
+      card.style.translate = `${x}px ${y}px`;
+      const haloX = Math.floor(x - 12);
+      const haloY = Math.floor(y + textRect.top - cardRect.top - 10);
+      const haloWidth = Math.ceil(textRect.width + 24);
+      const haloHeight = Math.ceil(textRect.height + 20);
+      const halo = `${haloX} ${haloY} ${haloWidth} ${haloHeight} ${width} ${height}`;
+      if (halo === previousTextHalo) return;
+      previousTextHalo = halo;
+      textHalo.setAttribute('x', haloX);
+      textHalo.setAttribute('y', haloY);
+      textHalo.setAttribute('width', haloWidth);
+      textHalo.setAttribute('height', haloHeight);
+      textBackdrop.style.clipPath = `inset(${haloY - 24}px ${width - haloX - haloWidth - 24}px ${height - haloY - haloHeight - 24}px ${haloX - 24}px)`;
+    }
+    if (retryAt !== null) {
+      placeCard(cardRect.left, cardRect.top);
+      return;
+    }
     if (step().action === 'night') {
-      card.style.translate = `${Math.max(14, width - cardWidth - 0.06 * width)}px ${Math.max(14, height * 0.25)}px`;
+      placeCard(Math.max(14, width - cardWidth - 0.06 * width), Math.max(14, height * 0.25));
       return;
     }
     const anchor = bounds[0];
@@ -275,7 +315,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const clampY = y => Math.round(Math.max(gap, Math.min(height - cardHeight - gap, y)));
     if (step().keepRingPosition && ringCardPosition) {
       const [x, y] = ringCardPosition;
-      card.style.translate = `${clampX(x)}px ${clampY(y)}px`;
+      placeCard(clampX(x), clampY(y));
       return;
     }
     const left = anchor?.left ?? gap;
@@ -290,7 +330,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const [x, y] = positions.map(([x, y]) => [clampX(x), clampY(y)])
       .reduce((best, point) => overlap(point) < overlap(best) ? point : best);
     if (chapter === 'photosynthesis' && step().action === 'ring') ringCardPosition = [x, y];
-    card.style.translate = `${x}px ${y}px`;
+    placeCard(x, y);
   }
 
   back.addEventListener('click', previous);

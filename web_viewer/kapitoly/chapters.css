@@ -267,6 +267,14 @@ body.chapter-guide-active [data-guide-interactive] {
   fill: #000c;
 }
 
+.chapter-guide-text-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #0005;
+  backdrop-filter: blur(8px);
+  mask: url('#chapter-guide-text-mask');
+}
+
 .chapter-guide-text {
   position: absolute;
   top: 0;

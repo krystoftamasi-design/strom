@@ -4,7 +4,7 @@ První průchod Obdobím a Fotosyntézou. Průvodce se otevře při první náv�
 
 V lokálním náhledu se průvodce spustí při každém otevření kapitoly a stav dokončení ani přeskočení se neukládá. Nad instrukcí je drobné bílé číslo aktuálního kroku a celkový počet kroků kapitoly.
 
-Scénu i okolní rozhraní překrývá černá vrstva s krytím 80 %. Výřezy ponechají právě probírané prvky v původním jasu. Bílá instrukce u výřezu je zarovnaná doleva. Používá písmo Nohemi ve velikosti 18 až 24 px, řádkování 1,3 a jemný tmavý stín. Na kliknutí i najetí myší reaguje jen zvýrazněný ovladač a tlačítka průvodce. Klávesa Escape průvodce ukončí. Na zvýrazněném kruhu posouvá rok šipka doprava.
+Scénu i okolní rozhraní překrývá černá vrstva s krytím 80 %. Vnitřek výřezů zůstává ostrý a v původním jasu. Hrany plynule přecházejí směrem ven do ztmaveného okolí. Bílá instrukce u výřezu je zarovnaná doleva. Používá písmo Nohemi ve velikosti 18 až 24 px, řádkování 1,3 a jemný tmavý stín. Scéna pod instrukcí je místně ztmavená a rozostřená s měkkými okraji kolem textu. Na kliknutí i najetí myší reaguje jen zvýrazněný ovladač a tlačítka průvodce. Klávesa Escape průvodce ukončí. Na zvýrazněném kruhu posouvá rok šipka doprava.
 
 Bílá textová tlačítka **Zpět** a **Další** jsou pod instrukcí vlevo a vpravo. Mají stejný řez písma Satoshi a klikací plochu vysokou alespoň 44 px. Při najetí se podtrhnou a při ovládání klávesnicí mají viditelný obrys. **Další** posune průvodce o krok i bez dokončení právě zobrazené výzvy. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
 
