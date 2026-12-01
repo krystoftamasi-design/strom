@@ -27,7 +27,7 @@ Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stej
 | První krok průvodce zavře detail okna Cukry a skryje jeho pruhy i zásobu. Zvýrazní se nadpis Fotosyntéza i kontextový text pod ním. | Přečti si, proč strom tvoří cukry. |
 | Uživatel pokračuje. Zvýrazní se nadpis hlavního okna Cukry. | Klikni na Cukry. Je to hlavní okno téhle kapitoly. |
 | Po otevření detailu nebo přeskočení předchozího kroku se zobrazí pruhy a zásoba. Pruhy se zvýrazní. | Pruhy v g/min ukazují tvorbu a spotřebu. |
-| Zvýrazněné pruhy zůstanou v okně Cukry a červený posuvník je ovladatelný. Jakmile tvorba cukrů klesne, průvodce přejde dál. Při opuštění kroku obnoví polohu posuvníku i limit tvorby. | Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů. |
+| Zvýrazněné pruhy zůstanou v okně Cukry a červený posuvník je ovladatelný. Pokles tvorby cukrů zůstane vidět 0,9 sekundy. Pak průvodce přejde dál a obnoví polohu posuvníku i limit tvorby. | Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů. |
 | Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. Kruh se při posunu zastaví 25. dubna na začátku rašení. | Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění. |
 | Uživatel dojde k rašení. Zvýrazní se koruna i kruh pod stromem. Karta zůstane na místě z předchozího kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Uživatel pokračuje. Poslední krok nabídne přechod do Transpirace. | Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci. |

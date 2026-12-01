@@ -86,6 +86,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let interactive = null;
   let savedSugarLimit = null;
   let sugarProductionBeforeInput;
+  let sugarLimitAdvanceAt = null;
   let restoringSugarLimit = false;
   const step = () => steps[chapter]?.[index];
   const keyboardTarget = () => {
@@ -120,6 +121,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     if (savedSugarLimit === null) return;
     sugarLimit.value = savedSugarLimit;
     savedSugarLimit = null;
+    sugarLimitAdvanceAt = null;
     restoringSugarLimit = true;
     sugarLimit.dispatchEvent(new Event('input', { bubbles: true }));
     restoringSugarLimit = false;
@@ -283,7 +285,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   back.addEventListener('click', previous);
   sugarLimit.addEventListener('input', event => {
     if (!chapter || restoringSugarLimit) return;
-    if (step().action === 'sugar-limit') {
+    if (step().action === 'sugar-limit' && sugarLimitAdvanceAt === null) {
       sugarProductionBeforeInput = model.totalSugarProduction;
     } else {
       sugarLimit.valueAsNumber = Math.round(model.sugarProductionCap * 100);
@@ -292,7 +294,9 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   }, true);
   sugarLimit.addEventListener('input', () => {
     if (!restoringSugarLimit && step()?.action === 'sugar-limit' &&
-        model.totalSugarProduction < sugarProductionBeforeInput) advance();
+        model.totalSugarProduction < sugarProductionBeforeInput) {
+      sugarLimitAdvanceAt = performance.now() + 900;
+    }
   });
   next.addEventListener('click', () => {
     const { action } = step();
@@ -365,6 +369,10 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     },
     update(now) {
       if (!chapter) return;
+      if (sugarLimitAdvanceAt !== null && now >= sugarLimitAdvanceAt) {
+        advance();
+        return;
+      }
       if (retryAt !== null) {
         if (now >= retryAt) {
           retryAt = null;
