@@ -15,8 +15,8 @@ Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení práv
 | Průvodce začne v 16:30 modelového času. Zvýrazní Slunce a pauzu. | Slunce zapadá. Zastav ho, než ti zmizí. |
 | Uživatel stiskne pauzu. | Čas stojí. Stiskni znovu a nech slunce zapadnout. |
 | Uživatel obnoví čas. Zvrazní se celý strom včetně kořenů a okno průvodce zůstává napravo. | Sleduj, jak se den mění v noc. |
-| Noc proběhne podle běžné simulace. Jakmile je ráno Slunce 15° nad obzorem, zvýrazní se kruh i celý strom a automatický běh času se zastaví. | Zase je ráno. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení. |
-| Kruh se zastaví 24. dubna, těsně před začátkem rašení. Čas se rozběhne a zvýrazní se koruna. Při přechodu do Fotosyntézy se datum přenese. | Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje? |
+| Noc proběhne podle běžné simulace. Jakmile je ráno Slunce 15° nad obzorem, zvýrazní se kruh i celý strom a automatický běh času se zastaví. | Zase je ráno. Otoč kruhem přes rok až k jarnímu rašení. |
+| Kruh se zastaví 29. dubna, čtyři dny po začátku rašení. Čas se rozběhne a zvýrazní se koruna. Při přechodu do Fotosyntézy se datum přenese. | Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje? |
 
 Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě na 3,5 sekundy nahradí věta „Nevadí, zkus to znova.“ Průvodce poté nastaví běžný kalendář v aktuálním modelovém měsíci na okamžik, kdy je 16:30, a zopakuje první krok.
 

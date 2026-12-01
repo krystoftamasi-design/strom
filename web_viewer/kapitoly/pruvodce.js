@@ -5,8 +5,8 @@ const steps = {
     { text: 'Slunce zapadá. Zastav ho, než ti zmizí.', show: ['pause', 'sun'], action: 'pause' },
     { text: 'Čas stojí. Stiskni znovu a nech slunce zapadnout.', show: ['pause', 'sun'], action: 'resume' },
     { text: 'Sleduj, jak se den mění v noc.', show: ['tree'], action: 'night' },
-    { text: 'Zase je ráno. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení.',
-      show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst - 0.5, stopAtTarget: true },
+    { text: 'Zase je ráno. Otoč kruhem přes rok až k jarnímu rašení.',
+      show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst + 4, stopAtTarget: true },
     { text: 'Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje?',
       show: ['crown'], chapter: 'photosynthesis' },
   ],
@@ -124,7 +124,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       }
       ringComplete = model.seasonPosition >= ringTarget;
       if (ringComplete) {
-        text.textContent = chapter === 'seasons' ? 'Jsi těsně před rašením.' : 'Tady začíná rašení.';
+        text.textContent = chapter === 'seasons' ? 'Strom už raší.' : 'Tady začíná rašení.';
       } else {
         canvasAttributes = ['tabindex', 'aria-label', 'aria-describedby'].map(name => [name, canvas.getAttribute(name)]);
         canvas.tabIndex = 0;
