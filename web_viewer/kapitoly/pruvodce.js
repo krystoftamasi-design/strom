@@ -14,6 +14,8 @@ const steps = {
     { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'] },
     { text: 'Klikni na Cukry. Je to hlavní okno téhle kapitoly.', show: ['sugar'], action: 'sugar' },
     { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
+    { text: 'Červený konec horního pruhu nastavuje maximum tvorby cukrů. Omezí ji, když ho posuneš do barevné části.',
+      show: ['bars'] },
     { text: 'Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění.',
       show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
