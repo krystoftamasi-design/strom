@@ -15,10 +15,10 @@ Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokonč
 | Průvodce začne v 16:30 modelového času. Zvýrazní Slunce a pauzu. | Slunce zapadá. Zastav ho, než ti zmizí. |
 | Uživatel stiskne pauzu. | Čas stojí. Stiskni znovu a nech slunce zapadnout. |
 | Uživatel obnoví čas. Zvýrazní se celý strom a Slunce, dokud je vidět. | Sleduj, jak se den mění v noc. |
-| Průvodce nechá proběhnout noc až do rána. Pak se zvýrazní kruh i celý strom a automatický běh času se zastaví. | Zase je ráno. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení. |
+| Noc v ukázce trvá přibližně dvě sekundy. Ráno se zvýrazní kruh i celý strom a automatický běh času se zastaví. | Zase je ráno. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení. |
 | Kruh se zastaví 24. dubna, těsně před začátkem rašení. Čas se rozběhne a zvýrazní se koruna. Odkaz na Fotosyntézu se objeví, až se začnou rozvíjet listy. Při přechodu tímto odkazem se datum přenese. | Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje? |
 
-Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě nahradí věta „Nevadí, zkus to znova.“ Po krátké prodlevě průvodce vrátí denní čas na 16:30 a zopakuje první krok.
+Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě na 3,5 sekundy nahradí věta „Nevadí, zkus to znova.“ Průvodce poté vrátí denní čas na 16:30 a zopakuje první krok.
 
 ## Fotosyntéza
 

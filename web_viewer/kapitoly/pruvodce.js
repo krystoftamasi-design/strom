@@ -8,17 +8,17 @@ const steps = {
     { text: 'Zase je ráno. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení.',
       show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst - 0.5, stopAtTarget: true },
     { text: 'Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje?',
-      show: ['crown'], action: 'budburst', next: 'Fotosyntéza', chapter: 'photosynthesis' },
+      show: ['crown'], chapter: 'photosynthesis' },
   ],
   photosynthesis: [
-    { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'], next: 'Dál' },
+    { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'] },
     { text: 'Klikni na Cukry. Je to hlavní okno téhle kapitoly.', show: ['sugar'], action: 'sugar' },
-    { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'], next: 'Dál' },
+    { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
     { text: 'Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění.',
       show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst },
-    { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.', show: ['crown'], next: 'Dál' },
+    { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.', show: ['crown'] },
     { text: 'Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci.',
-      show: ['crown'], next: 'Transpirace', chapter: 'transpiration' },
+      show: ['crown'], chapter: 'transpiration' },
   ],
 };
 
@@ -50,8 +50,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       <p aria-live="polite" aria-atomic="true"></p>
       <div class="chapter-guide-actions">
         <button type="button" data-guide-back>Zpět</button>
-        <button type="button" data-guide-skip>Přeskočit</button>
-        <button type="button" data-guide-next>Dál</button>
+        <button type="button" data-guide-next>Další</button>
       </div>
     </section>`;
   document.body.append(guide);
@@ -60,7 +59,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   stepNumber.hidden = !localPreview;
   const text = card.querySelector('p');
   const back = card.querySelector('[data-guide-back]');
-  const skip = card.querySelector('[data-guide-skip]');
   const next = card.querySelector('[data-guide-next]');
   const holes = guide.querySelector('mask g');
   const ringKeys = document.createElement('span');
@@ -82,15 +80,14 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let nextPaint = 0;
   let interactive = null;
   const step = () => steps[chapter]?.[index];
-  const budburstUnderway = () => modelDay(model.seasonPosition) - modelDay(ringTarget) >= 4;
   const keyboardTarget = () => {
-    if (retryAt !== null) return skip;
+    if (retryAt !== null) return next;
     switch (step()?.action) {
       case 'pause':
       case 'resume': return pause;
       case 'sugar': return sugarButton;
       case 'ring': return ringComplete ? next : canvas;
-      default: return next.hidden ? skip : next;
+      default: return next;
     }
   };
 
@@ -116,8 +113,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
     back.hidden = index === 0;
-    next.hidden = !current.next || (current.action === 'budburst' && !budburstUnderway());
-    next.textContent = current.next || 'Dál';
     ringComplete = false;
     if (current.action === 'ring') {
       if (ringTarget === null) {
@@ -130,7 +125,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       ringComplete = model.seasonPosition >= ringTarget;
       if (ringComplete) {
         text.textContent = chapter === 'seasons' ? 'Jsi těsně před rašením.' : 'Tady začíná rašení.';
-        next.hidden = false;
       } else {
         canvasAttributes = ['tabindex', 'aria-label', 'aria-describedby'].map(name => [name, canvas.getAttribute(name)]);
         canvas.tabIndex = 0;
@@ -167,6 +161,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   }
 
   function advance() {
+    retryAt = null;
     nightSeen = false;
     if (step().chapter) {
       const destination = step().chapter;
@@ -237,9 +232,12 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     card.style.translate = `${x}px ${y}px`;
   }
 
-  skip.addEventListener('click', () => close(true));
   back.addEventListener('click', previous);
-  next.addEventListener('click', advance);
+  next.addEventListener('click', () => {
+    const { action } = step();
+    if (action === 'pause' || action === 'resume') scene.prepare(chapter, action === 'pause');
+    advance();
+  });
   guide.addEventListener('click', event => event.stopPropagation());
   const block = event => {
     event.preventDefault();
@@ -269,7 +267,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       close(true);
     } else if (event.key === 'Tab') {
       block(event);
-      const order = [...new Set([keyboardTarget(), back, skip])].filter(button => !button.hidden);
+      const order = [...new Set([keyboardTarget(), back, next])].filter(button => !button.hidden);
       const shift = event.shiftKey ? order.length - 1 : 1;
       order[(order.indexOf(document.activeElement) + shift) % order.length].focus({ preventScroll: true });
     } else if (event.target === canvas) {
@@ -280,6 +278,9 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
 
   return {
     get active() { return Boolean(chapter); },
+    get showsDayCycle() {
+      return chapter === 'seasons' && ['pause', 'resume', 'night'].includes(step()?.action);
+    },
     get holdsTime() {
       return retryAt !== null || chapter === 'photosynthesis' || step()?.action === 'ring';
     },
@@ -310,10 +311,10 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       const paused = pause.getAttribute('aria-pressed') === 'true';
       if (action === 'night' && model.sunElevation <= -10) nightSeen = true;
       if (action === 'pause' && model.sunElevation <= -6) {
-        retryAt = now + 1700;
+        retryAt = now + 3500;
         text.textContent = 'Nevadí, zkus to znova.';
         setInteractive(null);
-        skip.focus({ preventScroll: true });
+        next.focus({ preventScroll: true });
         paint();
       } else if (action === 'pause' && paused) {
         advance();
@@ -321,9 +322,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
         (action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') ||
         (action === 'ring' && !ringComplete && !scene.seekingRing() && model.seasonPosition >= ringTarget)) {
         advance();
-      } else if (action === 'budburst' && next.hidden && budburstUnderway()) {
-        next.hidden = false;
-        paint();
       } else if (now >= nextPaint) {
         nextPaint = now + 50;
         paint();
