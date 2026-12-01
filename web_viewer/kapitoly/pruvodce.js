@@ -235,7 +235,12 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   back.addEventListener('click', previous);
   next.addEventListener('click', () => {
     const { action } = step();
-    if (action === 'pause' || action === 'resume') scene.prepare(chapter, action === 'pause');
+    if (retryAt !== null) {
+      scene.prepare(chapter, true);
+    } else if (action === 'pause' || action === 'resume') {
+      const paused = pause.getAttribute('aria-pressed') === 'true';
+      if (paused !== (action === 'pause')) pause.click();
+    }
     advance();
   });
   guide.addEventListener('click', event => event.stopPropagation());
