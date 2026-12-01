@@ -13,10 +13,10 @@ const steps = {
   photosynthesis: [
     { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'] },
     { text: 'Klikni na Cukry. Je to hlavní okno téhle kapitoly.', show: ['sugar'], action: 'sugar' },
-    { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['sugar-intro'] },
+    { text: 'Horní pruh ukazuje tvorbu cukrů v gramech za minutu, spodní jejich spotřebu.', show: ['sugar-intro'] },
     { text: 'Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů.',
       show: ['sugar-handle'], action: 'sugar-limit' },
-    { text: 'Kg ukazují zásobu. Posuň rok na začátek rašení a sleduj její změnu.',
+    { text: 'Žlutý pruh ukazuje zásobu z předešlé bilance cukrů. Posuň rok na začátek rašení a sleduj její změnu.',
       show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst + 6, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
       show: ['ring', 'crown'], ringCardOffset: .1, playForMs: 8000 },
@@ -40,6 +40,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   const sugarBars = sugar.querySelector('.element-ui-values');
   const sugarLimit = sugarBars.querySelector('[data-limit-target="cukry"]');
   const photo = shell.querySelector('article[data-chapter="photosynthesis"]');
+  const photoText = photo.querySelector('.chapter-context-guide');
   const guide = document.createElement('div');
   guide.className = 'chapter-guide';
   guide.hidden = true;
@@ -193,7 +194,9 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     }
     scene.setRingLimit(current.stopAtTarget && !ringComplete ? ringTarget : null);
     const target = keyboardTarget();
-    const pointerTarget = target === sugarButton ? sugarHeader : target;
+    const pointerTarget = chapter === 'photosynthesis' && index === 0
+      ? photoText : chapter === 'photosynthesis' && index === 2
+        ? sugar : target === sugarButton ? sugarHeader : target;
     setInteractive(isWindowStep() ? photo : guide.contains(pointerTarget) ? null : pointerTarget);
     if (target === sugarButton || target === sugarLimit) target.scrollIntoView({ block: 'nearest' });
     target.focus({ preventScroll: true });
@@ -394,6 +397,21 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
           }
           return;
         }
+      }
+      if (chapter === 'photosynthesis' && index === 0 && photoText.contains(event.target)) {
+        if (type === 'click') {
+          block(event);
+          advance();
+        }
+        return;
+      }
+      if (chapter === 'photosynthesis' && index === 2 &&
+          (sugarHeader.contains(event.target) || sugarBars.contains(event.target))) {
+        if (type === 'click') {
+          block(event);
+          advance();
+        }
+        return;
       }
       if (type === 'click' && step().finish) close(true);
       if (retryAt === null && (action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
