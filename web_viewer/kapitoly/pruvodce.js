@@ -20,7 +20,9 @@ const steps = {
       show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.fullLeaf + 1, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
       show: ['ring', 'crown'], keepRingPosition: true },
-    { text: 'Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci.',
+    { text: 'Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken.',
+      show: ['other-windows'] },
+    { text: 'Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí.',
       show: ['crown'], chapter: 'transpiration' },
   ],
 };
@@ -230,6 +232,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       case 'intro': return [...photo.querySelectorAll('.photosynthesis-title, .chapter-context-guide')];
       case 'sugar': return [sugarHeader];
       case 'bars': return [sugarBars];
+      case 'other-windows': return [...photo.querySelectorAll('[data-window-id]:not([data-window-id="cukry"])')];
       case 'stock': return [shell.querySelector('.season-sugar-stock')];
       default: return [];
     }
@@ -323,7 +326,13 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       if (isWindowStep() && photo.contains(event.target) && !event.target.closest('input')) {
         const toggle = event.target.closest('.element-ui-readout')?.querySelector('.element-ui-trigger');
         if (toggle && (type === 'pointerdown' || type === 'click')) {
-          if (type === 'click' && toggle.getAttribute('aria-expanded') === 'false') close(true);
+          if (type === 'click' && toggle.getAttribute('aria-expanded') === 'false') {
+            requestAnimationFrame(() => {
+              if (!isWindowStep() || toggle.getAttribute('aria-expanded') !== 'true') return;
+              const openWindows = photo.querySelectorAll('[data-window-id]:not([data-window-id="cukry"]) .element-ui-trigger[aria-expanded="true"]');
+              if (openWindows.length >= 2) advance();
+            });
+          }
           return;
         }
       }

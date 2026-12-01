@@ -22,7 +22,7 @@ Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stej
 
 ## Fotosyntéza
 
-Otevření libovolného okna v sedmém kroku ukončí průvodce a ponechá otevřený detail.
+Průvodce přejde ze sedmého kroku na osmý, jakmile jsou současně otevřená dvě zvýrazněná okna.
 
 | Okamžik | Text pro uživatele |
 | --- | --- |
@@ -32,6 +32,7 @@ Otevření libovolného okna v sedmém kroku ukončí průvodce a ponechá otev�
 | Zvýrazněné pruhy zůstanou v okně Cukry. Během průvodce lze červený posuvník ovládat pouze v tomto kroku. Pokud je tvorba cukrů stále snížená, průvodce pět sekund po posledním posunu přejde dál a obnoví původní polohu posuvníku i limit tvorby. | Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů. |
 | Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. Kruh se při posunu zastaví 14. května, den po skončení rašení. | Žlutý pruh ukazuje zásobu cukrů, která vzniká z předešlé bilance cukrů. Posuň rok dopředu až za konec rašení a sleduj, jak se mění. |
 | Uživatel dojde za konec rašení. Zvýrazní se koruna i kruh pod stromem. Karta zůstane na místě z předchozího kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
-| Uživatel pokračuje. Poslední krok nabídne přechod do Transpirace. | Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci. |
+| Zvýrazní se ostatní okna Fotosyntézy. | Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken. |
+| Uživatel pokračuje. Poslední krok nabídne přechod do Transpirace. | Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí. |
 
 Fotosyntéza začíná za denního světla. Automatický běh času při průchodu stojí a kruh lze posouvat ručně. Pokud už datum ukazuje 14. května, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času. Průvodce končí pozvánkou do Transpirace.
