@@ -130,6 +130,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   function setStep() {
     const current = step();
     restoreSugarLimit();
+    sugarLimit.inert = current.action !== 'sugar-limit';
     if (current.action === 'sugar-limit') savedSugarLimit = sugarLimit.value;
     restoreCanvas();
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
@@ -173,6 +174,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   function close(complete = false) {
     if (!chapter) return;
     restoreSugarLimit();
+    sugarLimit.inert = false;
     if (chapter === 'photosynthesis') sugarBars.hidden = false;
     if (complete && !localPreview) {
       seen.add(chapter);
