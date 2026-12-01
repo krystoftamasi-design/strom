@@ -7,7 +7,7 @@ const steps = {
     { text: 'Sleduj, jak se den mění v noc.', show: ['tree'], action: 'night' },
     { text: 'Zase je ráno. Otoč kruhem přes rok až k jarnímu rašení.',
       show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst + 4, stopAtTarget: true },
-    { text: 'Čas běží. Sleduj, jak raší listy. Z čeho strom roste?',
+    { text: 'Čas běží. Sleduj, jak raší listy. Chceš vědět, z čeho strom roste? Přejdi do Fotosyntézy.',
       show: ['crown'], chapter: 'photosynthesis' },
   ],
   photosynthesis: [
@@ -50,7 +50,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       <p aria-live="polite" aria-atomic="true"></p>
       <div class="chapter-guide-actions">
         <button type="button" data-guide-back>Zpět</button>
-        <button type="button" data-guide-explore hidden>Zkoumat období</button>
         <button type="button" data-guide-next>Přeskočit</button>
       </div>
     </section>`;
@@ -60,7 +59,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   stepNumber.hidden = !localPreview;
   const text = card.querySelector('p');
   const back = card.querySelector('[data-guide-back]');
-  const explore = card.querySelector('[data-guide-explore]');
   const next = card.querySelector('[data-guide-next]');
   const holes = guide.querySelector('mask g');
   const ringKeys = document.createElement('span');
@@ -115,8 +113,8 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
     back.hidden = index === 0;
-    explore.hidden = current.chapter !== 'photosynthesis';
-    next.textContent = chapter === 'photosynthesis' && index === 0 ? 'Další' : explore.hidden ? 'Přeskočit' : 'Fotosyntéza';
+    const showNext = current.chapter === 'photosynthesis' || (chapter === 'photosynthesis' && index === 0);
+    next.textContent = showNext ? 'Další' : 'Přeskočit';
     ringComplete = false;
     if (current.action === 'ring') {
       if (ringTarget === null) {
@@ -248,7 +246,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   }
 
   back.addEventListener('click', previous);
-  explore.addEventListener('click', () => close(true));
   next.addEventListener('click', () => {
     const { action } = step();
     if (retryAt !== null) {
@@ -268,6 +265,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     document.addEventListener(type, event => {
       const action = step()?.action;
       if (!chapter || guide.contains(event.target)) return;
+      if (type === 'click' && step().chapter === 'photosynthesis') close(true);
       if (retryAt === null && (action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
       if (action === 'sugar' && sugarHeader.contains(event.target)) return;
       if (action === 'ring' && !ringComplete && event.target === canvas && (type === 'click' ||
@@ -288,7 +286,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       close(true);
     } else if (event.key === 'Tab') {
       block(event);
-      const order = [...new Set([keyboardTarget(), back, explore, next])].filter(button => !button.hidden);
+      const order = [...new Set([keyboardTarget(), back, next])].filter(button => !button.hidden);
       const shift = event.shiftKey ? order.length - 1 : 1;
       order[(order.indexOf(document.activeElement) + shift) % order.length].focus({ preventScroll: true });
     } else if (event.target === canvas) {
