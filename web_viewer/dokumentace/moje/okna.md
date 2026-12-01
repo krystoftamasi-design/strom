@@ -229,7 +229,7 @@ history:
 
 ## Kapitola Období
 
-- Kapitola se při vstupu otevře 1. května, během jarního rašení.
+- Kapitola se při vstupu otevře 13. května, po skončení jarního rašení.
 
 - Průvodce popisuje proměnu koruny buku během roku od jarního rašení až po přezimování pupenů. Roční období se mění kruhem u stromu. Pauza a rychlost dole u data řídí společně kalendář, slunce a zásoby. Při rychlosti 1× trvá jeden měsíc zhruba 53 sekund od úsvitu do úsvitu. Noc trvá 2 sekundy a den zbytek. Den i noc stále představují po 12 hodinách modelového slunečního cyklu. Výpočty zásob se řídí uplynulým kalendářním časem. Při ručním otáčení kruhem se poloha slunce a denní doba drží a po ukončení posunu plynule navážou od stejné hodiny. Přeskočený čas nepřidává vodě další spotřebu. Zásoba cukrů se dopočítá mezi oběma daty podle roční bilance a aktuálního nastavení produkce.
 

@@ -2,6 +2,7 @@ import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_velici
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
 import { createTreeAnnotations } from '../okna/tree_annotations.js?v=no-window-strokes';
 import { createChapterGuide } from './pruvodce.js?v=night-roots';
+import { BEECH_CALENDAR, seasonPositionForDay } from '../obdobi/beech_phenology.js?v=month-clock-3';
 
 const chapters = [
   ['seasons', 'Období'], ['photosynthesis', 'Fotosyntéza'], ['transpiration', 'Transpirace'],
@@ -186,7 +187,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
       setInput('sliderSunElevation', saved.elevation);
       setInput('sliderLightRot', saved.azimuth);
     }
-    if (id === 'seasons' && chapter !== id) applySeason('spring');
+    if (id === 'seasons' && chapter !== id) applySeason('spring', seasonPositionForDay(BEECH_CALENDAR.fullLeaf));
     if (id === 'photosynthesis' && chapter !== id && !keepSeason) applySeason('summer');
     chapter = id;
     titleTestButton.hidden = id !== 'photosynthesis';
