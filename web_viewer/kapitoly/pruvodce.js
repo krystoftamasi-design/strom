@@ -6,7 +6,7 @@ const steps = {
     { text: 'Čas stojí. Stiskni znovu a nech slunce zapadnout.', show: ['pause', 'sun'], action: 'resume' },
     { text: 'Sleduj, jak se den mění v noc.', show: ['tree'], action: 'night' },
     { text: 'Zase je ráno. Otoč kruhem přes rok až k jarnímu rašení.',
-      show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst + 4, stopAtTarget: true },
+      show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst + 7, stopAtTarget: true },
     { text: 'Sleduj, jak raší listy. Teď už víš, jak ovládat čas stromu. Zkus si to! Až budeš chtít zjistit, z čeho strom roste, přejdi v menu do Fotosyntézy.',
       show: ['crown'], finish: true },
   ],
@@ -456,7 +456,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
         paint();
       } else if (action === 'pause' && paused) {
         advance();
-      } else if ((action === 'resume' && !paused) || (action === 'night' && nightSeen && model.sunElevation >= 15) ||
+      } else if ((action === 'resume' && !paused) || (action === 'night' && nightSeen && model.sunElevation >= 25) ||
         (action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') ||
         (action === 'ring' && !ringComplete && !scene.seekingRing() && model.seasonPosition >= ringTarget)) {
         advance();
