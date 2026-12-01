@@ -22,6 +22,8 @@ Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stej
 
 ## Fotosyntéza
 
+Otevření libovolného okna v sedmém kroku ukončí průvodce a ponechá otevřený detail.
+
 | Okamžik | Text pro uživatele |
 | --- | --- |
 | První krok průvodce zavře detail okna Cukry a skryje jeho pruhy i zásobu. Zvýrazní se nadpis Fotosyntéza i kontextový text pod ním. | Přečti si, proč strom tvoří cukry. |

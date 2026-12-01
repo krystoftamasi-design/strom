@@ -89,6 +89,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let sugarLimitAdvanceAt = null;
   let restoringSugarLimit = false;
   const step = () => steps[chapter]?.[index];
+  const isWindowStep = () => chapter === 'photosynthesis' && index === 6;
   const keyboardTarget = () => {
     if (retryAt !== null) return next;
     switch (step()?.action) {
@@ -166,7 +167,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     scene.setRingLimit(current.stopAtTarget && !ringComplete ? ringTarget : null);
     const target = keyboardTarget();
     const pointerTarget = target === sugarButton ? sugarHeader : target;
-    setInteractive(guide.contains(pointerTarget) ? null : pointerTarget);
+    setInteractive(isWindowStep() ? photo : guide.contains(pointerTarget) ? null : pointerTarget);
     if (target === sugarButton || target === sugarLimit) target.scrollIntoView({ block: 'nearest' });
     target.focus({ preventScroll: true });
     paint();
@@ -320,6 +321,13 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     document.addEventListener(type, event => {
       const action = step()?.action;
       if (!chapter || guide.contains(event.target)) return;
+      if (isWindowStep() && photo.contains(event.target) && !event.target.closest('input')) {
+        const toggle = event.target.closest('.element-ui-readout')?.querySelector('.element-ui-trigger');
+        if (toggle && (type === 'pointerdown' || type === 'click')) {
+          if (type === 'click' && toggle.getAttribute('aria-expanded') === 'false') close(true);
+          return;
+        }
+      }
       if (type === 'click' && step().finish) close(true);
       if (retryAt === null && (action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
       if (action === 'sugar' && sugarHeader.contains(event.target)) return;
@@ -331,6 +339,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     }, { capture: true, passive: false });
   }
   document.addEventListener('focusin', event => {
+    if (isWindowStep() && photo.contains(event.target) && event.target.matches('.element-ui-trigger')) return;
     if (chapter && !guide.contains(event.target) && event.target !== keyboardTarget()) {
       keyboardTarget().focus({ preventScroll: true });
     }
@@ -342,7 +351,8 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       close(true);
     } else if (event.key === 'Tab') {
       block(event);
-      const order = [...new Set([keyboardTarget(), back, next])].filter(button => !button.hidden);
+      const windows = isWindowStep() ? [...photo.querySelectorAll('.element-ui-trigger')] : [];
+      const order = [...new Set([keyboardTarget(), back, next, ...windows])].filter(button => !button.hidden);
       const shift = event.shiftKey ? order.length - 1 : 1;
       order[(order.indexOf(document.activeElement) + shift) % order.length].focus({ preventScroll: true });
     } else if (event.target === canvas) {
