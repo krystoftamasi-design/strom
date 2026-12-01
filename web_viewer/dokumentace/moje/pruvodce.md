@@ -26,7 +26,7 @@ Průvodce přejde ze sedmého kroku na osmý, jakmile jsou současně otevřená
 
 | Okamžik | Text pro uživatele |
 | --- | --- |
-| První krok průvodce zavře detail okna Cukry a skryje jeho pruhy i zásobu. Zvýrazní se nadpis Fotosyntéza i kontextový text pod ním. | Přečti si, proč strom tvoří cukry. |
+| První krok průvodce zavře detail okna Cukry a skryje jeho pruhy i zásobu. Jeden souvislý výřez zvýrazní nadpis Fotosyntéza a kontextový text pod ním. | Přečti si, proč strom tvoří cukry. |
 | Uživatel pokračuje. Zvýrazní se nadpis hlavního okna Cukry. | Klikni na Cukry. Je to hlavní okno téhle kapitoly. |
 | Po otevření detailu nebo přeskočení předchozího kroku se zobrazí pruhy a zásoba. Pruhy se zvýrazní. | Pruhy v g/min ukazují tvorbu a spotřebu. |
 | Zvýrazněné pruhy zůstanou v okně Cukry. Během průvodce lze červený posuvník ovládat pouze v tomto kroku. Pokud je tvorba cukrů stále snížená, průvodce dvě sekundy po posledním posunu přejde dál a obnoví původní polohu posuvníku i limit tvorby. | Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů. |

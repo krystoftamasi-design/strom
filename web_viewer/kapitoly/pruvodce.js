@@ -259,6 +259,15 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     }
   }
 
+  function enclosingBounds(first, second) {
+    return {
+      left: Math.min(first.left, second.left),
+      top: Math.min(first.top, second.top),
+      right: Math.max(first.right, second.right),
+      bottom: Math.max(first.bottom, second.bottom),
+    };
+  }
+
   function paint() {
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -266,12 +275,14 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       if (target === 'tree' && step().action === 'night') {
         const tree = scene.bounds('tree');
         const ring = scene.bounds('ring');
-        if (tree && ring) return [{ left: Math.min(tree.left, ring.left), top: Math.min(tree.top, ring.top),
-          right: Math.max(tree.right, ring.right), bottom: Math.max(tree.bottom, ring.bottom) }];
+        if (tree && ring) return enclosingBounds(tree, ring);
         return tree || ring || [];
       }
       if (['ring', 'sun', 'crown', 'tree'].includes(target)) return scene.bounds(target) || [];
-      return elementsFor(target).filter(el => el && !el.hidden).map(el => el.getBoundingClientRect());
+      const boxes = elementsFor(target).filter(el => el && !el.hidden).map(el => el.getBoundingClientRect())
+        .filter(box => box.width > 0 && box.height > 0);
+      if (target === 'intro' && boxes.length === 2) return enclosingBounds(...boxes);
+      return boxes;
     }).filter(box => box.right > box.left && box.bottom > box.top).map(box => ({
       left: Math.max(0, Math.floor(box.left - 9)),
       top: Math.max(0, Math.floor(box.top - 9)),
