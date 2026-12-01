@@ -47,22 +47,24 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     <svg class="chapter-guide-shade" aria-hidden="true">
       <defs>
         <g id="chapter-guide-holes" fill="black"></g>
-        <filter id="chapter-guide-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-          <feMorphology operator="dilate" radius="12"/>
-          <feGaussianBlur stdDeviation="5"/>
+        <filter id="chapter-guide-pencil-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <feMorphology operator="dilate" radius="5"/>
+          <feGaussianBlur stdDeviation="13" result="softEdge"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".16 .58" numOctaves="2" seed="11"
+            x="0" y="0" width="128" height="128" stitchTiles="stitch"/>
+          <feTile result="pencilGrain"/>
+          <feDisplacementMap in="softEdge" in2="pencilGrain" scale="12" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
-        <filter id="chapter-guide-text-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-          <feGaussianBlur stdDeviation="8"/>
-        </filter>
+        <g id="chapter-guide-soft-holes">
+          <use href="#chapter-guide-holes" filter="url(#chapter-guide-pencil-edge)"/>
+        </g>
         <mask id="chapter-guide-cutouts">
           <rect width="100%" height="100%" fill="white"/>
-          <use href="#chapter-guide-holes" filter="url(#chapter-guide-edge)"/>
-          <!-- The original holes keep their full clarity through the feathered edges. -->
-          <use href="#chapter-guide-holes"/>
+          <use href="#chapter-guide-soft-holes"/>
         </mask>
         <mask id="chapter-guide-text-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-          <rect data-guide-text-halo fill="white" rx="20" filter="url(#chapter-guide-text-edge)"/>
-          <use href="#chapter-guide-holes"/>
+          <rect data-guide-text-halo fill="white" rx="20" filter="url(#chapter-guide-pencil-edge)"/>
+          <use href="#chapter-guide-soft-holes"/>
         </mask>
       </defs>
       <rect width="100%" height="100%" mask="url(#chapter-guide-cutouts)"/>
@@ -299,7 +301,12 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       textHalo.setAttribute('y', haloY);
       textHalo.setAttribute('width', haloWidth);
       textHalo.setAttribute('height', haloHeight);
-      textBackdrop.style.clipPath = `inset(${haloY - 24}px ${width - haloX - haloWidth - 24}px ${height - haloY - haloHeight - 24}px ${haloX - 24}px)`;
+      const featherMargin = 48;
+      const top = haloY - featherMargin;
+      const right = width - haloX - haloWidth - featherMargin;
+      const bottom = height - haloY - haloHeight - featherMargin;
+      const left = haloX - featherMargin;
+      textBackdrop.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
     }
     if (retryAt !== null) {
       placeCard(cardRect.left, cardRect.top);

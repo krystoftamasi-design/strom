@@ -270,8 +270,8 @@ body.chapter-guide-active [data-guide-interactive] {
 .chapter-guide-text-backdrop {
   position: absolute;
   inset: 0;
-  background: #0005;
-  backdrop-filter: blur(8px);
+  background: #0004;
+  backdrop-filter: blur(12px);
   mask: url('#chapter-guide-text-mask');
 }
 
