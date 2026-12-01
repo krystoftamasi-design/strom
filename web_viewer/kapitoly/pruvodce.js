@@ -31,7 +31,6 @@ const storageKey = 'strom.guide.v1';
 const modelDay = position => seasonDayForPosition(position) + 365 * Math.floor(position / 4);
 
 export function createChapterGuide({ shell, model, scene, select, resetWindowHover, closeSugarDetails }) {
-  const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const pause = document.getElementById('btnTimePause');
   const canvas = document.getElementById('canvas3d');
   const sugar = shell.querySelector('[data-window-id="cukry"]');
@@ -41,6 +40,14 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   const sugarLimit = sugarBars.querySelector('[data-limit-target="cukry"]');
   const photo = shell.querySelector('article[data-chapter="photosynthesis"]');
   const photoText = photo.querySelector('.chapter-context-guide');
+  const help = document.createElement('button');
+  help.type = 'button';
+  help.className = 'chapter-guide-help';
+  help.textContent = '?';
+  help.setAttribute('aria-label', 'Spustit průvodce kapitolou');
+  help.hidden = true;
+  help.addEventListener('click', () => start(help.dataset.chapter, help));
+  document.body.append(help);
   const guide = document.createElement('div');
   guide.className = 'chapter-guide';
   guide.hidden = true;
@@ -73,7 +80,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     </svg>
     <div class="chapter-guide-shade" aria-hidden="true"></div>
     <section class="chapter-guide-text" role="region" aria-label="Průvodce">
-      <small data-guide-step hidden></small>
+      <small data-guide-step></small>
       <p aria-live="polite" aria-atomic="true"></p>
       <div class="chapter-guide-actions">
         <button type="button" data-guide-back>Zpět</button>
@@ -83,7 +90,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   document.body.append(guide);
   const card = guide.querySelector('.chapter-guide-text');
   const stepNumber = card.querySelector('[data-guide-step]');
-  stepNumber.hidden = !localPreview;
   const text = card.querySelector('p');
   const back = card.querySelector('[data-guide-back]');
   const next = card.querySelector('[data-guide-next]');
@@ -164,7 +170,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       sugarProductionAtStepStart = model.totalSugarProduction;
     }
     restoreCanvas();
-    if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
+    stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
     back.hidden = index === 0;
     if (chapter === 'photosynthesis') {
@@ -203,16 +209,28 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     paint();
   }
 
-  function close(complete = false) {
+  function start(id, trigger = shell.querySelector('article:not([hidden]) h2')) {
+    returnFocus = trigger;
+    chapter = id;
+    index = 0;
+    ringTarget = null;
+    ringCardPosition = null;
+    scene.prepare(id);
+    guide.hidden = false;
+    document.body.classList.add('chapter-guide-active');
+    setStep();
+    if (!seen.has(id)) {
+      seen.add(id);
+      try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* Optional storage. */ }
+    }
+  }
+
+  function close() {
     if (!chapter) return;
     restoreSugarLimit();
     playbackAdvanceAt = null;
     sugarLimit.inert = false;
     if (chapter === 'photosynthesis') sugarBars.hidden = false;
-    if (complete && !localPreview) {
-      seen.add(chapter);
-      try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* Optional storage. */ }
-    }
     chapter = null;
     retryAt = null;
     nightSeen = false;
@@ -229,12 +247,12 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     retryAt = null;
     nightSeen = false;
     if (step().finish) {
-      close(true);
+      close();
       return;
     }
     if (step().chapter) {
       const destination = step().chapter;
-      close(true);
+      close();
       select(destination);
       if (!chapter) shell.querySelector('article:not([hidden]) h2')?.focus({ preventScroll: true });
       return;
@@ -413,7 +431,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
         }
         return;
       }
-      if (type === 'click' && step().finish) close(true);
+      if (type === 'click' && step().finish) close();
       if (retryAt === null && (action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
       if (action === 'sugar' && sugarHeader.contains(event.target)) return;
       if (action === 'sugar-limit' && event.target === sugarLimit && (type === 'pointerdown' || type === 'click')) return;
@@ -433,7 +451,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     if (!chapter) return;
     if (event.key === 'Escape') {
       block(event);
-      close(true);
+      close();
     } else if (event.key === 'Tab') {
       block(event);
       const windows = isWindowStep() ? [...photo.querySelectorAll('.element-ui-trigger')] : [];
@@ -455,16 +473,9 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     showChapter(id) {
       if (chapter === id) return;
       close();
-      if (!Object.hasOwn(steps, id) || (!localPreview && seen.has(id))) return;
-      returnFocus = shell.querySelector('article:not([hidden]) h2');
-      chapter = id;
-      index = 0;
-      ringTarget = null;
-      ringCardPosition = null;
-      scene.prepare(id);
-      guide.hidden = false;
-      document.body.classList.add('chapter-guide-active');
-      setStep();
+      help.hidden = !Object.hasOwn(steps, id);
+      help.dataset.chapter = id;
+      if (!help.hidden && !seen.has(id)) start(id);
     },
     update(now) {
       if (!chapter) return;

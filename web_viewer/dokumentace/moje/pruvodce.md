@@ -1,8 +1,8 @@
 # Průvodce
 
-První průchod Obdobím a Fotosyntézou. Průvodce se otevře při první návštěvě po načtení stromu. Dokončení i přeskočení si web pamatuje v prohlížeči pro každou kapitolu zvlášť.
+Průvodce se po načtení stromu automaticky otevře při první návštěvě Období a při první návštěvě Fotosyntézy. Každé otevření si web pamatuje v prohlížeči. Otazník v pravém horním rohu spustí průvodce aktuální kapitolou znovu od začátku.
 
-V lokálním náhledu se průvodce spustí při každém otevření kapitoly a stav dokončení ani přeskočení se neukládá. Nad instrukcí je drobné bílé číslo aktuálního kroku a celkový počet kroků kapitoly.
+Nad instrukcí je drobné bílé číslo aktuálního kroku a celkový počet kroků kapitoly.
 
 Okolí zvýrazněných výřezů je mírně rozostřené. Černá vrstva s krytím 40 % ponechá scéně v okolí 60 % původního jasu. Střed výřezu zůstává ostrý a v původním jasu. Široký přechod se rozlévá přes okraj zaobleného výřezu a má bodové grafitové zrno. U větších výřezů i širokých pruhů kolem oken šířka přechodu po obvodu mírně a nepravidelně kolísá. U malých ovladačů je přechod užší. Bílá instrukce leží přímo nad scénou a je zarovnaná doleva. Maximální šířka řádku je 24 znakových jednotek. Používá písmo Nohemi ve velikosti 18 až 24 px a řádkování 1,3. Na kliknutí i najetí myší reaguje jen zvýrazněný ovladač a tlačítka průvodce. Klávesa Escape průvodce ukončí. Na zvýrazněném kruhu posouvá rok šipka doprava.
 

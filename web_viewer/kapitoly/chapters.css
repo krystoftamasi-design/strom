@@ -244,6 +244,26 @@ body:is([data-chapter="transpiration"], [data-chapter="seeds"]) .chapter-nav {
   z-index: 12;
 }
 
+.chapter-guide-help {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 12;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #181818;
+  cursor: pointer;
+  font: 600 22px/1 'Satoshi', sans-serif;
+}
+
+body.scene-night .chapter-guide-help { color: #f0f2e9; }
+body.chapter-guide-active .chapter-guide-help { visibility: hidden; }
+.chapter-guide-help:hover { text-decoration: underline; }
+.chapter-guide-help:focus-visible { outline: 2px solid currentColor; }
+
 .chapter-guide {
   position: fixed;
   inset: 0;
@@ -288,7 +308,7 @@ body.chapter-guide-active [data-guide-interactive] {
 
 .chapter-guide-text p { margin: 0; }
 
-.chapter-guide-text [data-guide-step]:not([hidden]) {
+.chapter-guide-text [data-guide-step] {
   display: block;
   margin-bottom: 4px;
   font: 500 12px/1.3 'Satoshi', sans-serif;
