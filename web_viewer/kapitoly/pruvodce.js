@@ -56,7 +56,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       <p aria-live="polite" aria-atomic="true"></p>
       <div class="chapter-guide-actions">
         <button type="button" data-guide-back>Zpět</button>
-        <button type="button" data-guide-next>Přeskočit</button>
+        <button type="button" data-guide-next>Další</button>
       </div>
     </section>`;
   document.body.append(guide);
@@ -149,8 +149,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       if (beforeSugarBars) closeSugarDetails?.();
       sugarBars.hidden = beforeSugarBars;
     }
-    const showNext = current.finish || (chapter === 'photosynthesis' && index === 0);
-    next.textContent = showNext ? 'Další' : 'Přeskočit';
     ringComplete = false;
     if (current.action === 'ring') {
       if (ringTarget === null) {

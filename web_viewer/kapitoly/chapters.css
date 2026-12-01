@@ -264,7 +264,7 @@ body.chapter-guide-active [data-guide-interactive] {
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: #101724b0;
+  fill: #000c;
 }
 
 .chapter-guide-text {
@@ -274,23 +274,19 @@ body.chapter-guide-active [data-guide-interactive] {
   box-sizing: border-box;
   width: max-content;
   max-width: min(32ch, calc(100vw - 28px));
-  padding: 16px 18px 12px;
-  color: #151d3a;
-  background: #e6e8df;
-  font: 500 clamp(16px, 1.35vw, 22px)/1.22 'Nohemi', sans-serif;
+  color: #fff;
+  text-align: left;
+  text-shadow: 0 1px 3px #000;
+  font: 500 clamp(18px, 1.35vw, 24px)/1.3 'Nohemi', sans-serif;
   pointer-events: auto;
 }
 
 .chapter-guide-text p { margin: 0; }
 
-.chapter-guide-text p::after {
-  content: '';
+.chapter-guide-text [data-guide-step]:not([hidden]) {
   display: block;
-  width: 76px;
-  height: 5px;
-  margin-top: 9px;
-  background: #ff9700;
-  mask: url('../web_assets/okna/affinity-pruh-horni-stred.png?v=4') left center / auto 100% repeat-x;
+  margin-bottom: 4px;
+  font: 500 12px/1.3 'Satoshi', sans-serif;
 }
 
 .chapter-guide-actions {
@@ -302,11 +298,13 @@ body.chapter-guide-active [data-guide-interactive] {
 }
 
 .chapter-guide-actions button {
-  min-height: 32px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px 0;
   border: 0;
   background: none;
   color: inherit;
+  text-shadow: inherit;
   cursor: pointer;
   font: 600 14px/1.2 'Satoshi', sans-serif;
 }

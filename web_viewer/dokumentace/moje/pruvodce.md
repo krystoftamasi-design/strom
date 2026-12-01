@@ -2,11 +2,11 @@
 
 První průchod Obdobím a Fotosyntézou. Průvodce se otevře při první návštěvě po načtení stromu. Dokončení i přeskočení si web pamatuje v prohlížeči pro každou kapitolu zvlášť.
 
-V lokálním náhledu se průvodce spustí při každém otevření kapitoly a stav dokončení ani přeskočení se neukládá. Karta pro testování ukazuje číslo aktuálního kroku a celkový počet kroků kapitoly.
+V lokálním náhledu se průvodce spustí při každém otevření kapitoly a stav dokončení ani přeskočení se neukládá. Nad instrukcí je drobné bílé číslo aktuálního kroku a celkový počet kroků kapitoly.
 
-Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané prvky v původním jasu. U výřezu je krátký text se štětcovým tahem ze stejné textury jako pruhy Cukrů. Na kliknutí i najetí myší reaguje jen zvýrazněný ovladač a tlačítka průvodce. Klávesa Escape průvodce ukončí. Na zvýrazněném kruhu posouvá rok šipka doprava.
+Scénu i okolní rozhraní překrývá černá vrstva s krytím 80 %. Výřezy ponechají právě probírané prvky v původním jasu. Bílá instrukce u výřezu je zarovnaná doleva. Používá písmo Nohemi ve velikosti 18 až 24 px, řádkování 1,3 a jemný tmavý stín. Na kliknutí i najetí myší reaguje jen zvýrazněný ovladač a tlačítka průvodce. Klávesa Escape průvodce ukončí. Na zvýrazněném kruhu posouvá rok šipka doprava.
 
-Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení právě zobrazené výzvy. V prvním kroku Fotosyntézy má tlačítko text **Další**. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
+Bílá textová tlačítka **Zpět** a **Další** jsou pod instrukcí vlevo a vpravo. Mají stejný řez písma Satoshi a klikací plochu vysokou alespoň 44 px. Při najetí se podtrhnou a při ovládání klávesnicí mají viditelný obrys. **Další** posune průvodce o krok i bez dokončení právě zobrazené výzvy. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
 
 ## Období
 
@@ -16,7 +16,7 @@ Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení práv
 | Uživatel stiskne pauzu. | Čas stojí. Stiskni znovu a nech slunce zapadnout. |
 | Uživatel obnoví čas. Zvrazní se celý strom včetně kořenů a okno průvodce zůstává napravo. | Sleduj, jak se den mění v noc. |
 | Noc proběhne podle běžné simulace. Jakmile je ráno Slunce 15° nad obzorem, zvýrazní se kruh i celý strom a automatický běh času se zastaví. | Zase je ráno. Otoč kruhem přes rok až k jarnímu rašení. |
-| Kruh se zastaví 29. dubna, čtyři dny po začátku rašení. Čas naváže na zobrazenou denní dobu a zvýrazní se koruna. **Další** i kliknutí mimo kartu ukončí průvodce a uvolní ovládání Období. | Sleduj, jak raší listy. Teď už víš, jak ovládat čas stromu. Zkus si to! Až budeš chtít zjistit, z čeho strom roste, přejdi v menu do Fotosyntézy. |
+| Kruh se zastaví 29. dubna, čtyři dny po začátku rašení. Čas naváže na zobrazenou denní dobu a zvýrazní se koruna. **Další** i kliknutí mimo oblast instrukce ukončí průvodce a uvolní ovládání Období. | Sleduj, jak raší listy. Teď už víš, jak ovládat čas stromu. Zkus si to! Až budeš chtít zjistit, z čeho strom roste, přejdi v menu do Fotosyntézy. |
 
 Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě na 3,5 sekundy nahradí věta „Nevadí, zkus to znova.“ Průvodce poté nastaví sluneční čas na 16:30 a zopakuje první krok ve stejném datu.
 
@@ -31,8 +31,8 @@ Průvodce přejde ze sedmého kroku na osmý, jakmile jsou současně otevřená
 | Po otevření detailu nebo přeskočení předchozího kroku se zobrazí pruhy a zásoba. Pruhy se zvýrazní. | Pruhy v g/min ukazují tvorbu a spotřebu. |
 | Zvýrazněné pruhy zůstanou v okně Cukry. Během průvodce lze červený posuvník ovládat pouze v tomto kroku. Pokud je tvorba cukrů stále snížená, průvodce dvě sekundy po posledním posunu přejde dál a obnoví původní polohu posuvníku i limit tvorby. | Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů. |
 | Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. Kruh se při posunu zastaví 1. května, šest dní po začátku rašení. | Žlutý pruh ukazuje zásobu cukrů, která vzniká z předešlé bilance cukrů. Posuň rok na začátek rašení a sleduj její změnu. |
-| Zvýrazní se koruna i kruh pod stromem. Karta zůstane na místě z předchozího kroku. Simulace se rozběhne a po osmi sekundách průvodce automaticky přejde k dalšímu kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
+| Zvýrazní se koruna i kruh pod stromem. Instrukce zůstane na místě z předchozího kroku. Simulace se rozběhne a po osmi sekundách průvodce automaticky přejde k dalšímu kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Zvýrazní se ostatní okna Fotosyntézy. | Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken. |
-| **Další** i kliknutí mimo kartu ukončí průvodce a uvolní ovládání Fotosyntézy. | Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí. |
+| **Další** i kliknutí mimo oblast instrukce ukončí průvodce a uvolní ovládání Fotosyntézy. | Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí. |
 
 Fotosyntéza začíná za denního světla. Automatický běh času je během průvodce pozastavený mimo osm sekund trvající ukázku rašení. Pokud už datum dosáhlo cíle 1. května, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času.
