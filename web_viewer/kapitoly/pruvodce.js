@@ -85,7 +85,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let nextPaint = 0;
   let interactive = null;
   let savedSugarLimit = null;
-  let sugarProductionBeforeInput;
+  let sugarProductionAtStepStart;
   let sugarLimitAdvanceAt = null;
   let restoringSugarLimit = false;
   const step = () => steps[chapter]?.[index];
@@ -132,7 +132,10 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const current = step();
     restoreSugarLimit();
     sugarLimit.inert = current.action !== 'sugar-limit';
-    if (current.action === 'sugar-limit') savedSugarLimit = sugarLimit.value;
+    if (current.action === 'sugar-limit') {
+      savedSugarLimit = sugarLimit.value;
+      sugarProductionAtStepStart = model.totalSugarProduction;
+    }
     restoreCanvas();
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
@@ -288,19 +291,15 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
 
   back.addEventListener('click', previous);
   sugarLimit.addEventListener('input', event => {
-    if (!chapter || restoringSugarLimit) return;
-    if (step().action === 'sugar-limit' && sugarLimitAdvanceAt === null) {
-      sugarProductionBeforeInput = model.totalSugarProduction;
-    } else {
-      sugarLimit.valueAsNumber = Math.round(model.sugarProductionCap * 100);
-      event.stopImmediatePropagation();
-    }
+    if (!chapter || restoringSugarLimit || step().action === 'sugar-limit') return;
+    sugarLimit.valueAsNumber = Math.round(model.sugarProductionCap * 100);
+    event.stopImmediatePropagation();
   }, true);
   sugarLimit.addEventListener('input', () => {
-    if (!restoringSugarLimit && step()?.action === 'sugar-limit' &&
-        model.totalSugarProduction < sugarProductionBeforeInput) {
-      sugarLimitAdvanceAt = performance.now() + 3000;
-    }
+    if (restoringSugarLimit || step()?.action !== 'sugar-limit') return;
+    sugarLimitAdvanceAt = model.totalSugarProduction < sugarProductionAtStepStart
+      ? performance.now() + 5000
+      : null;
   });
   next.addEventListener('click', () => {
     const { action } = step();
