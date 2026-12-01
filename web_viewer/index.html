@@ -4017,10 +4017,11 @@
       document.getElementById(id).addEventListener('change', updateCanopyOcclusion);
     }
 
+    const crownBox = new THREE.Box3();
     // Geometry is inspected once per loaded asset, before leaf density copies.
     function configureTreeEcology() {
       currentModel.updateWorldMatrix(true, true);
-      const crownBox = new THREE.Box3();
+      crownBox.makeEmpty();
       leavesMeshes.forEach(mesh => crownBox.union(new THREE.Box3().setFromObject(mesh)));
       const size = crownBox.getSize(new THREE.Vector3());
       const treeBox = new THREE.Box3().setFromObject(trunkMesh).union(crownBox);
@@ -4144,6 +4145,16 @@
         guideSunUp.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
       }
       let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      function include(point) {
+        point.project(camera);
+        if (point.z <= -1 || point.z >= 1) return;
+        const screenX = rect.left + (point.x + 1) * rect.width / 2;
+        const screenY = rect.top + (1 - point.y) * rect.height / 2;
+        left = Math.min(left, screenX);
+        right = Math.max(right, screenX);
+        top = Math.min(top, screenY);
+        bottom = Math.max(bottom, screenY);
+      }
       for (const side of [-1, 1]) {
         for (const y of [-1, 1]) {
           if (sun) {
@@ -4151,14 +4162,15 @@
           } else {
             guidePoint.set(0, y < 0 ? lowerEdge : height * 1.03, 0);
           }
-          guidePoint.addScaledVector(guideAxis, side * span).project(camera);
-          if (guidePoint.z <= -1 || guidePoint.z >= 1) continue;
-          const screenX = rect.left + (guidePoint.x + 1) * rect.width / 2;
-          const screenY = rect.top + (1 - guidePoint.y) * rect.height / 2;
-          left = Math.min(left, screenX);
-          right = Math.max(right, screenX);
-          top = Math.min(top, screenY);
-          bottom = Math.max(bottom, screenY);
+          include(guidePoint.addScaledVector(guideAxis, side * span));
+        }
+      }
+      if (target === 'crown' && document.body.dataset.chapter === 'seasons' && !crownBox.isEmpty()) {
+        const { min, max } = crownBox;
+        for (const x of [min.x, max.x]) {
+          for (const y of [min.y, max.y]) {
+            for (const z of [min.z, max.z]) include(guidePoint.set(x, y, z));
+          }
         }
       }
       return Number.isFinite(left) ? { left, right, top, bottom } : null;
