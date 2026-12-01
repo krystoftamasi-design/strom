@@ -6,7 +6,7 @@ V lokálním náhledu se průvodce spustí při každém otevření kapitoly a s
 
 Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané prvky v původním jasu. U výřezu je krátký text se štětcovým tahem ze stejné textury jako pruhy Cukrů. Na kliknutí i najetí myší reaguje jen zvýrazněný ovladač a tlačítka průvodce. Klávesa Escape průvodce ukončí. Na zvýrazněném kruhu posouvá rok šipka doprava.
 
-Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení právě zobrazené výzvy. V posledním kroku otevře následující kapitolu. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
+Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení právě zobrazené výzvy. V prvním kroku Fotosyntézy má tlačítko text **Další**. V posledním kroku Fotosyntézy otevře Transpiraci. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
 
 ## Období
 
@@ -16,7 +16,7 @@ Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení práv
 | Uživatel stiskne pauzu. | Čas stojí. Stiskni znovu a nech slunce zapadnout. |
 | Uživatel obnoví čas. Zvrazní se celý strom včetně kořenů a okno průvodce zůstává napravo. | Sleduj, jak se den mění v noc. |
 | Noc proběhne podle běžné simulace. Jakmile je ráno Slunce 15° nad obzorem, zvýrazní se kruh i celý strom a automatický běh času se zastaví. | Zase je ráno. Otoč kruhem přes rok až k jarnímu rašení. |
-| Kruh se zastaví 29. dubna, čtyři dny po začátku rašení. Čas naváže na zobrazenou denní dobu a zvýrazní se koruna. Při přechodu do Fotosyntézy se datum přenese. | Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje? |
+| Kruh se zastaví 29. dubna, čtyři dny po začátku rašení. Čas naváže na zobrazenou denní dobu a zvýrazní se koruna. **Zkoumat období** ukončí průvodce a ponechá otevřená Období. **Fotosyntéza** otevře další kapitolu se stejným datem. | Čas běží. Sleduj, jak raší listy. Z čeho strom roste? |
 
 Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stejném místě na 3,5 sekundy nahradí věta „Nevadí, zkus to znova.“ Průvodce poté nastaví sluneční čas na 16:30 a zopakuje první krok ve stejném datu.
 
