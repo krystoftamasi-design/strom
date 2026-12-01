@@ -186,6 +186,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
       setInput('sliderSunElevation', saved.elevation);
       setInput('sliderLightRot', saved.azimuth);
     }
+    if (id === 'seasons' && chapter !== id) applySeason('spring');
     if (id === 'photosynthesis' && chapter !== id && !keepSeason) applySeason('summer');
     chapter = id;
     titleTestButton.hidden = id !== 'photosynthesis';
