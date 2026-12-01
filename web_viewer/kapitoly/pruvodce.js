@@ -51,7 +51,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
           <feTurbulence type="fractalNoise" baseFrequency=".009" numOctaves="1" seed="23"
             x="0" y="0" width="640" height="640" stitchTiles="stitch"/>
           <feTile result="edgeShape"/>
-          <feDisplacementMap in="SourceGraphic" in2="edgeShape" scale="48" xChannelSelector="R" yChannelSelector="G"/>
+          <feDisplacementMap in="SourceGraphic" in2="edgeShape" scale="26" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
         <filter id="chapter-guide-graphite" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
           <feComposite in="SourceAlpha" in2="SourceAlpha" operator="arithmetic" k1="-1" k2="1" result="softEdges"/>
@@ -285,7 +285,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       const boxHeight = box.bottom - box.top;
       const shortSide = Math.min(boxWidth, boxHeight);
       const blur = Math.min(34, shortSide * .15);
-      const inset = Math.round(blur * .62);
+      const inset = Math.round(blur * .48);
       const radius = Math.min(120, Math.round(shortSide * .32));
       const rect = `<rect x="${box.left + inset}" y="${box.top + inset}" width="${boxWidth - 2 * inset}" height="${boxHeight - 2 * inset}" rx="${radius}" style="filter: blur(${blur}px)"/>`;
       (shortSide >= 150 ? largeCutouts : smallCutouts).push(rect);
