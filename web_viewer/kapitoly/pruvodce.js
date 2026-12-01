@@ -50,7 +50,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       <p aria-live="polite" aria-atomic="true"></p>
       <div class="chapter-guide-actions">
         <button type="button" data-guide-back>Zpět</button>
-        <button type="button" data-guide-next>Další</button>
+        <button type="button" data-guide-next>Přeskočit</button>
       </div>
     </section>`;
   document.body.append(guide);

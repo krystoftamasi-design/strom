@@ -6,7 +6,7 @@ V lokálním náhledu se průvodce spustí při každém otevření kapitoly a s
 
 Scéna a okolní rozhraní se ztmaví. Výřezy ponechají právě probírané prvky v původním jasu. U výřezu je krátký text se štětcovým tahem ze stejné textury jako pruhy Cukrů. Na kliknutí i najetí myší reaguje jen zvýrazněný ovladač a tlačítka průvodce. Klávesa Escape průvodce ukončí. Na zvýrazněném kruhu posouvá rok šipka doprava.
 
-Tlačítko **Další** posune průvodce o krok i bez dokončení právě zobrazené výzvy. V posledním kroku otevře následující kapitolu. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
+Tlačítko **Přeskočit** posune průvodce o jeden krok i bez dokončení právě zobrazené výzvy. V posledním kroku otevře následující kapitolu. Tlačítko **Zpět** se vrací o krok v rámci kapitoly. Při návratu k dokončenému posunu roku zůstává datum na dosažené hodnotě.
 
 ## Období
 
