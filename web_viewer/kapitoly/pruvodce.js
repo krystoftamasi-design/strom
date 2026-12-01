@@ -301,7 +301,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   sugarLimit.addEventListener('input', () => {
     if (restoringSugarLimit || step()?.action !== 'sugar-limit') return;
     sugarLimitAdvanceAt = model.totalSugarProduction < sugarProductionAtStepStart
-      ? performance.now() + 5000
+      ? performance.now() + 2000
       : null;
   });
   next.addEventListener('click', () => {
