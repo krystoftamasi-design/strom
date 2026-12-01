@@ -42,18 +42,29 @@ export function seasonPositionForDay(date) {
   const seasonYear = Math.floor((date - QUARTER_DAYS[0]) / 365);
   const day = date - seasonYear * 365;
   const quarter = QUARTER_DAYS.findIndex(start => start > day) - 1;
-  return seasonYear * 4 + quarter + (day - QUARTER_DAYS[quarter]) / (QUARTER_DAYS[quarter + 1] - QUARTER_DAYS[quarter]);
+  const position = seasonYear * 4 + quarter + (day - QUARTER_DAYS[quarter]) / (QUARTER_DAYS[quarter + 1] - QUARTER_DAYS[quarter]);
+  // An exact stop at budburst must not round back into winter when read.
+  return day === BEECH_CALENDAR.budburst && seasonDayForPosition(position) < day ? position + 1e-12 : position;
+}
+
+// A month takes 24 / 0.45 seconds at 1×. Keep two real seconds for the night.
+const daylightShare = 1 - (2 * 0.45) / 24;
+
+export function advanceSolarHour(hour, elapsedMonths) {
+  const hoursSinceDawn = (hour + 24 - 6) % 24;
+  const clock = hoursSinceDawn < 12
+    ? daylightShare * hoursSinceDawn / 12
+    : daylightShare + (1 - daylightShare) * (hoursSinceDawn - 12) / 12;
+  return solarHoursForMonthClock(clock + elapsedMonths) % 24;
 }
 
 export function solarHoursForMonthClock(clock) {
   const month = Math.floor(clock);
   const progress = clock - month;
-  // A month takes 24 / 0.45 seconds at 1×. Keep two real seconds for the night.
-  const daylightShare = 1 - (2 * 0.45) / 24;
   const elapsedHours = progress < daylightShare
     ? 12 * progress / daylightShare
     : 12 + 12 * (progress - daylightShare) / (1 - daylightShare);
-  // The unwrapped hour lets the water balance count a full night across midnight.
+  // Keep the month offset so the clock increases continuously across midnight.
   return month * 24 + 6 + elapsedHours;
 }
 

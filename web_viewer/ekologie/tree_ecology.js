@@ -12,7 +12,7 @@ export const SEASONS = {
 export const MODEL_MINUTES_PER_SECOND = 24; // One displayed day (60 s) advances one model day.
 export const SUGAR_BUDBURST_COST = 14000; // g of sugar needed for a full spring canopy (Apr 25 – May 13).
 export const SUGAR_AUTUMN_RETURN = 3000; // g returned from a full canopy during leaf fall (Oct 25 – Nov 20).
-const SURPLUS_TO_STORAGE = 0.10;
+const SURPLUS_TO_STORAGE = 0.073;
 const BUDBURST_MINUTES = (BEECH_CALENDAR.fullLeaf - BEECH_CALENDAR.budburst) * 1440;
 const AUTUMN_RETURN_MINUTES = (BEECH_CALENDAR.leafFallEnd - BEECH_CALENDAR.leafFallStart) * 1440;
 // Parameter evidence and remaining uncertainty: EKOLOGIE_PODKLADY.md.
@@ -307,7 +307,8 @@ export class TreeEcology {
       meanRespiration = this.leafArea * konstanty.glucoseConversion * meanRespFrac;
     }
     const net = (meanGlucose + this.autumnReturnRate) - (meanRespiration + this.budburstRate);
-    const storageShare = SURPLUS_TO_STORAGE + 0.15 * clamp((0.75 - this.canopyLimit) / 0.75, 0, 1);
+    const storagePriority = clamp((0.75 - this.canopyLimit) / 0.75, 0, 1);
+    const storageShare = SURPLUS_TO_STORAGE + (0.25 - SURPLUS_TO_STORAGE) * storagePriority;
     return net >= 0 ? net * storageShare : net;
   }
 
@@ -337,6 +338,7 @@ export class TreeEcology {
       const activeFoliage = this.canopyLimit * (1 - fall) * droughtLoss;
       const photosyntheticFoliage = activeFoliage * (1 - colourLoss);
       const effectiveFoliage = activeFoliage * growth;
+      // Use monthly climate normal during seeks so a single frozen weather swing does not distort skipped months.
       const meanTemp = monthlyValue(CZECH_MONTHLY_MEAN, day);
       const meanTempFactor = photosynthesisTempFactor(meanTemp);
       const dayEfficiency = meanLightResponse * this.hydration * this.co2Response
@@ -352,7 +354,8 @@ export class TreeEcology {
         ? this.canopyLimit * droughtLoss * SUGAR_AUTUMN_RETURN / AUTUMN_RETURN_MINUTES
         : 0;
       const net = (meanGlucose + autumnReturnRate) - (meanRespiration + budburstRate);
-      const storageShare = SURPLUS_TO_STORAGE + 0.15 * clamp((0.75 - this.canopyLimit) / 0.75, 0, 1);
+      const storagePriority = clamp((0.75 - this.canopyLimit) / 0.75, 0, 1);
+      const storageShare = SURPLUS_TO_STORAGE + (0.25 - SURPLUS_TO_STORAGE) * storagePriority;
       const rate = net >= 0 ? net * storageShare : net;
       this.sugarReserve = clamp(this.sugarReserve + rate * spanDays * 1440, 0, this.sugarCapacity);
       cursor = next;

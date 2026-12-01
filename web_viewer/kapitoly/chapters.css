@@ -1,6 +1,6 @@
 @font-face { font-family: 'Satoshi'; src: url('../web_assets/fonts/Satoshi-Variable.ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: 'Nohemi'; src: url('../web_assets/fonts/Nohemi-VF.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-body.has-chapters { --font-sans: 'Nohemi', sans-serif; --font-mono: 'Nohemi', sans-serif; }
+body.has-chapters { --font-sans: 'Nohemi', sans-serif; --font-mono: 'Nohemi', sans-serif; --chapter-nav-top: 7%; }
 .has-chapters h1, .has-chapters h2, .has-chapters h3, .chapter-nav { font-family: 'Satoshi', sans-serif; }
 .has-chapters [hidden] { display: none !important; }
 .has-chapters .brand-info p { font-family: 'Nohemi', sans-serif; }
@@ -150,12 +150,12 @@ body.has-chapters:has(.chapter-content > article[data-chapter="intro"]:not([hidd
 /* Navigation occupies the former date position. */
 body.has-chapters .chapter-nav,
 body.has-chapters:has(.chapter-content > article[data-chapter="intro"]:not([hidden])) .chapter-nav {
-  left: 6%; right: 32%; top: 7%; transform: none;
+  left: 6%; right: 32%; top: var(--chapter-nav-top); transform: none;
 }
 @media (max-width: 700px) {
   body.has-chapters .chapter-nav,
   body.has-chapters:has(.chapter-content > article[data-chapter="intro"]:not([hidden])) .chapter-nav {
-    left: 4%; right: 52%; top: 7%;
+    left: 4%; right: 52%;
   }
 }
 
@@ -243,3 +243,96 @@ body:is([data-chapter="transpiration"], [data-chapter="seeds"])::after {
 body:is([data-chapter="transpiration"], [data-chapter="seeds"]) .chapter-nav {
   z-index: 12;
 }
+
+.chapter-guide-help {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 12;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #181818;
+  cursor: pointer;
+  font: 600 22px/1 'Satoshi', sans-serif;
+}
+
+body.scene-night .chapter-guide-help { color: #f0f2e9; }
+body.chapter-guide-active .chapter-guide-help { visibility: hidden; }
+.chapter-guide-help:hover { text-decoration: underline; }
+.chapter-guide-help:focus-visible { outline: 2px solid currentColor; }
+
+.chapter-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+}
+
+body.chapter-guide-active :not(.chapter-guide, .chapter-guide *, [data-guide-interactive], [data-guide-interactive] *) {
+  pointer-events: none !important;
+}
+
+body.chapter-guide-active [data-guide-interactive] {
+  pointer-events: auto;
+}
+
+.chapter-guide-mask,
+.chapter-guide-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.chapter-guide-shade {
+  background: #0006;
+  backdrop-filter: blur(3px);
+  mask: url('#chapter-guide-cutouts');
+}
+
+.chapter-guide-text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(24ch, calc(100vw - 28px));
+  color: #fff;
+  text-align: left;
+  font: 500 clamp(18px, 1.35vw, 24px)/1.3 'Nohemi', sans-serif;
+  pointer-events: auto;
+}
+
+.chapter-guide-text p { margin: 0; }
+
+.chapter-guide-text [data-guide-step] {
+  display: block;
+  margin-bottom: 4px;
+  font: 500 12px/1.3 'Satoshi', sans-serif;
+}
+
+.chapter-guide-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.chapter-guide-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: 600 14px/1.2 'Satoshi', sans-serif;
+}
+
+.chapter-guide-actions [data-guide-next] { margin-left: auto; }
+.chapter-guide-actions button:hover { text-decoration: underline; }
+.chapter-guide-actions button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

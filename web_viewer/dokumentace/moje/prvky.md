@@ -45,9 +45,9 @@ history:
 
 #### Ovládání času
 
-- V Období i Fotosyntéze jsou tlačítka přehrávání pod obsahem vlevo. Datum zůstává u levého dolního okraje i na úzké obrazovce.
+- V Období i Fotosyntéze začíná ovládání času na stejném místě vlevo, v 78 % výšky rozhraní. Tlačítka mají 48 × 48 px a ikony 28 × 28 px. Do šířky 700 px mají tlačítka 44 × 44 px a ikony 24 × 24 px. Datum je u levého dolního okraje i na úzké obrazovce.
 - Tlačítka jsou zleva zpomalení 0,5×, pauza, zrychlení a reset. Opakovaným kliknutím na zrychlení se postupně nastaví rychlost 2×, 4× a běžná rychlost. Tlačítko resetu obnoví výchozí zdravý stav stromu (plnou korunu, zásoby, automatické přísuny a rychlost 1×) a přepne na léto. V ostatních kapitolách mají tlačítka 48 × 48 px a ikony 28 × 28 px; v aktivním stavu mají kruhový obrys. Panel je bez výplně a barva ovládání se přizpůsobuje dni a noci.
-- Při výchozí rychlosti 1× trvá automatický modelový rok 9 minut a 36 sekund. Pauza zastaví běh času a dalším stiskem jej obnoví. Volba jiné rychlosti obnoví běh zvolenou rychlostí. Opětovný stisk zpomalení vrátí 1×.
+- Při výchozí rychlosti 1× trvá automatický modelový rok 10 minut a 40 sekund. Pauza zastaví běh času a dalším stiskem jej obnoví. Volba jiné rychlosti obnoví běh zvolenou rychlostí. Opětovný stisk zpomalení vrátí 1×.
 - V Úvodu jsou tlačítka běhu času skrytá a animace běží automaticky.
 - V ostatních kapitolách jsou tlačítka viditelná a přístupná klávesnicí; fokus má viditelný obrys.
 

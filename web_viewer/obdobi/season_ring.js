@@ -18,20 +18,14 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   group.visible = false;
   scene.add(group);
   const timeline = createSeasonTimeline(model);
-  const centerTick = document.createElement('span');
-  centerTick.className = 'season-center-tick';
-  const markerPosition = `${RING_MARKER_X * 100}%`;
-  centerTick.style.left = markerPosition;
-  document.documentElement.style.setProperty('--season-ring-marker-x', markerPosition);
-  centerTick.hidden = true;
-  centerTick.setAttribute('aria-hidden', 'true');
+  document.documentElement.style.setProperty('--season-ring-marker-x', `${RING_MARKER_X * 100}%`);
   const stockReadout = document.createElement('div');
   stockReadout.className = 'season-sugar-stock';
   stockReadout.hidden = true;
-  stockReadout.innerHTML = '<span>Zásoba cukrů</span> <output aria-label="Zásoba cukrů" aria-live="off"></output>';
+  stockReadout.innerHTML = '<output aria-label="Zásoba cukrů" aria-live="off"></output><span class="stock-unit" aria-hidden="true">kg</span>';
   const stockValue = stockReadout.querySelector('output');
   const stockNumber = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 });
-  document.querySelector('.chapter-panel').append(centerTick, stockReadout);
+  document.querySelector('.chapter-panel').append(stockReadout);
   const viewProjection = new THREE.Matrix4();
   function rotationForDate(position) {
     camera.updateMatrixWorld();
@@ -123,7 +117,9 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
        float roundedCoverage = 1.0 - smoothstep(capRadius - 0.035, capRadius, length(capOffset));
        diffuseColor.a *= roundedCoverage;`);
   };
-  group.add(new THREE.Mesh(geometry, material));
+  const ringMesh = new THREE.Mesh(geometry, material);
+  ringMesh.renderOrder = 10;
+  group.add(ringMesh);
 
   // Calendar position determines angle. The orange band's radial width is the reserve.
   const stockHistory = createSugarStockHistory();
@@ -138,43 +134,60 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   stockRing.visible = false;
   group.add(stockRing);
   const stockSegments = 365;
-  const stockInnerRadius = radius - 1.8;
-  const stockOuterRadius = radius - 0.57;
+  const stockInnerRadius = radius - 1.65;
+  // The textured season ring itself acts as the outer capacity boundary.
+  const stockOuterRadius = radius - 0.12;
   const stockGeometry = new THREE.RingGeometry(stockInnerRadius, stockOuterRadius, stockSegments, 1);
   stockGeometry.rotateX(-QUARTER);
-  const stockInk = new THREE.MeshBasicMaterial({ color: 0x151d3a, toneMapped: false });
-  const stockOutline = new THREE.Mesh(
-    new THREE.RingGeometry(stockOuterRadius - 0.035, stockOuterRadius + 0.035, 128),
-    stockInk,
-  );
-  stockOutline.rotation.x = -QUARTER;
+  const stockUv = stockGeometry.getAttribute('uv');
+  for (let i = 0; i <= stockSegments; i++) {
+    const v = i / stockSegments;
+    stockUv.setXY(i, 0, v);
+    stockUv.setXY(i + stockSegments + 1, 1, v);
+  }
+  stockUv.needsUpdate = true;
+  const stockInk = new THREE.MeshBasicMaterial({ color: 0x151d3a, transparent: true, toneMapped: false });
   const stockDateAngle = { value: 0 };
   const stockFillMaterial = new THREE.MeshBasicMaterial({
     color: 0xff9700, transparent: true, depthWrite: false, toneMapped: false,
   });
+  stockFillMaterial.customProgramCacheKey = () => 'sugar_stock_brush_edge_2';
   stockFillMaterial.onBeforeCompile = shader => {
     shader.uniforms.uStockDateAngle = stockDateAngle;
+    shader.uniforms.uStockBrush = { value: brush };
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vStockXZ;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStockXZ = position.xz;');
+      .replace('#include <common>', '#include <common>\nvarying vec2 vStockXZ;\nvarying vec2 vStockUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStockXZ = position.xz;\nvStockUv = uv;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>',
-        '#include <common>\nvarying vec2 vStockXZ;\nuniform float uStockDateAngle;')
+        '#include <common>\nvarying vec2 vStockXZ;\nvarying vec2 vStockUv;\nuniform float uStockDateAngle;\nuniform sampler2D uStockBrush;')
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+        // Keep the full reserve width solid and only feather the inner/outer edges with LINKA.png.
+        float brushV = 1.0 - abs(fract(vStockUv.y * 4.0) * 2.0 - 1.0);
+        float edgeBand = 0.14;
+        float brushX = vStockUv.x < edgeBand
+          ? mix(0.18, 0.5, vStockUv.x / edgeBand)
+          : vStockUv.x > 1.0 - edgeBand
+            ? mix(0.5, 0.82, (vStockUv.x - (1.0 - edgeBand)) / edgeBand)
+            : 0.5;
+        float brushAlpha = vStockUv.x >= edgeBand && vStockUv.x <= 1.0 - edgeBand
+          ? 1.0
+          : texture2D(uStockBrush, vec2(brushX, brushV)).a;
         // Same stops as the stock window's conic mask: transparent through
         // 45 degrees after the date marker, then rising to opaque before it.
         float stockSweep = mod(atan(vStockXZ.x, vStockXZ.y) - uStockDateAngle, PI2);
         float stockGap = PI * 0.25;
-        diffuseColor.a *= clamp((stockSweep - stockGap) / (PI2 - stockGap), 0.0, 1.0);`);
+        diffuseColor.a *= brushAlpha * clamp((stockSweep - stockGap) / (PI2 - stockGap), 0.0, 1.0);`);
   };
   const stockFill = new THREE.Mesh(stockGeometry, stockFillMaterial);
   stockFill.name = 'SugarStockFill';
   stockFill.position.y = 0.01;
+  stockFill.renderOrder = 11;
   stockGeometry.computeBoundingSphere();
   const stockPositions = stockGeometry.getAttribute('position');
   stockPositions.setUsage(THREE.DynamicDrawUsage);
   const stockCursor = new THREE.Group();
-  const needleTip = stockOuterRadius + 0.36;
+  const needleTip = stockOuterRadius + 0.28;
   const needleWidth = 0.12;
   const stockNeedle = new THREE.Mesh(
     new THREE.CapsuleGeometry(needleWidth / 2, needleTip - stockInnerRadius - needleWidth, 4, 8),
@@ -183,12 +196,17 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   stockNeedle.name = 'SugarStockNeedle';
   stockNeedle.rotation.x = QUARTER;
   stockNeedle.position.set(0, 0.07, (stockInnerRadius + needleTip) / 2);
+  stockNeedle.renderOrder = 12;
   const stockMarker = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), stockInk);
   stockMarker.name = 'SugarStockMarker';
   stockMarker.position.y = 0.08;
+  stockMarker.renderOrder = 12;
   stockCursor.add(stockNeedle, stockMarker);
-  stockRing.add(stockOutline, stockFill, stockCursor);
+  stockRing.add(stockFill, stockCursor);
   const stockLabelPoint = new THREE.Vector3();
+  let lastLabelLeft = '';
+  let lastLabelTop = '';
+  let lastStockBg = '';
 
   function stockRadius(grams, capacity) {
     const fraction = THREE.MathUtils.clamp(grams / capacity, 0, 1);
@@ -233,12 +251,33 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
     stockDateAngle.value = angleDifference(dateAngle);
     stockCursor.rotation.y = stockDateAngle.value;
     stockMarker.position.z = stockRadius(reserve, capacity);
-    const front = group.rotation.y + dateAngle;
-    const labelRadius = radius + 2.2;
-    stockLabelPoint.set(Math.sin(front) * labelRadius, elevation, Math.cos(front) * labelRadius).project(camera);
-    stockReadout.style.setProperty('--stock-label-top', `${(1 - stockLabelPoint.y) * 50}%`);
-    const displayed = `${stockNumber.format(reserve / 1000)} kg`;
-    if (stockValue.value !== displayed) stockValue.value = displayed;
+    // Lock the kg readout to the fixed midpoint of the needle (independent of the moving dot).
+    group.updateMatrixWorld(true);
+    stockNeedle.getWorldPosition(stockLabelPoint).project(camera);
+    const inFront = stockLabelPoint.z > -1 && stockLabelPoint.z < 1;
+    stockReadout.hidden = !inFront;
+    if (inFront) {
+      const nextLeft = `${((stockLabelPoint.x + 1) * 50).toFixed(2)}%`;
+      const nextTop = `${((1 - stockLabelPoint.y) * 50).toFixed(2)}%`;
+      if (nextLeft !== lastLabelLeft) {
+        lastLabelLeft = nextLeft;
+        stockReadout.style.setProperty('--stock-label-left', nextLeft);
+      }
+      if (nextTop !== lastLabelTop) {
+        lastLabelTop = nextTop;
+        stockReadout.style.setProperty('--stock-label-top', nextTop);
+      }
+      const nextBg = scene.background?.getStyle?.();
+      if (nextBg && nextBg !== lastStockBg) {
+        lastStockBg = nextBg;
+        stockReadout.style.setProperty('--scene-bg', nextBg);
+      }
+    }
+    const displayed = stockNumber.format(reserve / 1000);
+    if (stockValue.value !== displayed) {
+      stockValue.value = displayed;
+      stockValue.setAttribute('aria-label', `Zásoba cukrů ${displayed} kg`);
+    }
   }
 
   const tickMaterial = new THREE.MeshBasicMaterial({
@@ -310,10 +349,13 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const pointer = new THREE.Vector2();
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -elevation);
   const point = new THREE.Vector3();
+  const guidePoint = new THREE.Vector3();
   let drag = null;
   let interactive = false;
   let suppressClick = false;
   let wheelRemaining = 0;
+  let guideLimit = Infinity;
+  const moveTo = position => timeline.moveTo(Math.min(position, guideLimit));
   let lastUpdate = performance.now();
   let canvasBox = null;
   const activeTouchPointers = new Set();
@@ -379,7 +421,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
     const rotationStep = angleDifference(target.angle - drag.angle);
     drag.angle = target.angle;
     drag.moved ||= Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 5;
-    if (drag.moved) timeline.moveTo(timeline.position - rotationStep / QUARTER);
+    if (drag.moved) moveTo(timeline.position - rotationStep / QUARTER);
     group.rotation.y = rotationForDate(timeline.position);
   }, true);
   function finish(event) {
@@ -394,7 +436,7 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
       const seasonIndex = SEASONS.indexOf(previous.season);
       let next = Math.floor(timeline.position / 4) * 4 + seasonIndex;
       if (next < timeline.position) next += 4;
-      timeline.moveTo(next);
+      moveTo(next);
     }
     suppressClick = true;
     canvas.style.cursor = event.pointerType === 'touch' ? '' : 'grab';
@@ -421,6 +463,30 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   return {
     group,
     get isSeeking() { return Boolean(drag) || wheelRemaining > 0; },
+    hitsGuideTarget(event) { return interactive && Boolean(hit(event)); },
+    advanceForGuide() { moveTo(timeline.position + 0.16); },
+    setGuideLimit(position) {
+      guideLimit = position ?? Infinity;
+      wheelRemaining = 0;
+      cancelRingDrag();
+    },
+    guideBounds() {
+      const rect = canvas.getBoundingClientRect();
+      let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+      for (let i = 0; i < 16; i++) {
+        const angle = i * Math.PI / 8;
+        const outer = radius + 1.9;
+        guidePoint.set(Math.sin(angle) * outer, elevation, Math.cos(angle) * outer).project(camera);
+        if (guidePoint.z <= -1 || guidePoint.z >= 1) continue;
+        const x = rect.left + (guidePoint.x + 1) * rect.width / 2;
+        const y = rect.top + (1 - guidePoint.y) * rect.height / 2;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+      return Number.isFinite(left) ? { left, top, right, bottom } : null;
+    },
     updateStock,
     setStockReference(reference) {
       stockReference = reference;
@@ -443,8 +509,8 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
       else if (!drag && wheelRemaining > 0) {
         const step = reduceMotion.matches ? wheelRemaining : wheelRemaining * (1 - Math.exp(-2.5 * elapsed));
         const advance = wheelRemaining - step < 0.001 ? wheelRemaining : step;
-        timeline.moveTo(timeline.position + advance);
-        wheelRemaining -= advance;
+        moveTo(timeline.position + advance);
+        wheelRemaining = timeline.position >= guideLimit ? 0 : wheelRemaining - advance;
       }
       const advanced = timeline.update(chapter, Boolean(drag) || movingByWheel, playbackDelta);
       if (nextLightInk !== lightInk || model.season !== activeSeason) {
@@ -457,7 +523,6 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
         labels.forEach(label => label.userData.draw());
       }
       group.visible = chapter !== 'intro';
-      centerTick.hidden = !group.visible;
       interactive = chapter !== 'intro';
       if (!drag) {
         // No snapping or settling after a drag: keep the selected exact angle.

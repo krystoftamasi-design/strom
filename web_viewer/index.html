@@ -688,9 +688,9 @@
       font-weight: 400;
     }
   </style>
-  <link rel="stylesheet" href="./kapitoly/chapters.css?v=transpiration-soon-1">
-  <link rel="stylesheet" href="./okna/tree_annotations.css?v=sugar-season-ring-1">
-  <link rel="stylesheet" href="./okna/element_ui_okna_vzhled.css?v=sugar-season-ring-1">
+  <link rel="stylesheet" href="./kapitoly/chapters.css?v=guide-replay">
+  <link rel="stylesheet" href="./okna/tree_annotations.css?v=sugar-season-ring-5">
+  <link rel="stylesheet" href="./okna/element_ui_okna_vzhled.css?v=guide-main">
 </head>
 
 <body>
@@ -1187,17 +1187,18 @@
     import { CanopyOcclusion } from './vykreslovani/canopy_occlusion.js?v=sky-opt-1';
     import { createSunClouds } from './vykreslovani/sun_clouds.js?v=2';
     import { createWaterBrushMaterial, addWaterBrushAttributes } from './vykreslovani/water_brush.js?v=highlight-width-3';
+    import { trimCurveEnd, taperTubeEnd, addCrownVeins } from './vykreslovani/crown_veins.js?v=4';
     import { TreeEcology, SEASONS, MODEL_MINUTES_PER_SECOND } from './ekologie/tree_ecology.js?v=light-consumption-1';
-    import { createChapters } from './kapitoly/chapters.js?v=stock-history-1';
+    import { createChapters } from './kapitoly/chapters.js?v=guide-main';
     import { createSeedChapter } from './kapitoly/seed_chapter.js';
     import { createTreeBird } from './vykreslovani/tree_bird.js?v=perch-grid-1';
-    import { createSeasonRing } from './obdobi/season_ring.js?v=stock-history-fade-1';
+    import { createSeasonRing } from './obdobi/season_ring.js?v=chapter-guide-7';
     import { createIntroForest } from './obdobi/intro_forest.js?v=perf-opt-1';
     import { seasonColorForPosition } from './obdobi/season_timeline.js?v=beech-calendar-1';
     import {
       BEECH_CALENDAR, seasonDayForPosition, beechLeafFallProgress,
-      monthClockForSeason, solarHoursForMonthClock
-    } from './obdobi/beech_phenology.js?v=month-clock-2';
+      monthClockForSeason, advanceSolarHour
+    } from './obdobi/beech_phenology.js?v=month-clock-5';
 
     const ecology = new TreeEcology();
 
@@ -1885,7 +1886,8 @@
 
       curvesData.forEach((d, pathIndex) => {
         if (d.pts && d.pts.length >= 2) {
-          const curve = new THREE.CatmullRomCurve3(d.pts, false, 'centripetal');
+          const rawCurve = new THREE.CatmullRomCurve3(d.pts, false, 'centripetal');
+          const curve = pathIndex === 0 ? trimCurveEnd(rawCurve) : rawCurve;
           if (pathIndex === 0) {
             sapFlowMaxDistance = curve.getLength();
             sapFlowMinDistance = 0;
@@ -1893,11 +1895,18 @@
             sapFlowMinDistance = Math.min(sapFlowMinDistance, -curve.getLength());
           }
           const geo = new THREE.TubeGeometry(curve, d.segs, radius, 12, false);
+          if (pathIndex === 0) taperTubeEnd(geo, curve);
           addWaterBrushAttributes(geo, curve, pathIndex === 0 ? 0 : -curve.getLength());
           const mesh = new THREE.Mesh(geo, sapMaterial);
           mesh.renderOrder = 8;
           sapGroup.add(mesh);
           sapMeshes.push(mesh);
+          if (pathIndex === 0) {
+            sapFlowMaxDistance = addCrownVeins({
+              parent: sapGroup, list: sapMeshes, curve, radius, flowStart: 0,
+              material: sapMaterial, renderOrder: 8, addWaterBrushAttributes
+            });
+          }
         }
       });
 
@@ -2401,11 +2410,13 @@
           } else for (let i = 0; i < 44; i++) {
             combined.push(rootCurve.getPoint(0.35 + 0.65 * i / 43).add(sideOffset));
           }
-          const greenCurve = new THREE.CatmullRomCurve3(combined, false, 'centripetal');
+          const rawGreenCurve = new THREE.CatmullRomCurve3(combined, false, 'centripetal');
+          const greenCurve = trunk ? trimCurveEnd(rawGreenCurve) : rawGreenCurve;
           if (!greenGroup.userData.sugarAnchor) {
             greenGroup.userData.sugarAnchor = greenCurve.getPointAt(0.5).toArray();
           }
           const geometry = new THREE.TubeGeometry(greenCurve, 320, radius, 12, false);
+          if (trunk) taperTubeEnd(geometry, greenCurve);
           const flowStart = trunk ? 0 : -rootCurve.getLength() * 0.65;
           addWaterBrushAttributes(geometry, greenCurve, flowStart);
           glucoseMinDistance = Math.min(glucoseMinDistance, flowStart);
@@ -2428,6 +2439,12 @@
           mesh.name = `PhotosynthesisPurpleFlow${name}`;
           mesh.renderOrder = 9;
           greenGroup.add(mesh);
+          if (trunk) {
+            glucoseMaxDistance = Math.max(glucoseMaxDistance, addCrownVeins({
+              parent: greenGroup, curve: greenCurve, radius, flowStart,
+              material, renderOrder: 9, addWaterBrushAttributes
+            }));
+          }
         }
         greenRootFlowMesh = greenGroup;
         greenRootFlowMesh.name = 'PhotosynthesisPurpleRootFlows';
@@ -3505,6 +3522,7 @@
     }
 
     window.addEventListener('pointermove', (event) => {
+      if (document.body.classList.contains('chapter-guide-active')) return;
       dripMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
       dripMouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
@@ -4001,10 +4019,11 @@
       document.getElementById(id).addEventListener('change', updateCanopyOcclusion);
     }
 
+    const crownBox = new THREE.Box3();
     // Geometry is inspected once per loaded asset, before leaf density copies.
     function configureTreeEcology() {
       currentModel.updateWorldMatrix(true, true);
-      const crownBox = new THREE.Box3();
+      crownBox.makeEmpty();
       leavesMeshes.forEach(mesh => crownBox.union(new THREE.Box3().setFromObject(mesh)));
       const size = crownBox.getSize(new THREE.Vector3());
       const treeBox = new THREE.Box3().setFromObject(trunkMesh).union(crownBox);
@@ -4043,9 +4062,9 @@
       latefall: 3.5,
     };
 
-    function setEcologySeason(key) {
+    function setEcologySeason(key, position = SEASON_BUTTON_POSITIONS[key]) {
       if (!SEASONS[key]) return;
-      ecology.setSeasonPosition(SEASON_BUTTON_POSITIONS[key], true);
+      ecology.setSeasonPosition(position, true);
       lastSeasonPosition = ecology.seasonPosition;
       if (key !== 'latefall' && beechLeafFallProgress(ecology.seasonPosition) < 1) {
         leafControls.resetLeafFall();
@@ -4110,12 +4129,79 @@
       scene, loader: gltfLoader, textureLoader, camera, lighting: shaderUniforms, reducedMotion: reducedElementMotion
     });
     let seedHighlight = false;
+    const guidePoint = new THREE.Vector3();
+    const guideAxis = new THREE.Vector3();
+    const guideSunCenter = new THREE.Vector3();
+    const guideSunUp = new THREE.Vector3();
+    function guideSceneBounds(target) {
+      if (target === 'ring') return seasonRingControl.guideBounds();
+      if (target === 'sun' && !sunMesh1.visible) return null;
+      const rect = canvas.getBoundingClientRect();
+      const sun = target === 'sun';
+      const height = ecology.height || 24.5;
+      const lowerEdge = target === 'tree' ? 0 : height * 0.40;
+      const span = sun ? sunMesh1.scale.x / 2 : 8.5;
+      guideAxis.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+      if (sun) {
+        sunMesh1.getWorldPosition(guideSunCenter);
+        guideSunUp.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+      }
+      let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      function include(point) {
+        point.project(camera);
+        if (point.z <= -1 || point.z >= 1) return;
+        const screenX = rect.left + (point.x + 1) * rect.width / 2;
+        const screenY = rect.top + (1 - point.y) * rect.height / 2;
+        left = Math.min(left, screenX);
+        right = Math.max(right, screenX);
+        top = Math.min(top, screenY);
+        bottom = Math.max(bottom, screenY);
+      }
+      for (const side of [-1, 1]) {
+        for (const y of [-1, 1]) {
+          if (sun) {
+            guidePoint.copy(guideSunCenter).addScaledVector(guideSunUp, y * span);
+          } else {
+            guidePoint.set(0, y < 0 ? lowerEdge : height * 1.03, 0);
+          }
+          include(guidePoint.addScaledVector(guideAxis, side * span));
+        }
+      }
+      if (target === 'crown' && document.body.dataset.chapter === 'seasons' && !crownBox.isEmpty()) {
+        const { min, max } = crownBox;
+        for (const x of [min.x, max.x]) {
+          for (const y of [min.y, max.y]) {
+            for (const z of [min.z, max.z]) include(guidePoint.set(x, y, z));
+          }
+        }
+      }
+      return Number.isFinite(left) ? { left, right, top, bottom } : null;
+    }
     const chapterApp = createChapters({
       setElementHighlight: (tag, active) => {
         if (tag === 'seeds') seedHighlight = active;
         if (Object.hasOwn(highlightTargets, tag)) highlightTargets[tag] = active ? 1 : 0;
       },
       model: ecology,
+      guideScene: {
+        bounds: guideSceneBounds,
+        hitsRing: event => seasonRingControl.hitsGuideTarget(event),
+        seekingRing: () => seasonRingControl.isSeeking,
+        advanceRing: () => seasonRingControl.advanceForGuide(),
+        setRingLimit: position => seasonRingControl.setGuideLimit(position),
+        prepare(chapter, paused = false) {
+          timeOfDayHours = chapter === 'seasons' ? 16.5 : 12;
+          displayedSunHour = timeOfDayHours;
+          ecology.dayCycleEnabled = true;
+          document.getElementById('chkDayNight').checked = true;
+          if (chapter === 'seasons') {
+            timePaused = paused;
+            syncTimePlaybackControls();
+          }
+          updateSunFromDayClock(timeOfDayHours);
+          invalidateShadows();
+        },
+      },
       createSeasonControl: () => {
         seasonRingControl = createSeasonRing({ scene, camera, controls, canvas, model: ecology });
         return seasonRingControl;
@@ -4304,7 +4390,8 @@
       const delta = Math.min(0.1, frameSeconds);
       lastTime = now;
       const chapterTimeRate = chapterApp.introduction ? 0.5 : baseTimeRate;
-      const playbackDelta = timePaused || preparingTree ? 0 : delta * chapterTimeRate * timePlaybackSpeed;
+      const paused = (timePaused && !chapterApp.guidePlaysTime) || preparingTree || chapterApp.guideHoldsTime;
+      const playbackDelta = paused ? 0 : delta * chapterTimeRate * timePlaybackSpeed;
       simulationTime += playbackDelta;
       const simulationNow = simulationTime * 1000;
 
@@ -4395,9 +4482,8 @@
         modelMinutes = playbackDelta * MODEL_MINUTES_PER_SECOND * (night ? 14 : 5);
         nextHour = (timeOfDayHours + modelMinutes / 60) % 24;
       } else if (!seekingSeason && advanced) {
-        const deltaHours = solarHoursForMonthClock(monthClockForSeason(ecology.seasonPosition))
-          - solarHoursForMonthClock(monthClockForSeason(beforeAdvance));
-        nextHour = ((timeOfDayHours + deltaHours) % 24 + 24) % 24;
+        const elapsedMonths = monthClockForSeason(ecology.seasonPosition) - monthClockForSeason(beforeAdvance);
+        nextHour = advanceSolarHour(timeOfDayHours, elapsedMonths);
         const calendarDate = position => seasonDayForPosition(position) + 365 * Math.floor(position / 4);
         modelMinutes = Math.max(0, (calendarDate(ecology.seasonPosition) - calendarDate(beforeAdvance)) * 1440);
       }

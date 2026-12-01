@@ -79,11 +79,12 @@ history:
 ### Vzorec: `listy × účinnost × 0,0144`
 
 - Nadpis: `Cukry`.
-- Téma: cukry. Dvojice pruhů a zásoba jsou viditelné i při zavřeném detailu.
+- Téma: cukry. Mimo [průvodce](pruvodce.md#fotosyntéza) jsou dvojice pruhů a zásoba viditelné i při zavřeném detailu.
 - Popisek: „Tvorba cukrů ≈ glukóza“.
 - Detailní text: „Při rašení se do spotřeby počítá růst listů. Na podzim se k produkci přičítají cukry přesunuté z listů do zásoby.“
 - Produkce a spotřeba se zobrazují v `g/min` na jedno desetinné místo. Sezónní přírůstky vycházejí ze [společné bilance cukrů](#společná-bilance-cukrů).
 - Kruh období pod stromem ukazuje průběh zásoby během roku a aktuální množství v kilogramech. Pro dny bez záznamu používá odhad typického roku. Při posunu doplňuje přeskočené dny mezi hodnotami před posunem a po něm. Zásobu a kapacitu určuje [společná bilance cukrů](#společná-bilance-cukrů).
+- Nejmenší zobrazovaná kladná spotřeba cukru je 0,1 g/min. Při nulové spotřebě ukazuje číslo 0,0 g/min.
 - Ovládání: červený pohyblivý konec horního pruhu funguje jako horní zarážka (strop) — produkci cukrů omezuje až od chvíle, kdy se dotkne barevného pruhu a zatlačí jej zpět; nad aktuální hodnotou produkci nemění.
 - Při automatickém běhu roku určuje dostupná zásoba, kolik jarního růstu může strom pokrýt. Když cukry nestačí, doroste menší listová plocha, která sníží tvorbu cukrů. Zmenšená plocha přetrvá do dalšího rašení. Jde o výukové znázornění oslabení.
 - Zobrazení vzorce: .
@@ -105,7 +106,7 @@ history:
 - Zobrazení vzorce: .
 - Vstup výpočtu: `voda`.
 - Hodnota: spotřeba vody v `l/h`, zobrazena na jedno desetinné místo.
-- Zásoba: aktuální množství dostupné vody ve stromě a kořenové půdě v litrech (výuková kapacita vystačí zhruba na 3–4 letní dny bez srážek). Kruhový ukazatel vpravo ukazuje podíl na kapacitě zásoby zleva doprava. Při běhu roku se její celodenní bilance započítává podle uplynulých kalendářních dní. Denní odpar se pro tuto bilanci průměruje s nocí. Údaj o spotřebě dál ukazuje okamžitou hodnotu.
+- Zásoba je aktuální množství dostupné vody ve stromě a kořenové půdě. Uprostřed kruhového grafu vpravo se zobrazuje v hektolitrech. Výuková kapacita odpovídá zhruba 3–4 letním dnům bez srážek. Graf používá živou zásobu vody a pro dny bez záznamu předpočítanou bilanci. Při běhu roku se denní bilance započítává podle uplynulých kalendářních dní. Denní odpar se pro tuto bilanci průměruje s nocí. Údaj o spotřebě dál ukazuje okamžitou hodnotu.
 - Ovládání: červený pohyblivý konec horního pruhu funguje jako horní zarážka — automatický přísun vody omezuje až od chvíle, kdy se dotkne barevného pruhu; nad aktuální hodnotou přísun nemění.
 - Výchozí stav detailu: zavřený.
 - Související element: [Voda linka](elementy.md#voda-linka).
@@ -228,12 +229,16 @@ history:
 
 ## Kapitola Období
 
-- Průvodce popisuje proměnu koruny buku během roku od jarního rašení až po přezimování pupenů. Roční období se mění kruhem u stromu. Pauza a rychlost dole u data řídí společně kalendář, slunce a zásoby. Každý měsíc běží při rychlosti 1× 24 sekund od úsvitu do dalšího úsvitu, z toho 20 sekund den a 4 sekundy noc. Obě části odpovídají 12 modelovým hodinám. Při ručním otáčení kruhem se poloha slunce a denní doba drží a po ukončení posunu plynule navážou od stejné hodiny. Přeskočený čas nepřidává vodě další spotřebu. Zásoba cukrů se dopočítá mezi oběma daty podle roční bilance a aktuálního nastavení produkce.
+- Kapitola se při vstupu otevře 13. května, po skončení jarního rašení.
+- Výřez v pátém kroku průvodce zahrnuje celou korunu až po nejnižší olistěné větve.
+
+- Průvodce popisuje proměnu koruny buku během roku od jarního rašení až po přezimování pupenů. Roční období se mění kruhem u stromu. Pauza a rychlost dole u data řídí společně kalendář, slunce a zásoby. Při rychlosti 1× trvá jeden měsíc zhruba 53 sekund od úsvitu do úsvitu. Noc trvá 2 sekundy a den zbytek. Den i noc stále představují po 12 hodinách modelového slunečního cyklu. Výpočty zásob se řídí uplynulým kalendářním časem. Při ručním otáčení kruhem se poloha slunce a denní doba drží a po ukončení posunu plynule navážou od stejné hodiny. Přeskočený čas nepřidává vodě další spotřebu. Zásoba cukrů se dopočítá mezi oběma daty podle roční bilance a aktuálního nastavení produkce.
 
 ### Společná pravidla Fotosyntézy
 
 - Okna používají [společnou šablonu](vzhled_oken.md#šablona-jednoho-okna-podle-transpirace) ve variantě s dvojitými vodorovnými pruhy. Kliknutí na nadpis nebo tlačítko přepne detail. Posuvník světla a červené pohyblivé konce u oken se zásobou (Cukry, Voda) se ovládají samostatně myší, dotykem nebo klávesnicí. Stav detailu se zachovává při změně kapitoly.
 - Při každém přechodu do Fotosyntézy se nastaví léto. Fotosyntéza je samostatný nadpis kapitoly bez okna. Detaily jsou výchozí zavřené. Světlo, O₂, CO₂ a Voda v zavřeném okně ukazují nadpis a tlačítko pro otevření. Pruhy s hodnotami a případná zásoba se zobrazí po otevření. Rozložení určuje [vzhled oken](vzhled_oken.md#rozložení).
+- Kruh se v průvodci zastaví 1. května, šest dní po začátku rašení podle společného kalendáře.
 - Vzorec nebo přehled vstupů se u oken Fotosyntézy zobrazuje až v otevřeném detailu.
 - Okna Světlo, O₂, CO₂, Cukry a Voda obsahují dva údaje o tocích nebo dostupnosti podle [popisu vzhledu](vzhled_oken.md). Voda má v okně kruhový graf zásoby. Neznámá hodnota se označí „Zatím nemáme hodnotu“ bez vyplnění ukazatele.
 - Červený pohyblivý konec u Cukrů a Vody funguje jako horní zarážka na škále pruhu (0 až 100 %): dokud se nedotkne barevného pruhu, přirozenou hodnotu nemění; jakmile se jej dotkne, táhne jej s sebou a zastropuje produkci cukrů, resp. automatický přísun vody (ten v průměru činí 90 % sezónní kapacity příjmu a v čase plynule kolísá kolem tohoto průměru jako simulace vlhčích a sušších dnů). Nastavení přetrvá při automatickém běhu. Příjem stromu omezuje sezónní kapacita a stav kořenů.

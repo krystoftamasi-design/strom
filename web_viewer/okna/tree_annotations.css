@@ -133,42 +133,37 @@ body .tree-overlay [data-chapter] .chapter-context-guide h2 { font-weight: 400; 
   .tree-overlay .season-date-card { left: 4%; right: auto; top: auto; bottom: 4%; }
 }
 
-.tree-overlay .season-center-tick {
-  position: absolute;
-  inset: auto auto env(safe-area-inset-bottom, 0px) 50%;
-  width: 10px;
-  height: clamp(18px, 3.5vh, 36px);
-  border-radius: 3px;
-  background: #52a52e;
-  -webkit-mask: url("../../obrazky/textury/OVLADACI%20LINKA/LINKA.png") center / 100% 100% no-repeat;
-  mask: url("../../obrazky/textury/OVLADACI%20LINKA/LINKA.png") center / 100% 100% no-repeat;
-  z-index: 2;
-  translate: -50% 0;
-  pointer-events: none;
-}
-
-body[data-chapter="photosynthesis"] .tree-overlay .season-center-tick {
-  width: 16px;
-}
-
-body.scene-night .tree-overlay .season-center-tick {
-  background: #b2ff7c;
-}
-
 .tree-overlay .season-sugar-stock {
   position: absolute;
-  left: var(--season-ring-marker-x, 50%);
-  top: clamp(0px, var(--stock-label-top), calc(100% - clamp(42px, 6vh, 64px)));
-  translate: -50% 0;
+  left: calc(var(--stock-label-left, 50%) + 8px);
+  top: var(--stock-label-top, 80%);
+  translate: 0 -50%;
   z-index: 2;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
   color: var(--ui-ink);
-  font: 500 clamp(11px, 1.05vw, 17px)/1.25 var(--ui-font-text);
+  font: 600 clamp(14px, 0.92vw, 19px)/1.1 var(--ui-font-display, 'Nohemi', sans-serif);
   white-space: nowrap;
   pointer-events: none;
 }
 
+.tree-overlay .season-sugar-stock::before {
+  content: '';
+  position: absolute;
+  inset: -14px -16px;
+  z-index: -1;
+  background: var(--scene-bg, #dcded0);
+  -webkit-mask: url("../web_assets/leaf_alpha_1.png") center / 100% 100% no-repeat;
+  mask: url("../web_assets/leaf_alpha_1.png") center / 100% 100% no-repeat;
+}
+
 .tree-overlay .season-sugar-stock output {
-  margin-left: 0.4em;
-  font-weight: 700;
+  font: inherit;
   font-variant-numeric: tabular-nums;
+}
+
+.tree-overlay .season-sugar-stock .stock-unit {
+  font: 300 clamp(10px, 0.68vw, 13px)/1.1 var(--ui-font-text, 'Satoshi', sans-serif);
 }

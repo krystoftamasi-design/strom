@@ -1,38 +1,10 @@
-import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=sugar-season-ring-1';
+import { oknaPodleKapitol, kontextoveTexty, pruvodceTranspiraci } from './element_ui_okna_obsah.js?v=guide-main';
 import { veliciny, vstupyVzorce, ohlasitChybuOken, vyhladitHodnotu } from './element_ui_okna_veliciny.js?v=light-consumption-1';
 import { zkontrolovatOkna } from './element_ui_okna_kontrola.js?v=seeds-1';
 import { createSugarStockHistory } from './sugar_stock_history.js?v=stock-history-1';
 import { simulateAnnualStocks } from '../ekologie/rocni_zasoba_cukru.js?v=annual-stocks-1';
 
-// Original embedded assets from ui_new.svg, at their exported stroke widths.
-const strokes = {
-  vertical: [
-    { file: 'ui_linka_svisla_1.png', width: 9, height: 67 },
-    { file: 'ui_linka_svisla_2.png', width: 7, height: 32 },
-    { file: 'ui_linka_svisla_3.png', width: 6, height: 31 },
-    { file: 'ui_linka_svisla_4.png', width: 8, height: 32 },
-    { file: 'ui_linka_svisla_5.png', width: 7, height: 69 },
-  ],
-  horizontal: [
-    { file: 'ui_linka_vodorovna_1.png', width: 200, height: 5 },
-    { file: 'ui_linka_vodorovna_2.png', width: 201, height: 6 },
-    { file: 'ui_linka_vodorovna_3.png', width: 250, height: 6 },
-  ],
-};
-const strokeBags = { vertical: [], horizontal: [] };
 const waterAvailabilityMax = model => Math.max(model.seasonalWaterLimit * 2, model.waterInput, 0.001);
-function pickUiWindowStroke(direction) {
-  const bag = strokeBags[direction];
-  if (!bag.length) {
-    bag.push(...strokes[direction]);
-    for (let i = bag.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [bag[i], bag[j]] = [bag[j], bag[i]];
-    }
-  }
-  const stroke = bag.pop();
-  return { ...stroke, url: new URL(`../web_assets/${stroke.file}`, import.meta.url).href };
-}
 
 function createBalanceBar({ top, bottom, editable = false }) {
   const bar = document.createElement('div');
@@ -156,12 +128,7 @@ function createElementUiOkno({ panel, body, reveal, toggle, model, definition })
   const isFlowChapter = panel.dataset.chapter === 'photosynthesis';
   if (formula && !isFlowChapter) readout.append(formula);
   panel.insertBefore(readout, reveal);
-  const edge = panel.querySelector('.annotation-frame-left');
-  for (const frame of panel.querySelectorAll('.annotation-frame')) if (frame !== edge) frame.remove();
-  edge.classList.add('element-ui-edge');
-  const stroke = pickUiWindowStroke('vertical');
-  panel.style.setProperty('--ui-edge-variant', `url("${stroke.url}")`);
-  edge.dataset.variant = stroke.file;
+  for (const frame of panel.querySelectorAll('.annotation-frame')) frame.remove();
   if (isFlowChapter && !definition.hlavni) {
     const current = footer.querySelector('.chapter-metric');
     const unavailable = document.createElement('div');
@@ -311,6 +278,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   const linkedWindows = new Map();
   const contextSelections = new Map();
   const contextGuides = new Map();
+  let closeSugarDetails;
   let activeChapter = null;
   const previousHighlights = new Map();
   function syncHighlights() {
@@ -330,6 +298,8 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   let pointerPosition = null;
   function syncWindowHover() {
     const updates = [];
+    const guideActive = document.body.classList.contains('chapter-guide-active');
+    const guideTarget = guideActive && pointerPosition?.target.closest?.('[data-guide-interactive]');
     const inRect = element => {
       const rect = element.getBoundingClientRect();
       return pointerPosition && pointerPosition.x >= rect.left && pointerPosition.x <= rect.right
@@ -342,7 +312,9 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
         continue;
       }
       const reveal = state.open ? panel.querySelector('.annotation-reveal') : null;
-      const hovered = Boolean(pointerPosition && (inRect(panel) || (reveal && inRect(reveal))));
+      const hovered = guideActive
+        ? Boolean(guideTarget && panel.contains(guideTarget))
+        : Boolean(pointerPosition && (inRect(panel) || (reveal && inRect(reveal))));
       if (state.hovered !== hovered) updates.push([panel, state, hovered]);
     }
     for (const [panel, state, hovered] of updates) {
@@ -354,7 +326,7 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   let hoverFrame = 0;
   window.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
-    pointerPosition = { x: event.clientX, y: event.clientY };
+    pointerPosition = { x: event.clientX, y: event.clientY, target: event.target };
     if (!hoverFrame) {
       hoverFrame = requestAnimationFrame(() => {
         hoverFrame = 0;
@@ -362,14 +334,16 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       });
     }
   }, { passive: true });
-  window.addEventListener('pointerout', event => {
-    if (event.relatedTarget) return;
+  function resetWindowHover() {
     pointerPosition = null;
     if (hoverFrame) {
       cancelAnimationFrame(hoverFrame);
       hoverFrame = 0;
     }
     syncWindowHover();
+  }
+  window.addEventListener('pointerout', event => {
+    if (!event.relatedTarget) resetWindowHover();
   });
   const content = shell.querySelector('.chapter-content');
   const kontrola = zkontrolovatOkna({
@@ -495,11 +469,36 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       toggle.textContent = open ? '−' : '+';
       toggle.setAttribute('aria-expanded', String(open));
     }
+    let openingAnimations = [];
     const userToggle = () => {
       dismissToggleHint();
+      const animateOpening = !expanded && collapsibleValues
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const previousTop = animateOpening ? header.getBoundingClientRect().top : 0;
+      for (const animation of openingAnimations) animation.cancel();
+      openingAnimations = [];
       expand(!expanded);
-      if (expanded && article.dataset.chapter === 'photosynthesis' && matchMedia('(max-width: 700px)').matches) {
+      if (expanded && article.dataset.chapter === 'photosynthesis' && side === 'left' && matchMedia('(max-width: 700px)').matches) {
         panel.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      }
+      if (animateOpening) {
+        const headingDuration = 330;
+        const textDuration = 280;
+        const offset = previousTop - header.getBoundingClientRect().top;
+        openingAnimations = [
+          header.animate(
+            [{ translate: `0 ${offset}px` }, { translate: '0 0' }],
+            { duration: headingDuration, easing: 'ease-in-out' },
+          ),
+          reveal.animate(
+            [{ opacity: 0, translate: '-12px 0' }, { opacity: 1, translate: '0 0' }],
+            { delay: headingDuration, duration: textDuration, easing: 'ease-out', fill: 'backwards' },
+          ),
+          collapsibleValues.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            { delay: headingDuration + textDuration, duration: 180, easing: 'ease-out', fill: 'backwards' },
+          ),
+        ];
       }
     };
     toggle.addEventListener('click', userToggle);
@@ -512,6 +511,11 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       h.addEventListener('click', userToggle);
     }
     expand(definition ? Boolean(definition.otevrene) : article.dataset.chapter === 'intro' || article.dataset.chapter === 'seasons');
+    if (article.dataset.chapter === 'photosynthesis' && definition?.id === 'cukry') {
+      closeSugarDetails = () => {
+        if (expanded) expand(false);
+      };
+    }
     header.append(h, toggle);
     article.append(panel);
   }
@@ -649,10 +653,12 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
       windows.className = 'photosynthesis-windows';
       const leftColumn = document.createElement('div');
       leftColumn.className = 'photosynthesis-left-column';
-      leftColumn.append(...article.querySelectorAll(':scope > .element-ui-okno[data-side="left"]'));
-      article.append(leftColumn);
+      leftColumn.append(
+        contextGuides.get('photosynthesis'),
+        ...article.querySelectorAll(':scope > .element-ui-okno[data-side="left"]'),
+      );
       windows.append(...article.querySelectorAll(':scope > .element-ui-okno[data-side="right"]'));
-      article.append(windows);
+      article.append(leftColumn, windows);
     }
   }
 
@@ -784,6 +790,8 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   });
 
   return {
+    resetWindowHover,
+    closeSugarDetails,
     prepareStockHistory() {
       const { height, woodVolume, crownArea, sugarCapacity } = model;
       const key = [height, woodVolume, crownArea, sugarCapacity].join('/');
