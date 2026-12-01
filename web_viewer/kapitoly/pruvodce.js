@@ -47,6 +47,12 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     <svg class="chapter-guide-mask" aria-hidden="true">
       <defs>
         <g id="chapter-guide-holes" fill="black"></g>
+        <filter id="chapter-guide-irregular-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".009" numOctaves="1" seed="23"
+            x="0" y="0" width="640" height="640" stitchTiles="stitch"/>
+          <feTile result="edgeShape"/>
+          <feDisplacementMap in="SourceGraphic" in2="edgeShape" scale="48" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
         <filter id="chapter-guide-graphite" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
           <feComposite in="SourceAlpha" in2="SourceAlpha" operator="arithmetic" k1="-1" k2="1" result="softEdges"/>
           <feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="2" seed="11"
@@ -272,15 +278,26 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       right: Math.min(width, Math.ceil(box.right + 9)),
       bottom: Math.min(height, Math.ceil(box.bottom + 9)),
     })).filter(box => box.right > box.left && box.bottom > box.top);
-    const cutouts = bounds.map(box => {
+    const largeCutouts = [];
+    const smallCutouts = [];
+    for (const box of bounds) {
       const boxWidth = box.right - box.left;
       const boxHeight = box.bottom - box.top;
       const shortSide = Math.min(boxWidth, boxHeight);
       const blur = Math.min(34, shortSide * .15);
       const inset = Math.round(blur * .62);
       const radius = Math.min(120, Math.round(shortSide * .32));
-      return `<rect x="${box.left + inset}" y="${box.top + inset}" width="${boxWidth - 2 * inset}" height="${boxHeight - 2 * inset}" rx="${radius}" style="filter: blur(${blur}px)"/>`;
-    }).join('');
+      const rect = `<rect x="${box.left + inset}" y="${box.top + inset}" width="${boxWidth - 2 * inset}" height="${boxHeight - 2 * inset}" rx="${radius}" style="filter: blur(${blur}px)"/>`;
+      (shortSide >= 150 ? largeCutouts : smallCutouts).push(rect);
+    }
+    // The transparent rectangle extends the filter input to the viewport.
+    const irregularGroup = largeCutouts.length
+      ? `<g filter="url(#chapter-guide-irregular-edge)">
+          <rect width="100%" height="100%" fill-opacity="0"/>
+          ${largeCutouts.join('')}
+        </g>`
+      : '';
+    const cutouts = irregularGroup + smallCutouts.join('');
     if (previousHoles !== cutouts) {
       previousHoles = cutouts;
       holes.innerHTML = cutouts;

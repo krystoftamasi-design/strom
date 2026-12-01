@@ -279,7 +279,7 @@ body.chapter-guide-active [data-guide-interactive] {
   left: 0;
   box-sizing: border-box;
   width: max-content;
-  max-width: min(32ch, calc(100vw - 28px));
+  max-width: min(24ch, calc(100vw - 28px));
   color: #fff;
   text-align: left;
   -webkit-text-stroke: 1.25px #181818;
