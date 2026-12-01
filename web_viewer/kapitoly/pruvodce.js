@@ -16,8 +16,8 @@ const steps = {
     { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
     { text: 'Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů.',
       show: ['bars'], action: 'sugar-limit' },
-    { text: 'Kg ukazují zásobu. Posuň rok těsně před rašení a sleduj její změnu.',
-      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst - 0.5, stopAtTarget: true },
+    { text: 'Kg ukazují zásobu. Posuň rok na začátek rašení a sleduj její změnu.',
+      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst + 3, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
       show: ['ring', 'crown'], keepRingPosition: true, playForMs: 7000 },
     { text: 'Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken.',
@@ -157,7 +157,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
         const day = modelDay(model.seasonPosition);
         const year = Math.floor((day - current.day) / 365);
         const lastTargetDay = current.day + 365 * year;
-        const onTargetDay = chapter === 'photosynthesis' && day < Math.ceil(lastTargetDay);
+        const onTargetDay = chapter === 'photosynthesis' && day < lastTargetDay + 1;
         const targetDay = onTargetDay ? lastTargetDay : lastTargetDay + 365;
         ringTarget = seasonPositionForDay(targetDay);
       }

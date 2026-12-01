@@ -30,9 +30,9 @@ Průvodce přejde ze sedmého kroku na osmý, jakmile jsou současně otevřená
 | Uživatel pokračuje. Zvýrazní se nadpis hlavního okna Cukry. | Klikni na Cukry. Je to hlavní okno téhle kapitoly. |
 | Po otevření detailu nebo přeskočení předchozího kroku se zobrazí pruhy a zásoba. Pruhy se zvýrazní. | Pruhy v g/min ukazují tvorbu a spotřebu. |
 | Zvýrazněné pruhy zůstanou v okně Cukry. Během průvodce lze červený posuvník ovládat pouze v tomto kroku. Pokud je tvorba cukrů stále snížená, průvodce dvě sekundy po posledním posunu přejde dál a obnoví původní polohu posuvníku i limit tvorby. | Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů. |
-| Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. Kruh se při posunu zastaví 24. dubna, těsně před rašením. | Žlutý pruh ukazuje zásobu cukrů, která vzniká z předešlé bilance cukrů. Posuň rok těsně před rašení a sleduj její změnu. |
+| Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. Kruh se při posunu zastaví 28. dubna, tři dny po začátku rašení. | Žlutý pruh ukazuje zásobu cukrů, která vzniká z předešlé bilance cukrů. Posuň rok na začátek rašení a sleduj její změnu. |
 | Zvýrazní se koruna i kruh pod stromem. Karta zůstane na místě z předchozího kroku. Simulace se rozběhne a po sedmi sekundách průvodce automaticky přejde k dalšímu kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Zvýrazní se ostatní okna Fotosyntézy. | Můžeš mít otevřených víc oken najednou. Zkus otevřít dvě z těchto oken. |
 | **Další** i kliknutí mimo kartu ukončí průvodce a uvolní ovládání Fotosyntézy. | Teď už víš, jak to funguje. Experimentuj a sleduj, jak spolu jednotlivé hodnoty souvisí. |
 
-Fotosyntéza začíná za denního světla. Automatický běh času je během průvodce pozastavený mimo sedmisekundovou ukázku rašení. Pokud už datum dosáhlo cíle 24. dubna, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času.
+Fotosyntéza začíná za denního světla. Automatický běh času je během průvodce pozastavený mimo sedmisekundovou ukázku rašení. Pokud už datum dosáhlo cíle 28. dubna, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času.
