@@ -79,7 +79,7 @@ history:
 ### Vzorec: `listy × účinnost × 0,0144`
 
 - Nadpis: `Cukry`.
-- Téma: cukry. Při vstupu do Fotosyntézy je detail zavřený. Dvojice pruhů a zásoba jsou viditelné i při zavřeném detailu.
+- Téma: cukry. Mimo [průvodce](pruvodce.md#fotosyntéza) jsou dvojice pruhů a zásoba viditelné i při zavřeném detailu.
 - Popisek: „Tvorba cukrů ≈ glukóza“.
 - Detailní text: „Rašení čerpá cukry. Na podzim se část vrací z listů.“
 - Produkce a spotřeba se zobrazují v `g/min` na jedno desetinné místo. Sezónní přírůstky vycházejí ze [společné bilance cukrů](#společná-bilance-cukrů).

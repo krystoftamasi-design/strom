@@ -24,9 +24,9 @@ Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stej
 
 | Okamžik | Text pro uživatele |
 | --- | --- |
-| První otevření kapitoly. Zvýrazní se nadpis Fotosyntéza i kontextový text pod ním. | Přečti si, proč strom tvoří cukry. |
+| První krok průvodce zavře detail okna Cukry a skryje jeho pruhy i zásobu. Zvýrazní se nadpis Fotosyntéza i kontextový text pod ním. | Přečti si, proč strom tvoří cukry. |
 | Uživatel pokračuje. Zvýrazní se nadpis hlavního okna Cukry. | Klikni na Cukry. Je to hlavní okno téhle kapitoly. |
-| Otevře se detail. Zvýrazní se pruhy v okně. | Pruhy v g/min ukazují tvorbu a spotřebu. |
+| Po otevření detailu nebo přeskočení předchozího kroku se zobrazí pruhy a zásoba. Pruhy se zvýrazní. | Pruhy v g/min ukazují tvorbu a spotřebu. |
 | Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. | Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění. |
 | Uživatel dojde k rašení. Zvýrazní se koruna. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Uživatel pokračuje. Poslední krok nabídne přechod do Transpirace. | Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci. |

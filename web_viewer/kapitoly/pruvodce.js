@@ -25,7 +25,7 @@ const steps = {
 const storageKey = 'strom.guide.v1';
 const modelDay = position => seasonDayForPosition(position) + 365 * Math.floor(position / 4);
 
-export function createChapterGuide({ shell, model, scene, select, resetWindowHover }) {
+export function createChapterGuide({ shell, model, scene, select, resetWindowHover, closeSugarDetails }) {
   const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const pause = document.getElementById('btnTimePause');
   const canvas = document.getElementById('canvas3d');
@@ -113,6 +113,11 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
     back.hidden = index === 0;
+    if (chapter === 'photosynthesis') {
+      const beforeSugarBars = index < 2;
+      if (beforeSugarBars) closeSugarDetails?.();
+      sugarBars.hidden = beforeSugarBars;
+    }
     const showNext = current.finish || (chapter === 'photosynthesis' && index === 0);
     next.textContent = showNext ? 'Další' : 'Přeskočit';
     ringComplete = false;
@@ -138,7 +143,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const target = keyboardTarget();
     const pointerTarget = target === sugarButton ? sugarHeader : target;
     setInteractive(guide.contains(pointerTarget) ? null : pointerTarget);
-    if (current.action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') sugarButton.click();
     if (current.action === 'sugar') target.scrollIntoView({ block: 'nearest' });
     target.focus({ preventScroll: true });
     paint();
@@ -146,6 +150,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
 
   function close(complete = false) {
     if (!chapter) return;
+    if (chapter === 'photosynthesis') sugarBars.hidden = false;
     if (complete && !localPreview) {
       seen.add(chapter);
       try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* Optional storage. */ }
