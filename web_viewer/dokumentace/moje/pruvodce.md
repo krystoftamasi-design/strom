@@ -22,7 +22,7 @@ Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stej
 
 ## Fotosyntéza
 
-Průvodce přejde ze sedmého kroku na osmý, jakmile jsou současně otevřená dvě zvýrazněná okna.
+Průvodce přejde ze sedmého kroku na osmý čtyři sekundy po otevření druhého zvýrazněného okna, pokud jsou v tu chvíli obě otevřená současně.
 
 | Okamžik | Text pro uživatele |
 | --- | --- |

@@ -109,6 +109,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let savedSugarLimit = null;
   let sugarProductionAtStepStart;
   let sugarLimitAdvanceAt = null;
+  let windowsAdvanceAt = null;
   let playbackAdvanceAt = null;
   let restoringSugarLimit = false;
   const step = () => steps[chapter]?.[index];
@@ -153,6 +154,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
 
   function setStep() {
     const current = step();
+    windowsAdvanceAt = null;
     restoreSugarLimit();
     playbackAdvanceAt = current.playForMs ? performance.now() + current.playForMs : null;
     sugarLimit.inert = current.action !== 'sugar-limit';
@@ -387,7 +389,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
             requestAnimationFrame(() => {
               if (!isWindowStep() || toggle.getAttribute('aria-expanded') !== 'true') return;
               const openWindows = photo.querySelectorAll('[data-window-id]:not([data-window-id="cukry"]) .element-ui-trigger[aria-expanded="true"]');
-              if (openWindows.length >= 2) advance();
+              if (openWindows.length >= 2 && windowsAdvanceAt === null) windowsAdvanceAt = performance.now() + 4000;
             });
           }
           return;
@@ -448,7 +450,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     },
     update(now) {
       if (!chapter) return;
-      const advanceAt = playbackAdvanceAt ?? sugarLimitAdvanceAt;
+      const advanceAt = playbackAdvanceAt ?? sugarLimitAdvanceAt ?? windowsAdvanceAt;
       if (advanceAt !== null && now >= advanceAt) {
         advance();
         return;
