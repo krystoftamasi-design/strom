@@ -44,7 +44,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   guide.className = 'chapter-guide';
   guide.hidden = true;
   guide.innerHTML = `
-    <svg class="chapter-guide-shade" aria-hidden="true">
+    <svg class="chapter-guide-mask" aria-hidden="true">
       <defs>
         <g id="chapter-guide-holes" fill="black"></g>
         <filter id="chapter-guide-graphite" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
@@ -53,28 +53,18 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
             x="0" y="0" width="128" height="128" stitchTiles="stitch"/>
           <feTile/>
           <feComponentTransfer>
-            <feFuncA type="table" tableValues="0 0 .04 .22 .60 1"/>
+            <feFuncA type="table" tableValues="0 0 .08 .36 .82 1"/>
           </feComponentTransfer>
           <feComposite in2="softEdges" operator="in" result="grain"/>
           <feComposite in="SourceGraphic" in2="grain" operator="out"/>
         </filter>
-        <g id="chapter-guide-soft-holes">
-          <use href="#chapter-guide-holes" filter="url(#chapter-guide-graphite)"/>
-        </g>
-        <mask id="chapter-guide-cutouts">
+        <mask id="chapter-guide-cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
           <rect width="100%" height="100%" fill="white"/>
-          <use href="#chapter-guide-soft-holes"/>
-        </mask>
-        <mask id="chapter-guide-text-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-          <g filter="url(#chapter-guide-graphite)">
-            <rect data-guide-text-halo fill="white" rx="28" style="filter: blur(22px)"/>
-          </g>
-          <use href="#chapter-guide-soft-holes"/>
+          <use href="#chapter-guide-holes" filter="url(#chapter-guide-graphite)"/>
         </mask>
       </defs>
-      <rect width="100%" height="100%" mask="url(#chapter-guide-cutouts)"/>
     </svg>
-    <div class="chapter-guide-text-backdrop" aria-hidden="true"></div>
+    <div class="chapter-guide-shade" aria-hidden="true"></div>
     <section class="chapter-guide-text" role="region" aria-label="Průvodce">
       <small data-guide-step hidden></small>
       <p aria-live="polite" aria-atomic="true"></p>
@@ -91,8 +81,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   const back = card.querySelector('[data-guide-back]');
   const next = card.querySelector('[data-guide-next]');
   const holes = guide.querySelector('#chapter-guide-holes');
-  const textHalo = guide.querySelector('[data-guide-text-halo]');
-  const textBackdrop = guide.querySelector('.chapter-guide-text-backdrop');
   const ringKeys = document.createElement('span');
   ringKeys.id = 'chapter-guide-ring-keys';
   ringKeys.hidden = true;
@@ -110,7 +98,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let returnFocus = null;
   let canvasAttributes = null;
   let previousHoles = '';
-  let previousTextHalo = '';
   let nextPaint = 0;
   let interactive = null;
   let savedSugarLimit = null;
@@ -289,44 +276,19 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       const boxWidth = box.right - box.left;
       const boxHeight = box.bottom - box.top;
       const shortSide = Math.min(boxWidth, boxHeight);
-      const blur = Math.min(24, shortSide * .12);
-      const inset = Math.round(blur * .45);
+      const blur = Math.min(34, shortSide * .15);
+      const inset = Math.round(blur * .62);
       const radius = Math.min(120, Math.round(shortSide * .32));
       return `<rect x="${box.left + inset}" y="${box.top + inset}" width="${boxWidth - 2 * inset}" height="${boxHeight - 2 * inset}" rx="${radius}" style="filter: blur(${blur}px)"/>`;
     }).join('');
-    const cardRect = card.getBoundingClientRect();
-    const textRect = text.getBoundingClientRect();
     if (previousHoles !== cutouts) {
       previousHoles = cutouts;
       holes.innerHTML = cutouts;
     }
-    const { width: cardWidth, height: cardHeight } = cardRect;
-    function placeCard(x, y) {
-      card.style.translate = `${x}px ${y}px`;
-      const haloX = Math.floor(x - 12);
-      const haloY = Math.floor(y + textRect.top - cardRect.top - 10);
-      const haloWidth = Math.ceil(textRect.width + 24);
-      const haloHeight = Math.ceil(textRect.height + 20);
-      const halo = `${haloX} ${haloY} ${haloWidth} ${haloHeight} ${width} ${height}`;
-      if (halo === previousTextHalo) return;
-      previousTextHalo = halo;
-      textHalo.setAttribute('x', haloX);
-      textHalo.setAttribute('y', haloY);
-      textHalo.setAttribute('width', haloWidth);
-      textHalo.setAttribute('height', haloHeight);
-      const featherMargin = 72;
-      const top = haloY - featherMargin;
-      const right = width - haloX - haloWidth - featherMargin;
-      const bottom = height - haloY - haloHeight - featherMargin;
-      const left = haloX - featherMargin;
-      textBackdrop.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
-    }
-    if (retryAt !== null) {
-      placeCard(cardRect.left, cardRect.top);
-      return;
-    }
+    if (retryAt !== null) return;
+    const { width: cardWidth, height: cardHeight } = card.getBoundingClientRect();
     if (step().action === 'night') {
-      placeCard(Math.max(14, width - cardWidth - 0.06 * width), Math.max(14, height * 0.25));
+      card.style.translate = `${Math.max(14, width - cardWidth - 0.06 * width)}px ${Math.max(14, height * 0.25)}px`;
       return;
     }
     const anchor = bounds[0];
@@ -335,7 +297,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const clampY = y => Math.round(Math.max(gap, Math.min(height - cardHeight - gap, y)));
     if (step().keepRingPosition && ringCardPosition) {
       const [x, y] = ringCardPosition;
-      placeCard(clampX(x), clampY(y));
+      card.style.translate = `${clampX(x)}px ${clampY(y)}px`;
       return;
     }
     const left = anchor?.left ?? gap;
@@ -350,7 +312,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const [x, y] = positions.map(([x, y]) => [clampX(x), clampY(y)])
       .reduce((best, point) => overlap(point) < overlap(best) ? point : best);
     if (chapter === 'photosynthesis' && step().action === 'ring') ringCardPosition = [x, y];
-    placeCard(x, y);
+    card.style.translate = `${x}px ${y}px`;
   }
 
   back.addEventListener('click', previous);
