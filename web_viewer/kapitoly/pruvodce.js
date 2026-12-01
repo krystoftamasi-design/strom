@@ -324,7 +324,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
         paint();
       } else if (action === 'pause' && paused) {
         advance();
-      } else if ((action === 'resume' && !paused) || (action === 'night' && nightSeen && model.sunElevation >= 10) ||
+      } else if ((action === 'resume' && !paused) || (action === 'night' && nightSeen && model.sunElevation >= 15) ||
         (action === 'sugar' && sugarButton.getAttribute('aria-expanded') === 'true') ||
         (action === 'ring' && !ringComplete && !scene.seekingRing() && model.seasonPosition >= ringTarget)) {
         advance();
