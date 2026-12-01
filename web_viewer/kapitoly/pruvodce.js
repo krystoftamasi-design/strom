@@ -14,8 +14,8 @@ const steps = {
     { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'] },
     { text: 'Klikni na Cukry. Je to hlavní okno téhle kapitoly.', show: ['sugar'], action: 'sugar' },
     { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
-    { text: 'Červený konec horního pruhu nastavuje maximum tvorby cukrů. Omezí ji, když ho posuneš do barevné části.',
-      show: ['bars'] },
+    { text: 'Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů.',
+      show: ['bars'], action: 'sugar-limit' },
     { text: 'Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění.',
       show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
@@ -36,6 +36,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   const sugarHeader = sugar.querySelector('.element-ui-readout > header');
   const sugarButton = sugarHeader.querySelector('button');
   const sugarBars = sugar.querySelector('.element-ui-values');
+  const sugarLimit = sugarBars.querySelector('[data-limit-target="cukry"]');
   const photo = shell.querySelector('article[data-chapter="photosynthesis"]');
   const guide = document.createElement('div');
   guide.className = 'chapter-guide';
@@ -83,6 +84,9 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let previousHoles = '';
   let nextPaint = 0;
   let interactive = null;
+  let savedSugarLimit = null;
+  let sugarProductionBeforeInput;
+  let restoringSugarLimit = false;
   const step = () => steps[chapter]?.[index];
   const keyboardTarget = () => {
     if (retryAt !== null) return next;
@@ -90,6 +94,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       case 'pause':
       case 'resume': return pause;
       case 'sugar': return sugarButton;
+      case 'sugar-limit': return sugarLimit;
       case 'ring': return ringComplete ? next : canvas;
       default: return next;
     }
@@ -111,8 +116,19 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     canvasAttributes = null;
   }
 
+  function restoreSugarLimit() {
+    if (savedSugarLimit === null) return;
+    sugarLimit.value = savedSugarLimit;
+    savedSugarLimit = null;
+    restoringSugarLimit = true;
+    sugarLimit.dispatchEvent(new Event('input', { bubbles: true }));
+    restoringSugarLimit = false;
+  }
+
   function setStep() {
     const current = step();
+    restoreSugarLimit();
+    if (current.action === 'sugar-limit') savedSugarLimit = sugarLimit.value;
     restoreCanvas();
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
@@ -147,13 +163,14 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const target = keyboardTarget();
     const pointerTarget = target === sugarButton ? sugarHeader : target;
     setInteractive(guide.contains(pointerTarget) ? null : pointerTarget);
-    if (current.action === 'sugar') target.scrollIntoView({ block: 'nearest' });
+    if (target === sugarButton || target === sugarLimit) target.scrollIntoView({ block: 'nearest' });
     target.focus({ preventScroll: true });
     paint();
   }
 
   function close(complete = false) {
     if (!chapter) return;
+    restoreSugarLimit();
     if (chapter === 'photosynthesis') sugarBars.hidden = false;
     if (complete && !localPreview) {
       seen.add(chapter);
@@ -264,6 +281,19 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   }
 
   back.addEventListener('click', previous);
+  sugarLimit.addEventListener('input', event => {
+    if (!chapter || restoringSugarLimit) return;
+    if (step().action === 'sugar-limit') {
+      sugarProductionBeforeInput = model.totalSugarProduction;
+    } else {
+      sugarLimit.valueAsNumber = Math.round(model.sugarProductionCap * 100);
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  sugarLimit.addEventListener('input', () => {
+    if (!restoringSugarLimit && step()?.action === 'sugar-limit' &&
+        model.totalSugarProduction < sugarProductionBeforeInput) advance();
+  });
   next.addEventListener('click', () => {
     const { action } = step();
     if (retryAt !== null) {
@@ -286,6 +316,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       if (type === 'click' && step().finish) close(true);
       if (retryAt === null && (action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
       if (action === 'sugar' && sugarHeader.contains(event.target)) return;
+      if (action === 'sugar-limit' && event.target === sugarLimit && (type === 'pointerdown' || type === 'click')) return;
       if (action === 'ring' && !ringComplete && event.target === canvas && (type === 'click' ||
         (type === 'pointerdown' && event.button === 0 && event.isPrimary) ||
         (type === 'wheel' && !event.ctrlKey)) && (type === 'click' || scene.hitsRing(event))) return;
