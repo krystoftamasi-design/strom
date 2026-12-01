@@ -288,7 +288,8 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       const inset = Math.round(blur * .48);
       const radius = Math.min(120, Math.round(shortSide * .32));
       const rect = `<rect x="${box.left + inset}" y="${box.top + inset}" width="${boxWidth - 2 * inset}" height="${boxHeight - 2 * inset}" rx="${radius}" style="filter: blur(${blur}px)"/>`;
-      (shortSide >= 150 ? largeCutouts : smallCutouts).push(rect);
+      const irregular = shortSide >= 54 && Math.max(boxWidth, boxHeight) >= 150;
+      (irregular ? largeCutouts : smallCutouts).push(rect);
     }
     // The transparent rectangle extends the filter input to the viewport.
     const irregularGroup = largeCutouts.length
