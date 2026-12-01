@@ -15,7 +15,7 @@ const steps = {
     { text: 'Klikni na Cukry. Je to hlavní okno téhle kapitoly.', show: ['sugar'], action: 'sugar' },
     { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
     { text: 'Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění.',
-      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst },
+      show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
       show: ['ring', 'crown'], keepRingPosition: true },
     { text: 'Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci.',
