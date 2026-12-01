@@ -28,7 +28,7 @@ Když slunce zmizí dřív, než uživatel stiskne pauzu, původní text na stej
 | Uživatel pokračuje. Zvýrazní se nadpis hlavního okna Cukry. | Klikni na Cukry. Je to hlavní okno téhle kapitoly. |
 | Po otevření detailu nebo přeskočení předchozího kroku se zobrazí pruhy a zásoba. Pruhy se zvýrazní. | Pruhy v g/min ukazují tvorbu a spotřebu. |
 | Uživatel pokračuje. Zvýrazní se kruh a hodnota zásoby v kg. | Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění. |
-| Uživatel dojde k rašení. Zvýrazní se koruna. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
+| Uživatel dojde k rašení. Zvýrazní se koruna i kruh pod stromem. Karta zůstane na místě z předchozího kroku. | Při rašení strom čerpá ze zásoby, aby vytvořil listy. |
 | Uživatel pokračuje. Poslední krok nabídne přechod do Transpirace. | Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci. |
 
 Fotosyntéza začíná za denního světla. Automatický běh času při průchodu stojí a kruh lze posouvat ručně. Pokud už strom při příchodu raší, krok s kruhem nabídne rovnou pokračování. Po skončení se obnoví předchozí nastavení běhu času. Průvodce končí pozvánkou do Transpirace.

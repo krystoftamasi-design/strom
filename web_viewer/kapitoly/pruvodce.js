@@ -16,7 +16,8 @@ const steps = {
     { text: 'Pruhy v g/min ukazují tvorbu a spotřebu.', show: ['bars'] },
     { text: 'Kg ukazují zásobu. Posuň rok dopředu k rašení a sleduj, jak se mění.',
       show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst },
-    { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.', show: ['crown'] },
+    { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
+      show: ['ring', 'crown'], keepRingPosition: true },
     { text: 'Co táhne vodu z kořenů až do listů? Podíváme se na to v Transpiraci.',
       show: ['crown'], chapter: 'transpiration' },
   ],
@@ -74,6 +75,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   let nightSeen = false;
   let ringTarget = null;
   let ringComplete = false;
+  let ringCardPosition = null;
   let returnFocus = null;
   let canvasAttributes = null;
   let previousHoles = '';
@@ -239,6 +241,11 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     const gap = 14;
     const clampX = x => Math.round(Math.max(gap, Math.min(width - cardWidth - gap, x)));
     const clampY = y => Math.round(Math.max(gap, Math.min(height - cardHeight - gap, y)));
+    if (step().keepRingPosition && ringCardPosition) {
+      const [x, y] = ringCardPosition;
+      card.style.translate = `${clampX(x)}px ${clampY(y)}px`;
+      return;
+    }
     const left = anchor?.left ?? gap;
     const top = anchor?.top ?? gap;
     const right = anchor?.right ?? gap;
@@ -250,6 +257,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       Math.max(0, Math.min(box.bottom, y + cardHeight) - Math.max(box.top, y)), 0);
     const [x, y] = positions.map(([x, y]) => [clampX(x), clampY(y)])
       .reduce((best, point) => overlap(point) < overlap(best) ? point : best);
+    if (chapter === 'photosynthesis' && step().action === 'ring') ringCardPosition = [x, y];
     card.style.translate = `${x}px ${y}px`;
   }
 
@@ -316,6 +324,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       chapter = id;
       index = 0;
       ringTarget = null;
+      ringCardPosition = null;
       scene.prepare(id);
       guide.hidden = false;
       document.body.classList.add('chapter-guide-active');
