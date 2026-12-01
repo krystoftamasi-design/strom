@@ -7,8 +7,8 @@ const steps = {
     { text: 'Sleduj, jak se den mění v noc.', show: ['tree'], action: 'night' },
     { text: 'Zase je ráno. Otoč kruhem přes rok až k jarnímu rašení.',
       show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst + 4, stopAtTarget: true },
-    { text: 'Čas běží. Sleduj, jak raší listy. Chceš vědět, z čeho strom roste? Přejdi do Fotosyntézy.',
-      show: ['crown'], chapter: 'photosynthesis' },
+    { text: 'Sleduj, jak raší listy. Teď už víš, jak ovládat čas stromu. Zkus si to! Až budeš chtít zjistit, z čeho strom roste, přejdi v menu do Fotosyntézy.',
+      show: ['crown'], finish: true },
   ],
   photosynthesis: [
     { text: 'Přečti si, proč strom tvoří cukry.', show: ['intro'] },
@@ -113,7 +113,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     if (localPreview) stepNumber.textContent = `${index + 1} / ${steps[chapter].length}`;
     text.textContent = current.text;
     back.hidden = index === 0;
-    const showNext = current.chapter === 'photosynthesis' || (chapter === 'photosynthesis' && index === 0);
+    const showNext = current.finish || (chapter === 'photosynthesis' && index === 0);
     next.textContent = showNext ? 'Další' : 'Přeskočit';
     ringComplete = false;
     if (current.action === 'ring') {
@@ -165,11 +165,14 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   function advance() {
     retryAt = null;
     nightSeen = false;
+    if (step().finish) {
+      close(true);
+      return;
+    }
     if (step().chapter) {
       const destination = step().chapter;
-      const keepSeason = chapter === 'seasons' && destination === 'photosynthesis';
       close(true);
-      select(destination, { keepSeason });
+      select(destination);
       if (!chapter) shell.querySelector('article:not([hidden]) h2')?.focus({ preventScroll: true });
       return;
     }
@@ -265,7 +268,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     document.addEventListener(type, event => {
       const action = step()?.action;
       if (!chapter || guide.contains(event.target)) return;
-      if (type === 'click' && step().chapter === 'photosynthesis') close(true);
+      if (type === 'click' && step().finish) close(true);
       if (retryAt === null && (action === 'pause' || action === 'resume') && pause.contains(event.target)) return;
       if (action === 'sugar' && sugarHeader.contains(event.target)) return;
       if (action === 'ring' && !ringComplete && event.target === canvas && (type === 'click' ||
