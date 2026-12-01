@@ -1351,13 +1351,13 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 .tree-overlay .photosynthesis-windows {
   --flow-toggle-angle: 0deg;
   position: absolute;
-  inset: var(--chapter-nav-top) 1% 6% 70%;
+  inset: var(--chapter-nav-top) 1% var(--chapter-date-bottom) 70%;
   container: photosynthesis-windows / inline-size;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: minmax(132px, 1fr);
-  row-gap: clamp(12px, 2vh, 24px);
+  grid-auto-rows: minmax(max-content, 1fr);
+  row-gap: clamp(8px, 1vh, 16px);
   padding: 6px;
   overflow-x: hidden;
   overflow-y: auto;
@@ -1368,7 +1368,6 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 .tree-overlay .photosynthesis-left-column,
 .tree-overlay .photosynthesis-left-column .annotation-reveal,
 .tree-overlay .photosynthesis-windows,
-.tree-overlay .photosynthesis-windows > .element-ui-okno,
 .tree-overlay .photosynthesis-windows .annotation-reveal {
   scrollbar-width: none;
 }
@@ -1389,10 +1388,8 @@ body.scene-night .chapter-context-guide .transpiration-legend {
 
 .tree-overlay .photosynthesis-windows > .element-ui-okno {
   align-self: start;
-  max-height: 100%;
   box-sizing: border-box;
   padding: 8px 6px;
-  overflow: auto;
 }
 
 .tree-overlay .element-ui-okno[data-chapter="photosynthesis"][data-side="right"]:not(.collapsed) {
@@ -1608,11 +1605,12 @@ body.scene-night .tree-overlay .element-ui-flow-window {
 
 body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay {
   --chapter-playback-top: 78%;
+  --chapter-date-bottom: 6vh;
 }
 
 body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay .season-date-card {
   top: var(--chapter-playback-top);
-  bottom: 6vh;
+  bottom: var(--chapter-date-bottom);
   align-items: end;
   width: max-content;
   font-size: clamp(13px, 1vw, 20px);
@@ -1631,8 +1629,8 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-
 }
 
 @media (max-width: 700px) {
-  body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay .season-date-card {
-    bottom: 4%;
+  body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .tree-overlay {
+    --chapter-date-bottom: 4%;
   }
 
   body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-card .time-playback-buttons button {
@@ -1647,7 +1645,6 @@ body:is([data-chapter="photosynthesis"], [data-chapter="seasons"]) .season-date-
 
   .tree-overlay .photosynthesis-windows {
     inset-inline: 52% 4%;
-    bottom: 24%;
   }
 
   .tree-overlay .photosynthesis-left-column {
