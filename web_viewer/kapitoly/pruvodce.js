@@ -283,9 +283,6 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
 
   return {
     get active() { return Boolean(chapter); },
-    get showsDayCycle() {
-      return chapter === 'seasons' && ['pause', 'resume', 'night'].includes(step()?.action);
-    },
     get holdsTime() {
       return retryAt !== null || chapter === 'photosynthesis' || step()?.action === 'ring';
     },

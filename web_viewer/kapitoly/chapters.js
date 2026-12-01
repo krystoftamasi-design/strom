@@ -1,7 +1,7 @@
 import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_veliciny.js?v=light-consumption-1';
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
 import { createTreeAnnotations } from '../okna/tree_annotations.js?v=guide-hover-1';
-import { createChapterGuide } from './pruvodce.js?v=11';
+import { createChapterGuide } from './pruvodce.js?v=day-clock';
 
 const chapters = [
   ['seasons', 'Období'], ['photosynthesis', 'Fotosyntéza'], ['transpiration', 'Transpirace'],
@@ -344,7 +344,6 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
     get introduction() { return chapter === 'intro'; },
     get chapter() { return chapter; },
     get guideHoldsTime() { return guide.holdsTime; },
-    get guideShowsDayCycle() { return guide.showsDayCycle; },
     select,
     advanceSeason(playbackDelta) {
       return ready && treeAnnotations.advanceSeason(chapter, playbackDelta);

@@ -45,11 +45,17 @@ export function seasonPositionForDay(date) {
   return seasonYear * 4 + quarter + (day - QUARTER_DAYS[quarter]) / (QUARTER_DAYS[quarter + 1] - QUARTER_DAYS[quarter]);
 }
 
+// A month takes 24 / 0.45 seconds at 1×. Keep two real seconds for the night.
+const daylightShare = 1 - (2 * 0.45) / 24;
+
+export function seasonPositionAtDaylightHour(position, hour) {
+  const month = Math.floor(monthClockForSeason(position));
+  return seasonForMonthClock(month + daylightShare * (hour - 6) / 12);
+}
+
 export function solarHoursForMonthClock(clock) {
   const month = Math.floor(clock);
   const progress = clock - month;
-  // A month takes 24 / 0.45 seconds at 1×. Keep two real seconds for the night.
-  const daylightShare = 1 - (2 * 0.45) / 24;
   const elapsedHours = progress < daylightShare
     ? 12 * progress / daylightShare
     : 12 + 12 * (progress - daylightShare) / (1 - daylightShare);
