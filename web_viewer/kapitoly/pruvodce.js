@@ -15,7 +15,7 @@ const steps = {
     { text: 'Klikni na Cukry. Je to hlavní okno téhle kapitoly.', show: ['sugar'], action: 'sugar' },
     { text: 'Horní pruh ukazuje tvorbu cukrů v gramech za minutu, spodní jejich spotřebu.', show: ['sugar-intro'] },
     { text: 'Posuň červený konec do barevné části horního pruhu a omez tvorbu cukrů.',
-      show: ['sugar-handle'], action: 'sugar-limit' },
+      show: ['sugar-production'], action: 'sugar-limit' },
     { text: 'Žlutý pruh ukazuje zásobu z předešlé bilance cukrů. Posuň rok na začátek rašení a sleduj její změnu.',
       show: ['ring', 'stock'], action: 'ring', day: BEECH_CALENDAR.budburst + 6, stopAtTarget: true },
     { text: 'Při rašení strom čerpá ze zásoby, aby vytvořil listy.',
@@ -276,7 +276,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       case 'intro': return [...photo.querySelectorAll('.photosynthesis-title, .chapter-context-guide')];
       case 'sugar': return [sugarHeader];
       case 'sugar-intro': return [sugarHeader, sugarBars];
-      case 'sugar-handle': return [sugarBars.querySelector('.element-ui-balance-limit')];
+      case 'sugar-production': return [...sugarBars.querySelectorAll('.element-ui-balance-lane-top, .element-ui-balance-limit')];
       case 'other-windows': return [...photo.querySelectorAll('[data-window-id]:not([data-window-id="cukry"])')];
       case 'stock': return [shell.querySelector('.season-sugar-stock')];
       default: return [];
@@ -305,7 +305,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
       if (['ring', 'sun', 'crown', 'tree'].includes(target)) return scene.bounds(target) || [];
       const boxes = elementsFor(target).filter(el => el && !el.hidden).map(el => el.getBoundingClientRect())
         .filter(box => box.width > 0 && box.height > 0);
-      if ((target === 'intro' || target === 'sugar-intro') && boxes.length === 2) return enclosingBounds(...boxes);
+      if (['intro', 'sugar-intro', 'sugar-production'].includes(target) && boxes.length === 2) return enclosingBounds(...boxes);
       return boxes;
     }).filter(box => box.right > box.left && box.bottom > box.top).map(box => ({
       left: Math.max(0, Math.floor(box.left - 9)),
