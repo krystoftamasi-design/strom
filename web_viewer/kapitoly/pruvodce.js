@@ -4,7 +4,7 @@ const steps = {
   seasons: [
     { text: 'Slunce zapadá. Zastav ho, než ti zmizí.', show: ['pause', 'sun'], action: 'pause' },
     { text: 'Čas stojí. Stiskni znovu a nech slunce zapadnout.', show: ['pause', 'sun'], action: 'resume' },
-    { text: 'Sleduj, jak se den mění v noc.', show: ['sun', 'tree'], action: 'night' },
+    { text: 'Sleduj, jak se den mění v noc.', show: ['tree'], action: 'night' },
     { text: 'Zase je ráno. Otoč kruhem přes rok až k příštímu jaru, těsně před rašení.',
       show: ['ring', 'tree'], action: 'ring', day: BEECH_CALENDAR.budburst - 0.5, stopAtTarget: true },
     { text: 'Čas zase běží. Sleduj, jak raší listy. Co na to strom spotřebuje?',
@@ -214,6 +214,10 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     }
     if (retryAt !== null) return;
     const { width: cardWidth, height: cardHeight } = card.getBoundingClientRect();
+    if (step().action === 'night') {
+      card.style.translate = '14px 14px';
+      return;
+    }
     const anchor = bounds[0];
     const gap = 14;
     const clampX = x => Math.round(Math.max(gap, Math.min(width - cardWidth - gap, x)));
