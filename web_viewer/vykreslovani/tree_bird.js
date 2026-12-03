@@ -10,7 +10,8 @@ const BIRDS = [
   { angle: 0.92, distance: 0.95, size: 0.95, delay: 37, bend: 1 }
 ];
 // Scene visibility ranges in °C, from the most to the least tolerant visitor.
-const FORAGING_RANGES = [[-14, 36], [-8, 32], [-2, 27]];
+const MIN_RETURN_TEMPERATURE = -3;
+const FORAGING_RANGES = [[MIN_RETURN_TEMPERATURE, 36], [MIN_RETURN_TEMPERATURE, 32], [-2, 27]];
 const FULL_TURN = 2 * Math.PI;
 const ground = (angle, radius) => new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
 const heading = (x, z) => Math.atan2(-z, x); // The beak points along +X.
@@ -269,15 +270,16 @@ function createBirdPose(model, shadowSource, config, index) {
     get canRoost() { return perchStep >= 0; },
     get departing() { return Boolean(departure); },
     cancelDeparture() { departure = undefined; },
-    startDeparture(camera) {
+    startDeparture(camera, quick) {
       const from = bird.position.clone();
       const forward = camera.getWorldDirection(new THREE.Vector3());
       const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
       const cameraPosition = camera.getWorldPosition(new THREE.Vector3());
-      const depth = Math.max(camera.near + 3, 6 + index);
+      const depth = quick ? Math.max(camera.near + 1, 2.5 + index * 0.4) : Math.max(camera.near + 3, 6 + index);
       const side = config.bend;
       const halfViewWidth = depth * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-      const passOffset = Math.min(1 + index * 0.55, halfViewWidth * 0.60);
+      const passOffset = quick ? halfViewWidth * (0.18 + index * 0.1)
+        : Math.min(1 + index * 0.55, halfViewWidth * 0.60);
       const pass = cameraPosition.clone().addScaledVector(forward, depth).addScaledVector(right, side * passOffset);
       const exit = cameraPosition.clone().addScaledVector(forward, depth + 1)
         .addScaledVector(right, side * Math.max(halfViewWidth * 1.6 + 1, 5));
@@ -286,8 +288,11 @@ function createBirdPose(model, shadowSource, config, index) {
       const rise = from.clone().lerp(pass, 0.28);
       rise.y = Math.max(from.y + 0.75, rise.y);
       const path = new THREE.CatmullRomCurve3([from, rise, pass, exit]);
+      const length = path.getLength();
+      const seconds = quick ? THREE.MathUtils.clamp(length / (16 + index), 0.9, 2.1)
+        : THREE.MathUtils.clamp(length / (7 + index), 2.6, 6);
       departure = { kind: 'fly', from, to: exit, path, yaw: bird.rotation.y,
-        seconds: THREE.MathUtils.clamp(path.getLength() / (7 + index), 2.6, 6), elapsed: 0 };
+        seconds, elapsed: 0 };
     },
     setRoute(angle, radius, orbitRadius, perch) {
       const { bend, distance, delay } = config;
@@ -447,12 +452,13 @@ export function createTreeBird({ scene, loader, textureLoader, camera, lighting,
 
   return {
     update(active, branches, delta, airTemperature, sunElevation, winter) {
+      const away = winter || airTemperature < MIN_RETURN_TEMPERATURE;
       let visibleCount = 0;
       for (const [low, high] of FORAGING_RANGES) {
         if (!(airTemperature >= low && airTemperature <= high)) break;
         visibleCount++;
       }
-      if (!active || !branches?.visible || (!winter && visibleCount === 0)) {
+      if (!active || !branches?.visible || (!away && visibleCount === 0)) {
         previousMode = undefined;
         for (const pose of flock || []) {
           pose.cancelDeparture();
@@ -461,10 +467,10 @@ export function createTreeBird({ scene, loader, textureLoader, camera, lighting,
         return;
       }
       if (!flock) {
-        if (!winter) load();
+        if (!away) load();
         return;
       }
-      if (!winter && attached !== branches) {
+      if (!away && attached !== branches) {
         previousMode = undefined;
         branches.updateWorldMatrix(true, false);
         const box = new THREE.Box3().setFromObject(branches);
@@ -487,13 +493,13 @@ export function createTreeBird({ scene, loader, textureLoader, camera, lighting,
         attached = branches;
       }
       const night = sunElevation <= 0;
-      const mode = winter ? 'winter' : night ? 'night' : 'day';
+      const mode = away ? 'away' : night ? 'night' : 'day';
       const still = reducedMotion.matches;
       if (mode !== previousMode) {
         for (const pose of flock) {
           const leaveAtDusk = mode === 'night' && previousMode === 'day' && pose !== roostingBird;
-          if (!still && pose.bird.visible && ((winter && delta > 0) || leaveAtDusk)) {
-            if (!pose.departing) pose.startDeparture(camera);
+          if (!still && pose.bird.visible && ((away && delta > 0) || leaveAtDusk)) {
+            if (away || !pose.departing) pose.startDeparture(camera, away);
           } else {
             pose.cancelDeparture();
           }
@@ -504,7 +510,7 @@ export function createTreeBird({ scene, loader, textureLoader, camera, lighting,
       flock.forEach((pose, index) => {
         if (pose.departing) {
           pose.update(still, delta, false);
-        } else if (!winter && (night ? pose === roostingBird : index < visibleCount)) {
+        } else if (!away && (night ? pose === roostingBird : index < visibleCount)) {
           pose.update(still, delta * pace, night);
         } else {
           pose.bird.visible = pose.shadow.visible = false;
