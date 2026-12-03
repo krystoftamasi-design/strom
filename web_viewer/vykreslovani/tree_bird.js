@@ -415,7 +415,7 @@ function createBirdPose(model, shadowSource, config, index) {
 }
 
 export function createTreeBird({ scene, loader, textureLoader, camera, lighting, reducedMotion }) {
-  let flock, loading = false, failed = false, attached, roostingBird, previousNight;
+  let flock, loading = false, failed = false, attached, roostingBird, previousMode;
   function load() {
     if (loading || failed) return;
     loading = true;
@@ -446,23 +446,26 @@ export function createTreeBird({ scene, loader, textureLoader, camera, lighting,
   }
 
   return {
-    update(active, branches, delta, airTemperature, sunElevation) {
+    update(active, branches, delta, airTemperature, sunElevation, winter) {
       let visibleCount = 0;
       for (const [low, high] of FORAGING_RANGES) {
         if (!(airTemperature >= low && airTemperature <= high)) break;
         visibleCount++;
       }
-      if (!active || !branches?.visible || visibleCount === 0) {
-        previousNight = undefined;
+      if (!active || !branches?.visible || (!winter && visibleCount === 0)) {
+        previousMode = undefined;
         for (const pose of flock || []) {
           pose.cancelDeparture();
           pose.bird.visible = pose.shadow.visible = false;
         }
         return;
       }
-      if (!flock) { load(); return; }
-      if (attached !== branches) {
-        previousNight = undefined;
+      if (!flock) {
+        if (!winter) load();
+        return;
+      }
+      if (!winter && attached !== branches) {
+        previousMode = undefined;
         branches.updateWorldMatrix(true, false);
         const box = new THREE.Box3().setFromObject(branches);
         const radius = Math.max(3, Math.min(box.max.x - box.min.x, box.max.z - box.min.z) * 0.5);
@@ -484,19 +487,24 @@ export function createTreeBird({ scene, loader, textureLoader, camera, lighting,
         attached = branches;
       }
       const night = sunElevation <= 0;
+      const mode = winter ? 'winter' : night ? 'night' : 'day';
       const still = reducedMotion.matches;
-      if (night && previousNight === false && !still) {
+      if (mode !== previousMode) {
         for (const pose of flock) {
-          if (pose !== roostingBird && pose.bird.visible) pose.startDeparture(camera);
+          const leaveAtDusk = mode === 'night' && previousMode === 'day' && pose !== roostingBird;
+          if (!still && pose.bird.visible && ((winter && delta > 0) || leaveAtDusk)) {
+            if (!pose.departing) pose.startDeparture(camera);
+          } else {
+            pose.cancelDeparture();
+          }
         }
       }
-      previousNight = night;
+      previousMode = mode;
       const pace = 0.45 + 0.55 * THREE.MathUtils.smoothstep(sunElevation, 0, 10);
       flock.forEach((pose, index) => {
-        if (!night) pose.cancelDeparture();
-        if (night && pose.departing) {
+        if (pose.departing) {
           pose.update(still, delta, false);
-        } else if (night ? pose === roostingBird : index < visibleCount) {
+        } else if (!winter && (night ? pose === roostingBird : index < visibleCount)) {
           pose.update(still, delta * pace, night);
         } else {
           pose.bird.visible = pose.shadow.visible = false;
