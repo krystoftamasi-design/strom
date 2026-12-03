@@ -108,6 +108,128 @@ history:
 - Ve Fotosyntéze umístit kontextový text pod nadpis kapitoly.
 - Stav podnětů: Čeká; podobu a chování je potřeba navrhnout a následně ověřit.
 
+## Test průvodce Obdobím a Fotosyntézou — datum nepotvrzeno
+
+- Kontext: komentovaný průchod webem. Účastnice zkouší průvodce, okna a změny světla a vody. Záznam zachycuje i nápovědu a debatu s autorem.
+- Zdroj: `podklady/AUDIO/untitled.mp3` (13:16). Časy odkazují na přibližný začátek úseků. Automatický přepis nerozlišuje mluvčí. Bez obrazu nelze potvrdit, které prvky byly v daném okamžiku otevřené nebo zvýrazněné.
+
+### Pozorované potíže
+
+- **Období a průvodce** (00:25–01:13, 02:10–02:30, 06:13–06:31). Nebylo jasné, zda má účastnice sama zastavit kruh na jaře a kdy může pokračovat. V rozhovoru zaznívá otázka, zda lze otevřít více oken, a chybějící vysvětlení ovládání času.
+- **Zvýraznění ve Fotosyntéze** (04:26–05:20). Při najetí na částice a linky byl efekt obtížně rozpoznatelný nebo působil nekonzistentně. U tlačítek +/− bylo rozsvícení a zvětšení postřehnutelné.
+- **Výpočty a zásoba cukrů** (08:15–09:55). Z násobení ve vzorci nebylo jasné, co výpočet dává. Význam hodnoty v kilogramech se objasnil až v rozhovoru jako celková zásoba cukrů. Později zazněla připomínka ke zploštělému zobrazení textu na kruhu (10:14–10:45).
+- **Omezení vody a reset** (03:01–03:46, 11:27–12:56). Vliv výrazného ubrání vody byl pozorovatelný. Při zkoušení obnovy vznikla otázka, co strom oživí a že použité ovládání resetuje celý strom.
+
+### Co fungovalo
+
+- Rašení listů vyvolalo kladnou reakci (00:45–00:50). Účastnice také výslovně ocenila průvodce (06:31–06:34).
+- Výrazná změna po ubrání vody byla ve scéně vidět rychle. V debatě zaznělo, že současná míra detailu dává prostor sledovat změnu bez zahlcení (07:29–07:55).
+
+### Podněty k řešení a ověření
+
+- Vyzkoušet pokyn „Otáčej kruhem, dokud nebude jaro“, jasné potvrzení splnění a vysvětlení pauzy i změny rychlosti přímo v průvodci Obdobím.
+- Ověřit zvýraznění částic a linek v otevřených i zavřených oknech. U vzorců ukázat název výsledku a jednotku. Hodnotu v kilogramech přímo označit jako zásobu cukrů.
+- U resetu popsat, co obnovuje. Při odumírání zobrazit příčinu, pokud ji model dokáže určit.
+
+### Přepis nahrávky
+
+<details>
+<summary>Rozbalit přepis (13:16)</summary>
+
+Automatický přepis s opravenými zjevnými chybami rozpoznávání. Hranaté závorky označují nejisté pasáže.
+
+**00:00** Zahajujeme testování s [jméno nezřetelné]. To je jako seriózný test. Testovací králík. Takže jsme dospěli k tomu, že prostě testovací králík [nesrozumitelné].
+
+**00:24** Ale začít znovu. Že ho to nezaseklo. Pokračujeme v test. Nezaseklo. Ten kruh [nesrozumitelné]. [nesrozumitelné] Ne, já jsem myslel, že mi to pustí, že to musím stopnout sám.
+
+**00:39** Dál. No možná, kdyby tam bylo „Toč kruhem, dokud nebude jaro“. OK, tak sledujeme, jak raší listy. To je paráda. Jak automaticky ten pátý?
+
+**00:55** Jak automaticky? No tam může být jenom „Další“. [nesrozumitelné] A pak můžu jít na Fotosyntézu. [nesrozumitelné]
+
+**01:09** Ale když to spustíš poprvé, tak ti to pustí, a už to pak [nesrozumitelné]. Menší čas u sedmičky.
+
+**02:09** Menší? Tam byla taková prodleva. Aha, mně přišlo, že to bylo rychle právě. Aha, tak další čas u sedmičky. Možná ne. Já jsem se tě chtěla zeptat na to, jestli si můžu otevřít i víc oken. [nesrozumitelné]
+
+**02:29** To ne. [nesrozumitelné] Takže si můžu dělat tyto srandičky? Jo challenge Tady s tím vlastně nic nemůžu dělat, co? A jenom
+
+**02:43** A jenom tady můžu omezit světlo. Mraky.
+
+**03:00** To zabiju [nesrozumitelné] Jen zjistím, co se stane, jak rychle se to stane. [nesrozumitelné]
+
+**03:16** Ty to píše, že vidíš, že nemá zásobu. No [nesrozumitelné] Já si nezakážu Jako co? To že ho můžeš oživit takhle?
+
+**03:30** Ještě by se tam muselo vysvětlit, že to resetuje ten strom. [nesrozumitelné] Jo, jo, tak v tom případě bych [nesrozumitelné].
+
+**03:45** Ne. Je to hrozně cool. A já ti to říkám pořád, takže ty už prostě si to ode mě vůbec neappreciatuješ. Mega.
+
+**04:00** [nesrozumitelné] Protože už je to tak dobrý, že to nepotřebuje ani testovat. [nesrozumitelné]
+
+**04:14** [nesrozumitelné] Mega cool. A třeba... Ale tohle testování vůbec není promyšlený, zjeda. Ne. Ne. [nesrozumitelné] Když si najedeš na to, tak se to zmenšuje.
+
+**04:29** Ale to nezmenšuješ ty, fakt? Hover částic nějak nefunguje. A třeba to...
+
+**04:44** Jo, tak vůbec hover nefunguje nikdy. Ale teď to udělalo. Jednou. Jo, někde, někde, někde. I ty linky asi možná. Ale ty pluska mínuska to dělají. Ony se rozsvítí, trošku se zvětší.
+
+**04:59** Jo, tak hover funguje jenom, když to okno [nesrozumitelné], ne? [nesrozumitelné] Když to máš otevřené, je to větší, no.
+
+**05:19** Asi jo, asi. Co? Ale ne, myslím, že tyhle ty partikly. Je to hodně stále. [nesrozumitelné] Ale teď je noc.
+
+**05:36** No teď je den. No teď je den. A teď, když si odjedeš, tak jsou malý. A možná tam stojí ještě za...
+
+**05:54** Nemyslíš si, že bys mohl stopnout, takže bys vypnul tu noc? Ne, to je přirozený proces, že jo. A nepřijde mi, ty si ji zkrátil dost, že?
+
+**06:10** Jo, jo. [nesrozumitelné] A vlastně v tom období ještě chybí vysvětlení toho času. Protože tam je to jenom stop a ještě není, že se může zrychlit. No jasně, jestli to máš zrychlit, zpomalit, tak bych nerušila tu noc vůbec.
+
+**06:25** Ale že tam nebylo v tom období, v tom průvodci, že tam nebylo, že? Jo, jo. A ten průvodce je super. Jo? Mhm. To je hezké. [nesrozumitelné] Jde ten průvodce od začátku? [nesrozumitelné]
+
+**06:44** Proč jako? Protože to vůbec nefunguje [nesrozumitelné]. To se moc líbí. Tak je to hezký, no. [nesrozumitelné] Proč jsou nefunkční?
+
+**06:59** Protože to není vidět na tom stromě. Ten bar je jenom takovou nálka. Ty změny tam nejsou tak vidět, pokud nezabiješ strom nebo pokud neopadává listí. Jakože není to prostě tak, že bys to zazoomal a viděl, jak to tam prostě není.
+
+**07:15** Jo, to jo. Jakože je to méně jako vizuální, nebo jako... Ale ne, jako mě... [nesrozumitelné]
+
+**07:29** Jasně, no. Ale zase, kdyby si chtěl dělat ten detail, tak by to znamenalo, že bys musel vypustit tyhle věci, protože to bylo přece tak strašně overwhelming. Že od mě přijde jako, že je tam taková jako rovnováha,
+
+**07:43** Nějakou změnu tam vidíš. Třeba u vody, když ho zabiješ, je to docela v reálném čase. To je prostě rychlovka a to je super. Stahování ještě není animované. [nesrozumitelné]
+
+**08:10** No to pod tím. No, ne to je dobrý, ale to nad tím. Teď z čeho se to vypočítává vlastně? A možná to obarvím zase zpátky do těch barev. Je tam „krát“, myslím, takže by mi asi došlo, že se tam něco počítá, ale nechápu co.
+
+**08:29** Ještě krát světlo, krát voda, krát světlo. Jo, ale co tím získáš? [nesrozumitelné] [nesrozumitelné] Protože se to násobí [nesrozumitelné]. To se nenásobí [nesrozumitelné].
+
+**08:45** [nesrozumitelné] Ale tady třeba ještě světlo, voda. [nesrozumitelné]
+
+**08:59** Pokud nechceš vysvětlit, co to znamená, tak to dej pryč. Když to bude světlo krát aktivita, tak krát dvě procenta. [nesrozumitelné]
+
+**09:13** [nesrozumitelné] A ty kila? Co to je?
+
+**09:27** [nesrozumitelné] To bylo v tom průvodci? [nesrozumitelné] Já si zapomněla. To je zásoba. Jako celková. Jo, jako celková zásoba těch cukrů.
+
+**09:42** To ti samotné došlo? Jo, má to tam tu barvičku. [nesrozumitelné] Pavel taky říkal, že mu to došlo až po nějaký další době. [nesrozumitelné] No jo, tak to myslím nějaké jinou barvičce, ano.
+
+**10:08** No, dobře, já asi. Já využívám všechny barvy kromě zelené. Počkej, tak mě to barva nevadí, mně vadí ten font, nebo font jakoby, jak je to tak spláclý.
+
+**10:25** Ten font? Ten font jako takový je v pohodě, ale to roztažení, nevím, vypadá to tak… Jako čeho? Já vím, že je to položené na té podložce a točí se to, ale to roztažení vypadá zvláštně trošku.
+
+**10:44** Dává to smysl, že to dělá tu prostorovost tím, že se točí ta podložka, ale…
+
+**11:17** To se mu nic neudělalo. [nesrozumitelné] třeba vodu. Ale pak jsi mi řekl, co ho oživí.
+
+**11:31** No a já jsem řekl, ale to tak není udělaný. [nesrozumitelné] Jak to počítá, tak jsem hrozně ubrala na nějakou dobu. Jo. [nesrozumitelné]
+
+**11:46** Přitom když mu to jednou ubereš, to je ještě v pohodě, ale když jsem ještě trošku ubrala, no… Tak on si pak udělal jen kousek.
+
+**12:00** To číslo je hodně menší. No, on si udělal jen kousek. Jo. Ale problém je, že když to pak necháš zase… A, teď je to celé lepší. Ale vidíš, že mu to furt ubírá a [nesrozumitelné] umírá prostě.
+
+**12:17** Jo, jistě, ale to je dobré. No, jako je, ale když [nesrozumitelné], tak se to exponenciálně jakoby… Jo. Asi to tak funguje, ale je těžký ho pak zachránit, takže jako docela no.
+
+**12:31** Ale teď to docela funguje. [nesrozumitelné] Horší je, když mu ve špatný čas ubereš úplně. [nesrozumitelné]
+
+**12:46** Jako možná, když ho zabiješ, tak něco na toho vyskočí, že proč umře. Jo, možná, jo.
+
+**13:02** Ale je to konec. Jsem impressed. Můžeme vypnout test? Podcast.
+
+</details>
+
 ## Pravidla struktury
 
 - Každý test má nadpis `##` s označením a datem, následuje kontext, zdroj pozorování a omezení závěrů.
