@@ -163,18 +163,20 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       ${paint ? `
       // Interpolate the angle on a circle so triangles can cross the UV seam.
       float angle = atan(vBarkPaintAngle.y, vBarkPaintAngle.x) / 6.28318530718;
-      float left = vBarkPaintBounds.x;
-      float right = vBarkPaintBounds.y;
+      const float textureScale = 0.75;
+      float center = (vBarkPaintBounds.x + vBarkPaintBounds.y) * 0.5;
+      float left = mix(center, vBarkPaintBounds.x, textureScale);
+      float right = mix(center, vBarkPaintBounds.y, textureScale);
       // The baked V scale used the original 3427 px image at the same width.
-      float v = vBarkPaintBounds.z * (32.0 * 3427.0 / 6952.0);
+      float v = vBarkPaintBounds.z * (32.0 * 3427.0 / 6952.0) * textureScale;
       float offset = (right - left) * abs(angle);
       vec3 leftPaint = texture2D(uBarkPaint, vec2(left + offset, v)).rgb;
       vec3 rightPaint = texture2D(uBarkPaint, vec2(right - offset, v)).rgb;
       float blend = smoothstep(-0.09, 0.09, angle);
       vec3 paintedColor = mix(rightPaint, leftPaint, blend);
       float luminance = dot(paintedColor, vec3(0.2126, 0.7152, 0.0722));
-      float highlights = 0.09 * smoothstep(0.30, 0.44, luminance);
-      float barkTone = max(0.012, 0.21 + (luminance - 0.24) * 2.1 + highlights);
+      float highlights = 0.035 * smoothstep(0.30, 0.44, luminance);
+      float barkTone = max(0.012, 0.21 + (luminance - 0.24) * 1.35 + highlights);
       vec3 gradedColor = max(vec3(0.0), vec3(barkTone) + (paintedColor - luminance) * 0.45);
       vec3 barkDisplay = gradedColor * uBarkPaintBrightness
         * mix(0.4, 1.0, smoothstep(0.12, 0.85, lightValue));
