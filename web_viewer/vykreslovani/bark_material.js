@@ -9,7 +9,7 @@ export async function loadBarkReference() {
 export async function loadBarkPaint(loader) {
   const texture = await loader.loadAsync(new URL('../web_assets/drevo/kura.webp?v=3', import.meta.url).href);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapT = THREE.MirroredRepeatWrapping;
+  texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
   return texture;
 }
 
@@ -163,7 +163,7 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       ${paint ? `
       // Interpolate the angle on a circle so triangles can cross the UV seam.
       float angle = atan(vBarkPaintAngle.y, vBarkPaintAngle.x) / 6.28318530718;
-      const float textureScale = 0.75;
+      const float textureScale = 1.25;
       float center = (vBarkPaintBounds.x + vBarkPaintBounds.y) * 0.5;
       float left = mix(center, vBarkPaintBounds.x, textureScale);
       float right = mix(center, vBarkPaintBounds.y, textureScale);
