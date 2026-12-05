@@ -304,6 +304,10 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   const labels = [];
   let lightInk = false;
   let activeSeason = model.season;
+  let activeChapter;
+  const theme = getComputedStyle(document.querySelector('.tree-overlay'));
+  const photosynthesisInk = theme.getPropertyValue('--ui-light').trim();
+  const transpirationInk = theme.getPropertyValue('--ui-water').trim();
   const labelWidth = 768, labelHeight = 192, labelResolution = 1;
   for (let i = 0; i < SEASONS.length; i++) {
     const image = document.createElement('canvas');
@@ -513,12 +517,15 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
         wheelRemaining = timeline.position >= guideLimit ? 0 : wheelRemaining - advance;
       }
       const advanced = timeline.update(chapter, Boolean(drag) || movingByWheel, playbackDelta);
-      if (nextLightInk !== lightInk || model.season !== activeSeason) {
+      if (nextLightInk !== lightInk || model.season !== activeSeason || chapter !== activeChapter) {
+        activeChapter = chapter;
         lightInk = nextLightInk;
         activeSeason = model.season;
         ink.set(lightInk ? 0xf2f3e9 : 0x171813);
         stockInk.color.set(lightInk ? 0xf2f3e9 : 0x151d3a);
-        activeInk.set(lightInk ? 0xb2ff7c : 0x52a52e);
+        const greenInk = lightInk ? 0xb2ff7c : 0x52a52e;
+        activeInk.set(chapter === 'photosynthesis' ? photosynthesisInk
+          : chapter === 'transpiration' ? transpirationInk : greenInk);
         activeIndex.value = SEASONS.indexOf(activeSeason);
         labels.forEach(label => label.userData.draw());
       }
