@@ -6,20 +6,35 @@ export async function loadBarkReference() {
   return response.json();
 }
 
+export async function loadBarkPaint(loader) {
+  const texture = await loader.loadAsync(new URL('../web_assets/drevo/kura.webp', import.meta.url).href);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapT = THREE.MirroredRepeatWrapping;
+  return texture;
+}
+
 export async function loadBarkAttributes(modelUrl) {
   const base = modelUrl.replace(/\.glb$/, '');
-  const values = await Promise.all(['trunk','roots'].map(async kind => {
+  const kinds = ['trunk', 'roots'];
+  if (base.endsWith('/strom_web_fast')) kinds.push('paint');
+  const values = await Promise.all(kinds.map(async kind => {
     const response = await fetch(`${base}_bark_${kind}.bin`);
     if (!response.ok) throw Error(`Chybí kresba kůry: ${kind}`);
     return new Uint16Array(await response.arrayBuffer());
   }));
-  return { trunk: values[0], roots: values[1] };
+  return { trunk: values[0], roots: values[1], paint: values[2] };
 }
 
-export function attachBarkAttributes(geometry, data, isRoot = false) {
+export function attachBarkAttributes(geometry, data, isRoot = false, paint = null) {
   if (data.length !== geometry.attributes.position.count * 3) throw Error('Nesouhlasí kresba kůry s geometrií modelu');
   geometry.setAttribute('barkPattern',new THREE.BufferAttribute(data,3,true));
   const positions = geometry.attributes.position;
+  if (paint) {
+    if (paint.length !== positions.count * 5) throw Error('Nesouhlasí UV kůry s geometrií modelu');
+    const buffer = new THREE.InterleavedBuffer(paint, 5);
+    geometry.setAttribute('barkPaintBounds', new THREE.InterleavedBufferAttribute(buffer, 3, 0, true));
+    geometry.setAttribute('barkPaintAngle', new THREE.InterleavedBufferAttribute(buffer, 2, 3, true));
+  }
   const distances = new Float32Array(positions.count);
   let extent = 1;
   for (let i = 0; i < positions.count; i++) {
@@ -33,15 +48,16 @@ export function attachBarkAttributes(geometry, data, isRoot = false) {
   geometry.setAttribute('barkWaterDistance', new THREE.BufferAttribute(distances, 1));
 }
 
-export function createBarkMaterial(reference, leafReference, uniforms, water = { value: new THREE.Vector4() }) {
+export function createBarkMaterial(reference, leafReference, uniforms, water = { value: new THREE.Vector4() }, paint = null) {
   const material = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.FrontSide });
-  material.name = 'Bark_GraphML_Tree (Blender reference)';
+  material.name = paint ? 'Buk – malovaná kůra' : 'Bark_GraphML_Tree (Blender reference)';
   material.toneMapped = false;
-  material.customProgramCacheKey = () => `blender_bark_reference_emissive_water_v4_${leafReference.display3D ? '3d' : '2d'}`;
+  material.customProgramCacheKey = () => `blender_bark_reference_emissive_water_v5_${leafReference.display3D ? '3d' : '2d'}_${paint ? 'paint' : 'reference'}`;
   material.onBeforeCompile = (shader, renderer) => {
     const use3D = Boolean(leafReference.display3D && (!renderer || renderer.capabilities?.isWebGL2));
     Object.assign(shader.uniforms, {
       uBarkDiffuse: { value: leafReference.diffuse },
+      uBarkPaint: { value: paint },
       uBarkDisplay: { value: leafReference.display },
       uBarkDisplay3D: { value: leafReference.display3D },
       uBarkInvert: { value: reference.invert },
@@ -56,6 +72,11 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       uWaterSurface: water
     });
     shader.vertexShader = `
+      ${paint ? `
+      attribute vec3 barkPaintBounds;
+      attribute vec2 barkPaintAngle;
+      varying vec3 vBarkPaintBounds;
+      varying vec2 vBarkPaintAngle;` : ''}
       attribute vec3 barkPattern;
       attribute float barkWaterDistance;
       varying vec3 vBarkPattern;
@@ -64,12 +85,19 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       varying vec3 vBarkWaterPosition;
     ` + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
+      ${paint ? `
+      vBarkPaintBounds = barkPaintBounds;
+      vBarkPaintAngle = barkPaintAngle * 2.0 - 1.0;` : ''}
       vBarkPattern = barkPattern;
       vBarkUv = uv;
       vBarkWaterDistance = barkWaterDistance;
       vBarkWaterPosition = position;
     `);
     shader.fragmentShader = `
+      ${paint ? `
+      uniform sampler2D uBarkPaint;
+      varying vec3 vBarkPaintBounds;
+      varying vec2 vBarkPaintAngle;` : ''}
       uniform sampler2D uBarkDiffuse;
       ${use3D ? 'uniform mediump sampler3D uBarkDisplay3D;' : 'uniform sampler2D uBarkDisplay;'}
       uniform float uBarkInvert;
@@ -122,13 +150,27 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       }`}
     `);
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+      ${paint ? 'diffuseColor.rgb = vec3(0.8);' : `
       // The original image -> Invert Color -> Diffuse BSDF, in linear RGB.
       vec3 sourceColor=texture2D(uBarkDiffuse,vBarkUv).rgb;
-      diffuseColor.rgb=mix(sourceColor,vec3(1.0)-sourceColor,uBarkInvert);
+      diffuseColor.rgb=mix(sourceColor,vec3(1.0)-sourceColor,uBarkInvert);`}
     `);
     shader.fragmentShader = shader.fragmentShader.replace('#include <envmap_fragment>', `
       #include <envmap_fragment>
       float lightValue=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(0.2126,0.7152,0.0722));
+      ${paint ? `
+      // Interpolate the angle on a circle so triangles can cross the UV seam.
+      float angle = atan(vBarkPaintAngle.y, vBarkPaintAngle.x) / 6.28318530718;
+      float left = vBarkPaintBounds.x;
+      float right = vBarkPaintBounds.y;
+      float v = vBarkPaintBounds.z * 32.0;
+      float offset = (right - left) * abs(angle);
+      vec3 leftPaint = texture2D(uBarkPaint, vec2(left + offset, v)).rgb;
+      vec3 rightPaint = texture2D(uBarkPaint, vec2(right - offset, v)).rgb;
+      float blend = smoothstep(-0.09, 0.09, angle);
+      vec3 barkDisplay = mix(rightPaint, leftPaint, blend)
+        * mix(0.4, 1.0, smoothstep(0.12, 0.85, lightValue));
+      ` : `
       // CONSTANT switches at the right stop (1.0), not the black stop (0.16).
       float edgeWidth = uBarkToonSteps == 0.0 ? 0.1 : 0.035;
       float ramp = smoothstep(uBarkThreshold-edgeWidth,uBarkThreshold+edgeWidth,lightValue);
@@ -136,7 +178,7 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       // Blender's actual Noise -> Manhattan Voronoi -> EASE ramp sampled on
       // this mesh. No invented trunk/root color or screen-space grain.
       vec3 result=mix(base,min(base,vBarkPattern),uBarkDarken);
-      vec3 barkDisplay = barkDisplayTransform(result);
+      vec3 barkDisplay = barkDisplayTransform(result);`}
       outgoingLight = barkDisplay * uSceneIllumination;
       if (uMoonIntensity > 0.0001) {
         float moonFacing = max(dot(normalize(normal), normalize(uMoonDirection)), 0.0);

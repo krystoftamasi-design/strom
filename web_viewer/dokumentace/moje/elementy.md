@@ -132,6 +132,10 @@ Definice spojení
 - Fotony používají tři varianty žlutého ručního tahu a natáčejí se podle směru letu.
 - Při plném osvětlení se vysílají až čtyři fotony za sekundu modelového času.
 
+### Kůra buku
+
+- Kmen a větve výchozího webového modelu pokrývá malovaná textura kůry. Její kresba sleduje délku a obvod dřeva. Okraje textury se kolem obvodu plynule prolínají.
+
 ### Růst listů
 
 - Nové listy při jarním rašení vyraší v jedné skupině a společně se rozvinou, i po rychlém posunu přes jaro. Pokud cukry pokryjí jen část koruny, vyberou se listy od konce pořadí opadu. Jako první se tedy do výběru počítají ty, které na podzim opadly poslední.

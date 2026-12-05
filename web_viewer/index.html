@@ -1178,7 +1178,7 @@
     import { setupLeafBreeze } from './listy/leaf_breeze.js?v=ipad-smooth-1';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { PhotolysisSystem } from './vykreslovani/photolysis_system.js?v=winter-particles-2';
-    import { loadBarkReference, loadBarkAttributes, attachBarkAttributes, createBarkMaterial } from './vykreslovani/bark_material.js?v=opt-lut-1';
+    import { loadBarkReference, loadBarkAttributes, attachBarkAttributes, createBarkMaterial, loadBarkPaint } from './vykreslovani/bark_material.js?v=paint-1';
     import { loadLeafReference, loadLeafAttributes, attachLeafAttributes, createLeafMaterial, createLeafDepthMaterial, setLeafEdgeTransition } from './vykreslovani/leaf_material.js?v=ipad-smooth-2';
     import { LeafControls } from './listy/leaf_controls.js?v=ipad-smooth-2';
     import { crossedSpring, advanceVisibleGrowth, leafFallTimeStep } from './listy/leaf_growth_timing.js?v=2';
@@ -1517,7 +1517,9 @@
 
     // 5. TOON / CEL-SHADING SHADERS (EXACT 1:1 REPLICATION OF BLENDER NPR MAT 003, 005 & SEASON)
     const textureLoader = new THREE.TextureLoader();
-    const [leafReference, barkReference, branchDryingReference] = await Promise.all([loadLeafReference(textureLoader), loadBarkReference(), loadBranchDryingReference()]);
+    const [leafReference, barkReference, branchDryingReference, barkPaint] = await Promise.all([
+      loadLeafReference(textureLoader), loadBarkReference(), loadBranchDryingReference(), loadBarkPaint(textureLoader)
+    ]);
 
     const shaderUniforms = {
       uSunDirection: { value: new THREE.Vector3(0.5, 0.8, 0.4).normalize() },
@@ -1549,6 +1551,7 @@
     const leafDepthMat2 = createLeafDepthMaterial(1, leafReference, shaderUniforms);
     const leafBreeze = setupLeafBreeze([leafToonMat1, leafToonMat2, leafDepthMat1, leafDepthMat2], { leafCenters: true });
     const barkToonMat = createBarkMaterial(barkReference, leafReference, shaderUniforms);
+    const paintedBarkMat = createBarkMaterial(barkReference, leafReference, shaderUniforms, undefined, barkPaint);
     const canopyOcclusion = new CanopyOcclusion(leafReference, shaderUniforms);
     let preparingTree = true;
 
@@ -1655,8 +1658,8 @@
               // TRUNK & BRANCHES (Plane001_2)
               else {
                 trunkMesh = node;
-                attachBarkAttributes(node.geometry, barkAttributes.trunk);
-                node.material = barkToonMat;
+                attachBarkAttributes(node.geometry, barkAttributes.trunk, false, barkAttributes.paint);
+                node.material = barkAttributes.paint ? paintedBarkMat : barkToonMat;
               }
             }
           });
