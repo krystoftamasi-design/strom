@@ -144,7 +144,9 @@ Definice spojení
 
 ### Slunce
 
-- Slunce je u obzoru oranžové a výš na obloze světle žluté. Jeho poloha, barva a viditelnost se řídí výškou nad obzorem i při vypnutých popiscích a paprscích.
+- Slunce je u obzoru oranžové a výš na obloze světle žluté. Jeho poloha, barva a viditelnost se řídí výškou nad obzorem i při vypnutých směrových pomůckách.
+
+- Malované paprsky se s rostoucí dostupností světla vysouvají zpoza kotouče. Při 0 % jsou skryté a při 100 % jsou vysunuté do polohy z dodané textury.
 
 ### Mraky
 

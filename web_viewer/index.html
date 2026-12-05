@@ -1382,13 +1382,16 @@
     sunHelpersGroup.visible = false;
     lightsGroup.add(sunHelpersGroup);
 
-    // Visible sun disc, independent of the optional direction helpers.
-    // Render the supplied PNG directly, including all original brush coverage.
-    const sunSurfaceTexture = new THREE.TextureLoader().load('./web_assets/sun_brush_user.png?v=92a8bc3f');
-    sunSurfaceTexture.colorSpace = THREE.SRGBColorSpace;
-    sunSurfaceTexture.generateMipmaps = false;
-    sunSurfaceTexture.minFilter = THREE.LinearFilter;
-    sunSurfaceTexture.magFilter = THREE.LinearFilter;
+    // Visible sun disc and brush rays, independent of direction helpers.
+    const sunTextureLoader = new THREE.TextureLoader();
+    const [sunSurfaceTexture, sunRayTexture] = ['slunce.png', 'paprsky.png'].map(name => {
+      const texture = sunTextureLoader.load('./web_assets/sun/' + name);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.generateMipmaps = false;
+      texture.minFilter = THREE.LinearFilter;
+      return texture;
+    });
+    const sunRayAmount = { value: 0 };
     const sunMat = new THREE.SpriteMaterial({
       map: sunSurfaceTexture,
       color: 0xffffff,
@@ -1400,18 +1403,25 @@
     });
     const sunHorizonColor = new THREE.Color(0xff4f27);
     const sunDayColor = new THREE.Color(0xffedac);
-    // Keep the original PNG's brush coverage while letting daylight set its hue.
-    sunMat.customProgramCacheKey = () => 'sun_brush_daylight_colour_1';
+    sunMat.customProgramCacheKey = () => 'sun_brush_radial_rays';
     sunMat.onBeforeCompile = shader => {
+      shader.uniforms.uSunRayMap = { value: sunRayTexture };
+      shader.uniforms.uSunRayAmount = sunRayAmount;
+      shader.fragmentShader = `uniform sampler2D uSunRayMap;
+        uniform float uSunRayAmount;
+      ` + shader.fragmentShader;
       shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-        #include <map_fragment>
         #ifdef USE_MAP
-          diffuseColor.rgb = diffuse * mix(0.85, 1.0, clamp(sampledDiffuseColor.r, 0.0, 1.0));
+          vec4 disc = texture2D(map, vMapUv);
+          float rayScale = mix(0.5, 1.0, uSunRayAmount);
+          vec2 rayUv = (vMapUv - 0.5) / rayScale + 0.5;
+          float rays = texture2D(uSunRayMap, rayUv).a * step(0.001, uSunRayAmount);
+          diffuseColor.a *= disc.a + rays * (1.0 - disc.a);
         #endif
       `);
     };
     const sunMesh1 = new THREE.Sprite(sunMat);
-    sunMesh1.scale.set(6, 6, 1);
+    sunMesh1.scale.set(6, 6 * 346 / 374, 1);
     const sunMarkerDistance = 22;
     sunMesh1.position.copy(sun1.position).sub(sun1.target.position).normalize().multiplyScalar(sunMarkerDistance).add(sun1.target.position);
     lightsGroup.add(sunMesh1);
@@ -4564,6 +4574,7 @@
       if (playbackDelta > 0 && typeof updatePhotonFlow === 'function') updatePhotonFlow(playbackDelta, simulationNow);
       if (typeof updateSapWaterLabel === 'function') updateSapWaterLabel(playbackDelta, simulationNow);
       camera.updateMatrixWorld();
+      sunRayAmount.value = THREE.MathUtils.clamp(ecology.light, 0, 1);
       const cloudAmount = sunClouds.update(ecology, playbackDelta);
       studioColor.copy(baseSceneBackground).lerp(overcastBackground, cloudAmount * 0.55);
       chapterApp.updateScene();
