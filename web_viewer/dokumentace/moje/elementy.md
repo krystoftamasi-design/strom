@@ -134,7 +134,7 @@ Definice spojení
 
 ### Kůra buku
 
-- Kmen a větve výchozího webového modelu pokrývá malovaná textura kůry. Její kresba sleduje délku a obvod dřeva. Okraje textury se kolem obvodu plynule prolínají. Za denního světla je kůra šedohnědá s tmavými rýhami a světlejšími skvrnami.
+- Kmen, větve a kořeny výchozího webového modelu pokrývá malovaná textura kůry. Její kresba sleduje délku a obvod dřeva. Okraje textury se kolem obvodu plynule prolínají. Za denního světla je kůra šedohnědá s tmavými rýhami a světlejšími skvrnami. Kořeny mají výrazně tmavší odstín, ve kterém zůstává čitelná kresba kůry.
 
 ### Růst listů
 

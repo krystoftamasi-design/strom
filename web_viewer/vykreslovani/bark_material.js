@@ -16,13 +16,13 @@ export async function loadBarkPaint(loader) {
 export async function loadBarkAttributes(modelUrl) {
   const base = modelUrl.replace(/\.glb$/, '');
   const kinds = ['trunk', 'roots'];
-  if (base.endsWith('/strom_web_fast')) kinds.push('paint');
+  if (base.endsWith('/strom_web_fast')) kinds.push('paint', 'paint_roots');
   const values = await Promise.all(kinds.map(async kind => {
     const response = await fetch(`${base}_bark_${kind}.bin`);
     if (!response.ok) throw Error(`Chybí kresba kůry: ${kind}`);
     return new Uint16Array(await response.arrayBuffer());
   }));
-  return { trunk: values[0], roots: values[1], paint: values[2] };
+  return { trunk: values[0], roots: values[1], paint: values[2], rootPaint: values[3] };
 }
 
 export function attachBarkAttributes(geometry, data, isRoot = false, paint = null) {
@@ -48,7 +48,7 @@ export function attachBarkAttributes(geometry, data, isRoot = false, paint = nul
   geometry.setAttribute('barkWaterDistance', new THREE.BufferAttribute(distances, 1));
 }
 
-export function createBarkMaterial(reference, leafReference, uniforms, water = { value: new THREE.Vector4() }, paint = null) {
+export function createBarkMaterial(reference, leafReference, uniforms, water = { value: new THREE.Vector4() }, paint = null, paintBrightness = 1) {
   const material = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.FrontSide });
   material.name = paint ? 'Buk – malovaná kůra' : 'Bark_GraphML_Tree (Blender reference)';
   material.toneMapped = false;
@@ -58,6 +58,7 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
     Object.assign(shader.uniforms, {
       uBarkDiffuse: { value: leafReference.diffuse },
       uBarkPaint: { value: paint },
+      uBarkPaintBrightness: { value: paintBrightness },
       uBarkDisplay: { value: leafReference.display },
       uBarkDisplay3D: { value: leafReference.display3D },
       uBarkInvert: { value: reference.invert },
@@ -96,6 +97,7 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
     shader.fragmentShader = `
       ${paint ? `
       uniform sampler2D uBarkPaint;
+      uniform float uBarkPaintBrightness;
       varying vec3 vBarkPaintBounds;
       varying vec2 vBarkPaintAngle;` : ''}
       uniform sampler2D uBarkDiffuse;
@@ -174,7 +176,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       float highlights = 0.09 * smoothstep(0.30, 0.44, luminance);
       float barkTone = max(0.012, 0.21 + (luminance - 0.24) * 2.1 + highlights);
       vec3 gradedColor = max(vec3(0.0), vec3(barkTone) + (paintedColor - luminance) * 0.45);
-      vec3 barkDisplay = gradedColor * mix(0.4, 1.0, smoothstep(0.12, 0.85, lightValue));
+      vec3 barkDisplay = gradedColor * uBarkPaintBrightness
+        * mix(0.4, 1.0, smoothstep(0.12, 0.85, lightValue));
       ` : `
       // CONSTANT switches at the right stop (1.0), not the black stop (0.16).
       float edgeWidth = uBarkToonSteps == 0.0 ? 0.1 : 0.035;

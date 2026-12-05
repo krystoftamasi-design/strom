@@ -1178,7 +1178,7 @@
     import { setupLeafBreeze } from './listy/leaf_breeze.js?v=ipad-smooth-1';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { PhotolysisSystem } from './vykreslovani/photolysis_system.js?v=winter-particles-2';
-    import { loadBarkReference, loadBarkAttributes, attachBarkAttributes, createBarkMaterial, loadBarkPaint } from './vykreslovani/bark_material.js?v=paint-3';
+    import { loadBarkReference, loadBarkAttributes, attachBarkAttributes, createBarkMaterial, loadBarkPaint } from './vykreslovani/bark_material.js?v=paint-4';
     import { loadLeafReference, loadLeafAttributes, attachLeafAttributes, createLeafMaterial, createLeafDepthMaterial, setLeafEdgeTransition } from './vykreslovani/leaf_material.js?v=ipad-smooth-2';
     import { LeafControls } from './listy/leaf_controls.js?v=ipad-smooth-2';
     import { crossedSpring, advanceVisibleGrowth, leafFallTimeStep } from './listy/leaf_growth_timing.js?v=2';
@@ -1552,6 +1552,7 @@
     const leafBreeze = setupLeafBreeze([leafToonMat1, leafToonMat2, leafDepthMat1, leafDepthMat2], { leafCenters: true });
     const barkToonMat = createBarkMaterial(barkReference, leafReference, shaderUniforms);
     const paintedBarkMat = createBarkMaterial(barkReference, leafReference, shaderUniforms, undefined, barkPaint);
+    const paintedRootMat = createBarkMaterial(barkReference, leafReference, shaderUniforms, undefined, barkPaint, 0.25);
     const canopyOcclusion = new CanopyOcclusion(leafReference, shaderUniforms);
     let preparingTree = true;
 
@@ -1652,8 +1653,8 @@
               // ROOTS (Tree_Roots)
               else if (name.includes('roots')) {
                 rootsMesh = node;
-                attachBarkAttributes(node.geometry, barkAttributes.roots, true);
-                node.material = barkToonMat;
+                attachBarkAttributes(node.geometry, barkAttributes.roots, true, barkAttributes.rootPaint);
+                node.material = barkAttributes.rootPaint ? paintedRootMat : barkToonMat;
               }
               // TRUNK & BRANCHES (Plane001_2)
               else {
