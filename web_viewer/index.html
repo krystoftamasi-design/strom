@@ -1276,8 +1276,7 @@
     invalidateShadows();
 
 
-    // 2. CAMERA SETUP (EXACT BLENDER CAMERA PARAMETERS)
-    // Blender: loc = [37.91, -28.07, 18.18], Blender Z-up -> glTF Y-up: [37.91, 18.18, 28.07]
+    // 2. DEFAULT CHAPTER CAMERA
     const baseCameraFov = 43;
     const initialViewport = getViewportSize();
     const camera = new THREE.PerspectiveCamera(baseCameraFov, initialViewport.width / Math.max(1, initialViewport.height), 0.5, 300);
@@ -1290,9 +1289,9 @@
       camera.setViewOffset(width, height, -Math.round(width * treeHorizontalShift), 0, width, height);
     }
     updateCameraProjection();
-    const blenderCamPos = new THREE.Vector3(37.9, 18.2, 28.1);
-    const treeTarget = new THREE.Vector3(0, 11.5, 0); // Tree center
-    camera.position.copy(blenderCamPos);
+    const chapterCameraPosition = new THREE.Vector3(34.9, 16.9, 25.9);
+    const treeTarget = new THREE.Vector3(0, 10.75, 0);
+    camera.position.copy(chapterCameraPosition);
 
     // 3. ORBIT CONTROLS
     const controls = new OrbitControls(camera, renderer.domElement);
