@@ -172,11 +172,11 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       float offset = (right - left) * abs(angle);
       vec3 leftPaint = texture2D(uBarkPaint, vec2(left + offset, v)).rgb;
       vec3 rightPaint = texture2D(uBarkPaint, vec2(right - offset, v)).rgb;
-      float blend = smoothstep(-0.09, 0.09, angle);
+      float blend = smoothstep(-0.16, 0.16, angle);
       vec3 paintedColor = mix(rightPaint, leftPaint, blend);
       float luminance = dot(paintedColor, vec3(0.2126, 0.7152, 0.0722));
-      float highlights = 0.035 * smoothstep(0.30, 0.44, luminance);
-      float barkTone = max(0.012, 0.21 + (luminance - 0.24) * 1.35 + highlights);
+      float highlights = 0.025 * smoothstep(0.30, 0.44, luminance);
+      float barkTone = max(0.012, 0.21 + (luminance - 0.24) * 1.0 + highlights);
       vec3 gradedColor = max(vec3(0.0), vec3(barkTone) + (paintedColor - luminance) * 0.45);
       vec3 barkDisplay = gradedColor * uBarkPaintBrightness
         * mix(0.4, 1.0, smoothstep(0.12, 0.85, lightValue));
