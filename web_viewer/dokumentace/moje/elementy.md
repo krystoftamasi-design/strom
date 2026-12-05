@@ -146,8 +146,6 @@ Definice spojení
 
 - Slunce je u obzoru oranžové a výš na obloze sytě žluté. Jeho poloha, barva a viditelnost se řídí výškou nad obzorem i při vypnutých směrových pomůckách.
 
-- Malované paprsky se s rostoucí dostupností světla vysouvají zpoza kotouče. Při 0 % jsou skryté a při 100 % vycházejí do plného rozložení z dodané textury. Paprsky se jemně vlní a zůstávají zakryté i v průsvitných místech kotouče.
-
 ### Mraky
 
 - Při ručním snížení dostupnosti světla pod automatickou hodnotu se u slunce objevují mraky z dodaných textur. Plynule vyrůstají, zvyšují krytí a při dalším snížení se stahují ke slunci; při nulové dostupnosti ho zcela zakryjí.
