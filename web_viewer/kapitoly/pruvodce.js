@@ -47,7 +47,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   help.setAttribute('aria-label', 'Spustit průvodce kapitolou');
   help.hidden = true;
   help.addEventListener('click', () => start(help.dataset.chapter, help));
-  document.body.append(help);
+  document.querySelector('.chapter-nav .ui-test-window-button').before(help);
   const guide = document.createElement('div');
   guide.className = 'chapter-guide';
   guide.hidden = true;

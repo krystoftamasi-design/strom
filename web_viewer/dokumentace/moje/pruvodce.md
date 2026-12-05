@@ -1,6 +1,6 @@
 # Průvodce
 
-Průvodce se po načtení stromu automaticky otevře při první návštěvě Období a při první návštěvě Fotosyntézy. Každé otevření si web pamatuje v prohlížeči. Otazník vpravo ve výšce menu kapitol spustí průvodce aktuální kapitolou znovu od začátku.
+Průvodce se po načtení stromu automaticky otevře při první návštěvě Období a při první návštěvě Fotosyntézy. Každé otevření si web pamatuje v prohlížeči. Otazník na konci menu kapitol spustí průvodce aktuální kapitolou znovu od začátku.
 
 Nad instrukcí je drobné bílé číslo aktuálního kroku a celkový počet kroků kapitoly.
 

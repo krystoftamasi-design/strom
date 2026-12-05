@@ -692,16 +692,13 @@
   <link rel="stylesheet" href="./okna/tree_annotations.css?v=sugar-season-ring-5">
   <link rel="stylesheet" href="./okna/element_ui_okna_vzhled.css?v=shared-light-1">
   <style>
-    body.has-chapters .chapter-guide-help {
-      top: calc(var(--chapter-nav-top) + 2px + .6 * clamp(11px, 1.03vw, 21px));
-      transform: translateY(-50%);
+    body.has-chapters .chapter-nav .chapter-guide-help {
+      position: static;
+      width: auto;
+      height: auto;
+      padding-inline: 5px;
     }
-    @media (max-width: 700px) {
-      body.has-chapters .chapter-guide-help { top: calc(var(--chapter-nav-top) + 8.6px); }
-    }
-    @media (pointer: coarse) {
-      body.has-chapters .chapter-guide-help { margin-top: 6px; }
-    }
+    body.has-chapters .chapter-nav .chapter-guide-help[hidden] { display: none; }
   </style>
 </head>
 
