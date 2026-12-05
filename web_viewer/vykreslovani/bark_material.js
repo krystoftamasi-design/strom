@@ -163,7 +163,7 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       ${paint ? `
       // Interpolate the angle on a circle so triangles can cross the UV seam.
       float angle = atan(vBarkPaintAngle.y, vBarkPaintAngle.x) / 6.28318530718;
-      const float textureScale = 1.25;
+      const float textureScale = 1.5;
       float center = (vBarkPaintBounds.x + vBarkPaintBounds.y) * 0.5;
       float left = mix(center, vBarkPaintBounds.x, textureScale);
       float right = mix(center, vBarkPaintBounds.y, textureScale);
