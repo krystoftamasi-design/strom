@@ -688,9 +688,9 @@
       font-weight: 400;
     }
   </style>
-  <link rel="stylesheet" href="./kapitoly/chapters.css?v=guide-replay">
+  <link rel="stylesheet" href="./kapitoly/chapters.css?v=intro-nav-1">
   <link rel="stylesheet" href="./okna/tree_annotations.css?v=sugar-season-ring-5">
-  <link rel="stylesheet" href="./okna/element_ui_okna_vzhled.css?v=guide-main">
+  <link rel="stylesheet" href="./okna/element_ui_okna_vzhled.css?v=shared-light-1">
 </head>
 
 <body>
@@ -1189,7 +1189,7 @@
     import { createWaterBrushMaterial, addWaterBrushAttributes } from './vykreslovani/water_brush.js?v=highlight-width-3';
     import { trimCurveEnd, taperTubeEnd, addCrownVeins } from './vykreslovani/crown_veins.js?v=4';
     import { TreeEcology, SEASONS, MODEL_MINUTES_PER_SECOND } from './ekologie/tree_ecology.js?v=light-consumption-1';
-    import { createChapters } from './kapitoly/chapters.js?v=guide-sugar-production';
+    import { createChapters } from './kapitoly/chapters.js?v=intro-nav-1';
     import { createSeedChapter } from './kapitoly/seed_chapter.js';
     import { createTreeBird } from './vykreslovani/tree_bird.js?v=cold-departure';
     import { createSeasonRing } from './obdobi/season_ring.js?v=chapter-guide-7';
@@ -1397,7 +1397,8 @@
       toneMapped: false
     });
     const sunHorizonColor = new THREE.Color(0xff4f27);
-    const sunDayColor = new THREE.Color(0xffe11b);
+    const lightColor = getComputedStyle(document.documentElement).getPropertyValue('--ui-light').trim();
+    const sunDayColor = new THREE.Color(lightColor);
     sunMat.customProgramCacheKey = () => 'sun_brush_disc';
     sunMat.onBeforeCompile = shader => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `

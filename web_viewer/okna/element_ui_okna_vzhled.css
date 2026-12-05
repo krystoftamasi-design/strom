@@ -1,11 +1,14 @@
 /* Fixed screen-space windows, based on ui_from_af/Untitled.svg. */
+:root {
+  --ui-light: #ffcc00;
+}
+
 .tree-overlay {
   --ui-detail-text-size: clamp(16px, 1.05vw, 20px);
   --ui-ink: #181818;
   --ui-water: #2f49d6;
   --ui-oxygen: #4fa2da;
   --ui-co2: #e5241c;
-  --ui-light: #ffcc00;
   --ui-leaves: #51b700;
   --ui-roots: #311619;
   --ui-sugar: #ff9700;
