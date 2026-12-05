@@ -7,7 +7,7 @@ export async function loadBarkReference() {
 }
 
 export async function loadBarkPaint(loader) {
-  const texture = await loader.loadAsync(new URL('../web_assets/drevo/kura.webp', import.meta.url).href);
+  const texture = await loader.loadAsync(new URL('../web_assets/drevo/kura.webp?v=2', import.meta.url).href);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapT = THREE.MirroredRepeatWrapping;
   return texture;
@@ -163,7 +163,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       float angle = atan(vBarkPaintAngle.y, vBarkPaintAngle.x) / 6.28318530718;
       float left = vBarkPaintBounds.x;
       float right = vBarkPaintBounds.y;
-      float v = vBarkPaintBounds.z * 32.0;
+      // The baked V scale used the original 3427 px image at the same width.
+      float v = vBarkPaintBounds.z * (32.0 * 3427.0 / 6952.0);
       float offset = (right - left) * abs(angle);
       vec3 leftPaint = texture2D(uBarkPaint, vec2(left + offset, v)).rgb;
       vec3 rightPaint = texture2D(uBarkPaint, vec2(right - offset, v)).rgb;
