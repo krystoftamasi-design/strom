@@ -336,3 +336,31 @@ body.chapter-guide-active [data-guide-interactive] {
 .chapter-guide-actions [data-guide-next] { margin-left: auto; }
 .chapter-guide-actions button:hover { text-decoration: underline; }
 .chapter-guide-actions button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* The landing content scrolls below the viewport-sized 3D scene. */
+body.has-chapters:has(.intro-landing:not([hidden])) { overflow-y: auto; overflow-x: hidden; }
+body.has-chapters:has(.intro-landing:not([hidden])) #canvas3d { touch-action: pan-y !important; }
+.intro-landing { position: absolute; inset: 0 0 auto; z-index: 8; pointer-events: none; }
+.intro-hero { position: relative; height: 100vh; height: 100dvh; }
+.intro-hero h1 {
+  position: absolute; top: 50%; left: 6%; transform: translateY(-50%);
+  max-width: 40%; font-size: clamp(18px, 3.6vw, 72px); font-weight: 700;
+  line-height: 1.05; color: #181818;
+}
+.intro-about-link {
+  position: absolute; left: 50%; bottom: max(4%, env(safe-area-inset-bottom));
+  transform: translateX(-50%); pointer-events: auto; color: #181818;
+  font: 500 16px 'Satoshi', sans-serif; text-underline-offset: .25em;
+}
+.intro-about {
+  min-height: 100vh; min-height: 100dvh; padding: 12vh 6%;
+  pointer-events: auto; color: #181818; background: var(--bg-studio);
+}
+.intro-about h2 { font-size: clamp(32px, 5vw, 72px); margin-bottom: .5em; }
+.intro-about p { font: 400 clamp(16px, 2vw, 25px)/1.5 'Satoshi', sans-serif; max-width: 42ch; }
+body.scene-night .intro-hero h1, body.scene-night .intro-about-link { color: #f0f2e9; }
+body.has-chapters .chapter-nav .intro-explore { display: none; }
+body.has-chapters:has(.intro-landing:not([hidden])) .chapter-nav > button:not(.intro-explore) { display: none; }
+body.has-chapters:has(.intro-landing:not([hidden])) .chapter-nav .intro-explore {
+  display: grid; font-size: clamp(19px, 3.1vw, 64px);
+}

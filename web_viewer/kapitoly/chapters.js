@@ -31,9 +31,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
   shell.setAttribute('aria-label', 'Obsah kapitoly a společné ovládání');
   shell.innerHTML = `
     <div class="chapter-content">
-      <article data-chapter="intro">
-        <h2 class="intro-title">strom</h2>
-      </article>
+      <article data-chapter="intro"></article>
       <article data-chapter="seasons" hidden>
         <h2 class="scene-chapter-title">Období</h2>
       </article>
@@ -75,6 +73,18 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
       </div>
     </section>`;
   document.body.append(shell);
+  const landing = document.createElement('div');
+  landing.className = 'intro-landing';
+  landing.innerHTML = `
+    <div class="intro-hero">
+      <h1>FAGUS SYLVATICA</h1>
+      <a class="intro-about-link" href="#o-projektu">O projektu</a>
+    </div>
+    <section class="intro-about" aria-labelledby="o-projektu">
+      <h2 id="o-projektu" tabindex="-1">O projektu</h2>
+      <p>STROM je interaktivní model buku lesního. Ukazuje proměny stromu v průběhu roku a umožňuje prozkoumat fotosyntézu, transpiraci a vývoj semen.</p>
+    </section>`;
+  document.body.append(landing);
 
   const sharedConditions = shell.querySelector('#chapterShared');
   const sharedToggle = sharedConditions.querySelector('.shared-toggle');
@@ -149,7 +159,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
   const nav = document.createElement('nav');
   nav.className = 'chapter-nav';
   nav.setAttribute('aria-label', 'Kapitoly');
-  nav.innerHTML = '<p>Kapitoly</p>' + chapters.map(([id, label]) => `<button type="button" data-open-chapter="${id}" data-label="${label}" aria-controls="chapter-${id}"><span>${label}</span></button>`).join('');
+  nav.innerHTML = '<p>Kapitoly</p><button type="button" class="intro-explore" data-open-chapter="seasons" data-label="Prozkoumat"><span>Prozkoumat</span></button>' + chapters.map(([id, label]) => `<button type="button" data-open-chapter="${id}" data-label="${label}" aria-controls="chapter-${id}"><span>${label}</span></button>`).join('');
   document.body.append(nav);
   shell.querySelectorAll('[data-chapter]').forEach(a => { a.id = `chapter-${a.dataset.chapter}`; });
   shell.classList.add('tree-overlay');
@@ -191,6 +201,7 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
     if (id === 'seasons' && chapter !== id) applySeason('spring', seasonPositionForDay(BEECH_CALENDAR.fullLeaf));
     if (id === 'photosynthesis' && chapter !== id && !keepSeason) applySeason('summer');
     chapter = id;
+    landing.hidden = id !== 'intro';
     titleTestButton.hidden = id !== 'photosynthesis';
     shell.querySelectorAll('[data-chapter]').forEach(a => { a.hidden = a.dataset.chapter !== id; });
     shell.querySelector('#chapterShared').hidden = id === 'intro' || id === 'seasons';

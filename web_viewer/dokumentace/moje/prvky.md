@@ -20,7 +20,8 @@ history:
 #### Kapitoly
 
 - Vodorovná textová navigace vlevo nahoře podle [Untitled.svg](../../web_assets/ui_from_af/Untitled.svg).
-- V kapitolách začíná menu u levého okraje nad okny; v Úvodu zůstává vpravo uprostřed výšky obrazovky. Na úzké obrazovce se položky zalamují.
+- V kapitolách začíná menu u levého okraje nad okny a na úzké obrazovce se položky zalamují.
+- V Úvodu je vlevo FAGUS SYLVATICA a vpravo velké Prozkoumat se stejným ztučněním jako položky kapitol. Prozkoumat otevře Období. Sekce O projektu je pod stromem a vede k ní i odkaz na konci úvodní obrazovky.
 - Pořadí: Období, Fotosyntéza, Transpirace, Semenace. Kořeny jsou dočasně skryté.
 - Průvodce Transpirací výslovně pojmenovává aktuální kapitolu.
 - Aktivní kapitola i položka pod kurzorem jsou zvýrazněny pouze tučným písmem bez podtržení. Šířka počítá s tučným písmem předem; přechod řezu trvá 300 ms a při omezení pohybu je vypnutý. Položky nemají viditelnou výplň ani rámeček; fokus je viditelný.
@@ -29,6 +30,7 @@ history:
 
 #### Přiblížení stromu
 
+- Ve výchozím záběru kapitol je kamera přibližně 44 jednotek od cíle otáčení a míří 10,75 jednotky nad patu stromu.
 - Nejmenší vzdálenost kamery od cíle otáčení je 17 jednotek scény; hodnotu lze doladit po vizuálním ověření.
 - Pohled kamery je vystředěný na osu stromu (0 % vodorovného posunu) při zachování osy otáčení v kmeni.
 
