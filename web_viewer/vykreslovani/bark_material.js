@@ -7,7 +7,7 @@ export async function loadBarkReference() {
 }
 
 export async function loadBarkPaint(loader) {
-  const texture = await loader.loadAsync(new URL('../web_assets/drevo/kura.webp?v=2', import.meta.url).href);
+  const texture = await loader.loadAsync(new URL('../web_assets/drevo/kura.webp?v=3', import.meta.url).href);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapT = THREE.MirroredRepeatWrapping;
   return texture;
@@ -169,8 +169,12 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       vec3 leftPaint = texture2D(uBarkPaint, vec2(left + offset, v)).rgb;
       vec3 rightPaint = texture2D(uBarkPaint, vec2(right - offset, v)).rgb;
       float blend = smoothstep(-0.09, 0.09, angle);
-      vec3 barkDisplay = mix(rightPaint, leftPaint, blend)
-        * mix(0.4, 1.0, smoothstep(0.12, 0.85, lightValue));
+      vec3 paintedColor = mix(rightPaint, leftPaint, blend);
+      float luminance = dot(paintedColor, vec3(0.2126, 0.7152, 0.0722));
+      float highlights = 0.09 * smoothstep(0.30, 0.44, luminance);
+      float barkTone = max(0.012, 0.21 + (luminance - 0.24) * 2.1 + highlights);
+      vec3 gradedColor = max(vec3(0.0), vec3(barkTone) + (paintedColor - luminance) * 0.45);
+      vec3 barkDisplay = gradedColor * mix(0.4, 1.0, smoothstep(0.12, 0.85, lightValue));
       ` : `
       // CONSTANT switches at the right stop (1.0), not the black stop (0.16).
       float edgeWidth = uBarkToonSteps == 0.0 ? 0.1 : 0.035;
@@ -180,7 +184,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       // this mesh. No invented trunk/root color or screen-space grain.
       vec3 result=mix(base,min(base,vBarkPattern),uBarkDarken);
       vec3 barkDisplay = barkDisplayTransform(result);`}
-      outgoingLight = barkDisplay * uSceneIllumination;
+      // Full day is 3.15 in the reference material's exposure.
+      outgoingLight = barkDisplay * ${paint ? '(uSceneIllumination / 3.15)' : 'uSceneIllumination'};
       if (uMoonIntensity > 0.0001) {
         float moonFacing = max(dot(normalize(normal), normalize(uMoonDirection)), 0.0);
         outgoingLight += mix(barkDisplay, vec3(1.0), 0.18)
