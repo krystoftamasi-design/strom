@@ -128,8 +128,8 @@ Definice spojení
 
 **Chování elementu**
 
-- Žluté částice znázorňují světlo přicházející k listům, které mohou fotosyntetizovat. Když aktivita fotosyntézy klesne prakticky na nulu, například u holé koruny, nové fotony se nevysílají. Při aktivní fotosyntéze jejich četnost určuje dostupnost světla.
-- Fotony používají tři varianty žlutého ručního tahu a natáčejí se podle směru letu.
+- Částice v barvě slunečního kotouče znázorňují světlo přicházející k listům, které mohou fotosyntetizovat. Když aktivita fotosyntézy klesne prakticky na nulu, například u holé koruny, nové fotony se nevysílají. Při aktivní fotosyntéze jejich četnost určuje dostupnost světla.
+- Fotony používají tři varianty ručního tahu a natáčejí se podle směru letu.
 - Při plném osvětlení se vysílají až čtyři fotony za sekundu modelového času.
 
 ### Kůra buku

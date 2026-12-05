@@ -94,7 +94,7 @@ export class PhotolysisSystem {
     this._vWaterOut = new this.THREE.Vector3();
 
     // Initialize pools
-    this._initPhotonPool();
+    this._initPhotonPool(options.sunColor);
     this._initOxygenPool();
     this._initCarbonPool();
     this._initWaterPool(options.waterTexture);
@@ -188,7 +188,7 @@ export class PhotolysisSystem {
     return target;
   }
 
-  _initPhotonPool() {
+  _initPhotonPool(sunColor) {
     const THREE = this.THREE;
     const loader = new THREE.TextureLoader();
     const textures = ['1.png', '2.png', '3.png'].map(name => {
@@ -205,6 +205,15 @@ export class PhotolysisSystem {
         alphaTest: 0.5,
         toneMapped: false
       });
+      if (sunColor) {
+        material.color = sunColor;
+        material.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+            #include <map_fragment>
+            diffuseColor.rgb = diffuse;
+          `);
+        };
+      }
       const mesh = new THREE.Sprite(material);
       mesh.scale.set(1.05, 0.85, 1);
       mesh.name = `PhotonParticle_${i}`;
