@@ -22,7 +22,7 @@ export function createIntroForest({ scene, camera, controls, sun, getHeight, inv
     const distance = Math.max(
       (spacing * 2 + 21) / (2 * halfFov * camera.aspect * widthFraction),
       height / (2 * halfFov * 0.58)
-    ) * 0.9;
+    ) * 0.79;
     controls.target.set(0, height * 0.4, 0);
     if (mobile) controls.target.addScaledVector(up, distance * halfFov * 0.35);
     else controls.target.addScaledVector(right, -distance * halfFov * camera.aspect * 0.24);

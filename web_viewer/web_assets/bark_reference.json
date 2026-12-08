@@ -52,13 +52,13 @@
     {
       "model": "strom_web_fast",
       "kind": "trunk",
-      "vertices": 44427,
+      "vertices": 80988,
       "file": "strom_web_fast_bark_trunk.bin"
     },
     {
       "model": "strom_web_fast",
       "kind": "roots",
-      "vertices": 17363,
+      "vertices": 18349,
       "file": "strom_web_fast_bark_roots.bin"
     }
   ]

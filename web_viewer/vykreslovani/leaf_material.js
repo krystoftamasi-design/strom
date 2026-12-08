@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { leafFallDeclarations } from '../listy/leaf_fall.js?v=airborne-contour-1';
 
 function createStableBrushAlpha(image, type, edgeTransition = 0) {
-  // Bake stochastic coverage in leaf UV space once, then filter it with mipmaps.
-  // Screen derivatives must never change the random pattern as the camera moves.
+  // Preserve continuous brush opacity so the mipmaps can smooth fine leaf edges.
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -26,17 +25,9 @@ function createStableBrushAlpha(image, type, edgeTransition = 0) {
   featherContext.filter = edgeTransition > 0 ? `blur(${8 * edgeTransition}px)` : 'none';
   featherContext.drawImage(canvas, 0, 0);
   const rgba = featherContext.getImageData(0, 0, size, size).data;
-  const pixels = new Uint8Array(size * size * 4);
-  let seed = 0x59e247c1;
-  for (let i = 0; i < size * size; i++) {
-    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
-    const p = i * 4;
-    const coverage = rgba[p + 3] / 255;
-    pixels[p] = 255;
-    pixels[p + 1] = 255;
-    pixels[p + 2] = 255;
-    pixels[p + 3] = coverage >= (seed >>> 0) / 4294967296 ? 255 : 0;
-  }
+  const pixels = new Uint8Array(rgba.length);
+  pixels.fill(255);
+  for (let p = 3; p < pixels.length; p += 4) pixels[p] = rgba[p];
   const texture = new THREE.DataTexture(pixels, size, size, THREE.RGBAFormat);
   texture.generateMipmaps = true;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -185,8 +176,7 @@ export async function loadLeafReference(loader) {
   const alphaBounds = alpha.map((mask, type) => computeAlphaCropBounds(mask.image, type));
   const stableAlpha = alpha.map((mask, type) => createStableBrushAlpha(mask.image, type));
   const shadowAlpha = alpha.map((mask, type) => createShadowBrushAlpha(mask.image, type));
-  // Approved brush preview: distinct source masks, filtered stochastic pores,
-  // and no additional default Gaussian feathering or surface grain.
+  // Keep the two original brush masks and their continuous opacity.
   return { metadata, detail, diffuse, alpha, alphaBounds, stableAlpha, shadowAlpha, edgeTransition: 0, procedural: [procedural0, procedural1], display, display3D };
 }
 
@@ -233,11 +223,11 @@ const alphaFragment = `
   if (vLeafFallProgress >= 0.999) discard;
   float leafFade = 1.0 - vLeafFallProgress;
   if (uLeafDepth < 0.5 && uAlphaMode > 1.5) {
-    // The brush keeps its stochastic coverage, fixed to the leaf rather than
-    // rehashed from the current pixel footprint. Mipmaps integrate fine pores.
+    // Filter the original brush opacity at the current footprint.
     // Below 0.125, 4x MSAA alpha-to-coverage turns on 0/4 samples (invisible),
     // so discard immediately before sampling diffuse/procedural/3D LUT textures.
-    float stableCoverage = clamp(texture2D(uStableLeafAlpha, vLeafUv).a * uLeafAlphaStrength * leafFade, 0.0, 1.0);
+    // Recover fine brush coverage lost when MSAA rounds opacity to whole samples.
+    float stableCoverage = clamp(texture2D(uStableLeafAlpha, vLeafUv).a * uLeafAlphaStrength * leafFade * 1.55, 0.0, 1.0);
     if (vLeafAirborne > 0.5) {
       // A moving, edge-on leaf can lose all samples with alpha-to-coverage;
       // keep using the verified 512x512 POT brush mask with opaque alpha.
@@ -386,7 +376,7 @@ export function createLeafMaterial(type, reference, uniforms) {
   const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, alphaToCoverage: uniforms.uAlphaMode.value > 0.5, depthWrite: true });
   mat.name = type === 0 ? 'Material.003 (Blender reference)' : 'Material.005 (Blender reference)';
   mat.toneMapped = false; // Blender's saved AgX High Contrast transform is applied with a LUT.
-  mat.customProgramCacheKey = () => `reference_leaf_${type}_opt_v5_${reference.display3D ? '3d' : '2d'}`;
+  mat.customProgramCacheKey = () => `reference_leaf_${type}_opt_v6_${reference.display3D ? '3d' : '2d'}`;
   const yellowChroma = type === 0 ? rgbChroma(0.78, 0.60, 0.055) : rgbChroma(0.84, 0.54, 0.035);
   const redChroma = type === 0 ? rgbChroma(0.8589947224, 0.0204435382, 0.0008851319) : rgbChroma(0.8589913845, 0.0085899057, 0.0085899057);
   mat.onBeforeCompile = (shader, renderer) => {
@@ -410,6 +400,7 @@ export function createLeafMaterial(type, reference, uniforms) {
       uLeafCoverage: uniforms.uLeafCoverage || { value: 1.0 },
       uSeasonOffset: uniforms.uSeasonOffset, uLeafFallEnabled: uniforms.uLeafFallEnabled, uLeafFallTime: uniforms.uLeafFallTime, uLeafFallSpeed: uniforms.uLeafFallSpeed, uDryingSpeed: uniforms.uDryingSpeed, uYellowPhaseWidth: uniforms.uYellowPhaseWidth, uDryingSharpness: uniforms.uDryingSharpness, uDryingFrontWidth: uniforms.uDryingFrontWidth, uRampThreshold: uniforms.uRampThreshold, uToonSteps: uniforms.uToonSteps,
       uCrownAO: uniforms.uCrownAO,
+      uLeafShadowColor: uniforms.uLeafShadowColor || { value: new THREE.Color(0.0221054647, 0.0155322049, 0.0609656647) },
       uSceneIllumination: uniforms.uSceneIllumination || { value: 1 },
       uSunDirection: uniforms.uSunDirection || { value: new THREE.Vector3(0, 1, 0) },
       uSunIntensity: uniforms.uSunIntensity || { value: 0 },
@@ -464,6 +455,7 @@ export function createLeafMaterial(type, reference, uniforms) {
       uniform vec3 uLeafRandom; uniform vec3 uYellowChroma; uniform vec3 uRedChroma;
       uniform vec3 uSunDirection; uniform float uSunIntensity;
       uniform float uRampThreshold; uniform float uToonSteps;
+      uniform vec3 uLeafShadowColor;
       varying vec2 vReferenceUv; varying vec3 vLeafPhase; varying vec3 vTransmittedSunDir;\n` + shader.fragmentShader;
     // Inject after <common>, where Three's color conversion functions are already declared.
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + (use3D ? colorFunctions3D : colorFunctions2D));
@@ -484,15 +476,22 @@ export function createLeafMaterial(type, reference, uniforms) {
       // Preserve the exposed rim while making low sky visibility in the
       // inner crown noticeably darker.
       float canopyShade = smoothstep(0.10, 0.58, clamp(vCanopyVisibility, 0.0, 1.0));
-      float ramp = smoothstep(uRampThreshold - 0.04, uRampThreshold + 0.04, illumination)
+      // Daylight softens the transition while the darkest leaves retain the shadow color.
+      float daylight = smoothstep(0.35, 2.0, uSceneIllumination);
+      float shadowTransition = mix(0.04, 0.82, daylight);
+      float ramp = smoothstep(uRampThreshold - shadowTransition, uRampThreshold + 0.04, illumination)
         * mix(1.0, canopyShade, min(1.0, uCrownAO * 1.8));
+      // Use sky visibility for the daylight palette and keep a direct light gate for deep shadows.
+      float exposedLeaves = smoothstep(0.06, 0.57, vCanopyVisibility);
+      float canopyColor = mix(1.0, mix(0.085, 1.0, exposedLeaves), clamp(uCrownAO / 0.47, 0.0, 1.0));
+      float daylightFill = smoothstep(max(0.0, uRampThreshold - 0.88), max(0.04, uRampThreshold - 0.56), illumination);
+      float colorRamp = mix(ramp, canopyColor, daylight * max(daylightFill, exposedLeaves));
       vec3 procedural = texture2D(uLeafProcedural,vReferenceUv).rgb;
-      // A shadowed leaf uses the original deep blue-black shadow colour.
-      vec3 dark = vec3(0.0221054647, 0.0155322049, 0.0609656647);
+      vec3 dark = uLeafShadowColor;
       vec3 shadowBase = mix(dark, min(dark, procedural), 0.7466666698);
       vec3 seasonal = shadowBase;
       vec3 litDisplay;
-      if (ramp <= 0.0001) {
+      if (colorRamp <= 0.0001) {
         litDisplay = leafDisplayTransform(shadowBase);
       } else {
         vec3 base = mix(green, min(green, procedural), 0.7466666698);
@@ -510,12 +509,13 @@ export function createLeafMaterial(type, reference, uniforms) {
           seasonal = mix(seasonal, uRedChroma * valR, vLeafPhase.z);
         }
         seasonal = leafHueSat(seasonal, mix(0.55, 0.5, uLeafRandom.y), 1.0, 1.0);
-        litDisplay = leafDisplayTransform(mix(shadowBase, seasonal, ramp));
+        litDisplay = leafDisplayTransform(mix(shadowBase, seasonal, colorRamp));
       }
       // Compress strong daylight after the Blender transform to retain leaf
       // pigment/detail instead of boosting the brightest colours into clipping.
       float leafIllumination = uSceneIllumination / (1.0 + 0.32 * max(uSceneIllumination - 1.0, 0.0));
-      outgoingLight = litDisplay * leafIllumination;
+      float highlight = 0.18 * daylight * smoothstep(0.75, 0.98, ramp);
+      outgoingLight = litDisplay * leafIllumination * (1.0 + highlight);
       if (uMoonIntensity > 0.0001 || (uSunIntensity > 0.0001 && ramp > 0.0001)) {
         vec3 nNorm = normalize(normal);
         if (uMoonIntensity > 0.0001) {
@@ -534,7 +534,7 @@ export function createLeafMaterial(type, reference, uniforms) {
           float transmittedLight = 0.30 * backlit * (0.35 + 0.65 * towardsSun)
             * crownTransmission * clamp(uSunIntensity, 0.0, 1.0);
           if (transmittedLight > 0.0001) {
-            vec3 seasonalDisplay = ramp >= 0.9999 ? litDisplay : leafDisplayTransform(seasonal);
+            vec3 seasonalDisplay = colorRamp >= 0.9999 ? litDisplay : leafDisplayTransform(seasonal);
             outgoingLight += seasonalDisplay * vec3(1.12, 1.04, 0.72) * transmittedLight * ramp;
           }
         }

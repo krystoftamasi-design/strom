@@ -34,6 +34,7 @@ history:
 - Distribuce a prostředí (K dořešení – zaměřit se dále):
   - Způsob spuštění pro běžného studenta: přechod z lokálního spouštěče (`spustit_strom_web.bat`, Python, Git LFS) na okamžitě dostupnou veřejnou URL v prohlížeči bez instalace.
   - Hardwarová a síťová omezení: rychlost načtení 3D modelu (`strom_web_fast.glb`) na běžném domácím internetu a plynulost WebGL shaderů na běžných noteboocích s integrovanou grafikou.
+  - Strom v kapitolách zůstává ostrý. Na počítači může vykreslovač snížit rozlišení kvůli výkonu, nejméně však na velikost okna v CSS pixelech při běžném přiblížení.
 
 ## Co žáci nechápou a proč nestačí učebnice či video
 

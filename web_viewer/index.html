@@ -692,7 +692,7 @@
       font-weight: 400;
     }
   </style>
-  <link rel="stylesheet" href="./kapitoly/chapters.css?v=intro-nav-1">
+  <link rel="stylesheet" href="./kapitoly/chapters.css?v=sharp-tree-1">
   <link rel="stylesheet" href="./okna/tree_annotations.css?v=sugar-season-ring-5">
   <link rel="stylesheet" href="./okna/element_ui_okna_vzhled.css?v=shared-light-1">
   <style>
@@ -1111,6 +1111,10 @@
           </div>
           <input type="range" id="sliderSunElevation" min="-90" max="90" value="45">
         </div>
+        <label class="toggle-row">
+          <span>Barva stínu koruny</span>
+          <input type="color" name="leafShadowColor" value="#292146">
+        </label>
         <div class="toggle-row">
           <span>Měkké stíny (PCF Soft)</span>
           <label class="switch">
@@ -1193,13 +1197,13 @@
     import { setupLeafBreeze } from './listy/leaf_breeze.js?v=ipad-smooth-1';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { PhotolysisSystem } from './vykreslovani/photolysis_system.js?v=sun-color-1';
-    import { loadBarkReference, loadBarkAttributes, attachBarkAttributes, createBarkMaterial, loadBarkPaint } from './vykreslovani/bark_material.js?v=paint-6';
-    import { loadLeafReference, loadLeafAttributes, attachLeafAttributes, createLeafMaterial, createLeafDepthMaterial, setLeafEdgeTransition } from './vykreslovani/leaf_material.js?v=ipad-smooth-2';
+    import { loadBarkReference, loadBarkAttributes, attachBarkAttributes, createBarkMaterial, loadBarkPaint } from './vykreslovani/bark_material.js?v=wood-edit-1';
+    import { loadLeafReference, loadLeafAttributes, attachLeafAttributes, createLeafMaterial, createLeafDepthMaterial, setLeafEdgeTransition } from './vykreslovani/leaf_material.js?v=canopy-shadow-12';
     import { LeafControls } from './listy/leaf_controls.js?v=zvuky-1';
     import { crossedSpring, advanceVisibleGrowth, leafFallTimeStep } from './listy/leaf_growth_timing.js?v=2';
     import { advanceDroughtLeaves, droughtLeafFall } from './listy/drought_leaf_animation.js?v=1';
     import { loadBranchDryingReference, branchDryingFrontWidth } from './listy/leaf_branch_drying.js?v=3';
-    import { CanopyOcclusion } from './vykreslovani/canopy_occlusion.js?v=sky-opt-1';
+    import { CanopyOcclusion } from './vykreslovani/canopy_occlusion.js?v=sky-opt-2';
     import { createSunClouds } from './vykreslovani/sun_clouds.js?v=2';
     import { createWaterBrushMaterial, addWaterBrushAttributes } from './vykreslovani/water_brush.js?v=highlight-width-3';
     import { trimCurveEnd, taperTubeEnd, addCrownVeins } from './vykreslovani/crown_veins.js?v=4';
@@ -1209,7 +1213,7 @@
     import { createTreeBird } from './vykreslovani/tree_bird.js?v=cold-departure';
     import { createSeasonRing } from './obdobi/season_ring.js?v=zvuky-1';
     import { createTreeAudio } from './zvuky.js?v=leaf-fall-91';
-    import { createIntroForest } from './obdobi/intro_forest.js?v=perf-opt-1';
+    import { createIntroForest } from './obdobi/intro_forest.js?v=tree-framing-2';
     import { seasonColorForPosition } from './obdobi/season_timeline.js?v=beech-calendar-1';
     import {
       BEECH_CALENDAR, seasonDayForPosition, beechLeafFallProgress,
@@ -1266,18 +1270,13 @@
       height: canvas.clientHeight || window.innerHeight
     });
     const getMaxRenderPixelRatio = () => Math.min(window.devicePixelRatio || 1, isTouchDevice ? 1.25 : 1.5);
-    const getMinRenderPixelRatio = () => {
-      const { width, height } = getViewportSize();
-      return isTouchDevice || width * height > 2600000 ? 0.8 : 1.0;
-    };
+    const getMinRenderPixelRatio = () => Math.min(getMaxRenderPixelRatio(), isTouchDevice ? 0.8 : 1);
     let maxRenderPixelRatio = getMaxRenderPixelRatio();
     let minRenderPixelRatio = getMinRenderPixelRatio();
     let activeRenderPixelRatio = maxRenderPixelRatio;
-    let isBlurredChapter = false;
     function applyRenderPixelRatio() {
       const { width, height } = getViewportSize();
-      const targetRatio = isBlurredChapter ? Math.min(activeRenderPixelRatio, 0.5) : activeRenderPixelRatio;
-      renderer.setPixelRatio(targetRatio);
+      renderer.setPixelRatio(activeRenderPixelRatio);
       renderer.setSize(width, height, false);
     }
     applyRenderPixelRatio();
@@ -1536,7 +1535,20 @@
       loadLeafReference(textureLoader), loadBarkReference(), loadBranchDryingReference(), loadBarkPaint(textureLoader)
     ]);
 
+    const leafShadowInput = document.querySelector('input[name="leafShadowColor"]');
+    const leafShadowStorageKey = 'strom.leaf-shadow-color.v1';
+    try {
+      const savedColor = localStorage.getItem(leafShadowStorageKey);
+      if (/^#[0-9a-f]{6}$/i.test(savedColor ?? '')) leafShadowInput.value = savedColor;
+    } catch { /* Storage is optional. */ }
+    const leafShadowColor = new THREE.Color(leafShadowInput.value);
+    leafShadowInput.addEventListener('input', () => {
+      leafShadowColor.set(leafShadowInput.value);
+      try { localStorage.setItem(leafShadowStorageKey, leafShadowInput.value); } catch { /* Storage is optional. */ }
+    });
+
     const shaderUniforms = {
+      uLeafShadowColor: { value: leafShadowColor },
       uSunDirection: { value: new THREE.Vector3(0.5, 0.8, 0.4).normalize() },
       uSunIntensity: { value: 1.0 },     // Napojeno na sliderSun
       uSceneIllumination: { value: 1.0 },
@@ -1557,7 +1569,7 @@
       uLeafGrowth: { value: 1.0 },
       uLeafCoverage: { value: 1.0 },
       uCrownAO: { value: 0.45 },
-      uAlphaMode: { value: 2.0 }     // Original Blender brush; stochastic pattern is fixed in leaf UV space
+      uAlphaMode: { value: 2.0 }     // Original brush with continuous opacity
     };
 
     const leafToonMat1 = createLeafMaterial(0, leafReference, shaderUniforms); // Material.003 - Leaf Type 1
@@ -1567,7 +1579,7 @@
     const leafBreeze = setupLeafBreeze([leafToonMat1, leafToonMat2, leafDepthMat1, leafDepthMat2], { leafCenters: true });
     const barkToonMat = createBarkMaterial(barkReference, leafReference, shaderUniforms);
     const paintedBarkMat = createBarkMaterial(barkReference, leafReference, shaderUniforms, undefined, barkPaint);
-    const paintedRootMat = createBarkMaterial(barkReference, leafReference, shaderUniforms, undefined, barkPaint, 0.25);
+    const paintedRootMat = createBarkMaterial(barkReference, leafReference, shaderUniforms, undefined, barkPaint, true);
     const canopyOcclusion = new CanopyOcclusion(leafReference, shaderUniforms);
     let preparingTree = true;
 
@@ -1603,12 +1615,12 @@
       canopyEditTimer = setTimeout(updateCanopyOcclusion, 140);
     }
 
-    async function loadTreeModel(modelUrl) {
+    async function loadTreeModel(modelUrl, revision = '') {
       loader.classList.remove('hidden');
       progressBar.style.width = '10%';
       loadProgressText.textContent = 'Stahuji 3D model stromu...';
       // Fetch binary leaf/bark reference attributes in parallel with the GLB file.
-      const attributesPromise = Promise.all([loadLeafAttributes(modelUrl), loadBarkAttributes(modelUrl)])
+      const attributesPromise = Promise.all([loadLeafAttributes(modelUrl), loadBarkAttributes(modelUrl, revision)])
         .then(data => ({ data }), error => ({ error }));
 
       if (currentModel) {
@@ -1620,7 +1632,7 @@
       rootsMesh = null;
 
       gltfLoader.load(
-        modelUrl,
+        modelUrl + revision,
         async (gltf) => {
           const loadedAttributes = await attributesPromise;
           if (loadedAttributes.error) {
@@ -1668,8 +1680,8 @@
               // ROOTS (Tree_Roots)
               else if (name.includes('roots')) {
                 rootsMesh = node;
-                attachBarkAttributes(node.geometry, barkAttributes.roots, true, barkAttributes.rootPaint);
-                node.material = barkAttributes.rootPaint ? paintedRootMat : barkToonMat;
+                attachBarkAttributes(node.geometry, barkAttributes.roots, true);
+                node.material = barkAttributes.paint ? paintedRootMat : barkToonMat;
               }
               // TRUNK & BRANCHES (Plane001_2)
               else {
@@ -3627,7 +3639,7 @@
     });
 
     // Spuštění načtení 3D modelu stromu po dokončení inicializace všech podsystémů
-    loadTreeModel('./web_assets/strom_web_fast.glb');
+    loadTreeModel('./web_assets/strom_web_fast.glb', '?v=wood-edit-1');
 
     // Season controls
     document.getElementById('sliderDryingSharpness').addEventListener('input', event => {
@@ -4299,11 +4311,6 @@
       },
       setVisualChapter: chapter => {
         lastDaylightFrame = -Infinity;
-        const nextBlurred = ['transpiration', 'seeds', 'roots'].includes(chapter);
-        if (nextBlurred !== isBlurredChapter) {
-          isBlurredChapter = nextBlurred;
-          applyRenderPixelRatio();
-        }
 
         // Preserve retraction across chapters, including night and red leaves.
         // Refresh cutoffs before making the flow groups visible.
@@ -4432,7 +4439,7 @@
         fpsTimer = 0;
       }
 
-      if (!adaptiveLocked && !isBlurredChapter && maxRenderPixelRatio > minRenderPixelRatio + 0.05 && ecology.ready && frameSeconds > 0 && frameSeconds <= 0.45 && now - adaptiveStartTime > 2000) {
+      if (!adaptiveLocked && maxRenderPixelRatio > minRenderPixelRatio + 0.05 && ecology.ready && frameSeconds > 0 && frameSeconds <= 0.45 && now - adaptiveStartTime > 2000) {
         adaptiveFrames++;
         adaptiveTime += frameSeconds;
         if (adaptiveTime >= 0.8) {

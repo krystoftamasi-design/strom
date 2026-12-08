@@ -2,6 +2,40 @@
 // effect: deterministic directions and a fixed voxel field never follow camera.
 const now = () => performance.now();
 
+// Neighboring leaves share the same soft shadow even when their individual sky rays differ.
+function smoothCanopyVisibility(values, samples, low, high, spacing) {
+  const [nx, ny, nz] = high.map((value, i) => Math.ceil((value - low[i]) / spacing) + 1);
+  const totals = new Float32Array(nx * ny * nz);
+  const weights = new Float32Array(totals.length);
+  const result = new Float32Array(values.length);
+
+  // Splat to the surrounding grid points, then interpolate their weighted means.
+  // Empty cells contribute no light, and trilinear weights hide the grid borders.
+  for (const gather of [false, true]) {
+    for (let i = 0; i < values.length; i++) {
+      const px = (samples[4 * i] - low[0]) / spacing;
+      const py = (samples[4 * i + 1] - low[1]) / spacing;
+      const pz = (samples[4 * i + 2] - low[2]) / spacing;
+      const x = Math.floor(px), y = Math.floor(py), z = Math.floor(pz);
+      const tx = px - x, ty = py - y, tz = pz - z;
+      let blended = 0;
+      for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+        const index = x + dx + nx * (y + dy + ny * (z + dz));
+        const weight = (dx ? tx : 1 - tx) * (dy ? ty : 1 - ty) * (dz ? tz : 1 - tz);
+        if (weight === 0) continue;
+        if (gather) {
+          blended += weight * totals[index] / weights[index];
+        } else {
+          totals[index] += weight * values[i];
+          weights[index] += weight;
+        }
+      }
+      if (gather) result[i] = 0.2 * values[i] + 0.8 * blended;
+    }
+  }
+  return result;
+}
+
 export function computeCanopyVisibility({ bounds, wood, leaves, samples, masks, maskSize }) {
   const start = now();
   const low = bounds.slice(0, 3), high = bounds.slice(3, 6);
@@ -96,7 +130,8 @@ export function computeCanopyVisibility({ bounds, wood, leaves, samples, masks, 
     }
     result[i] = visibility / rays;
   }
-  return { values: result, durationMs: now() - start, cells: density.length };
+  const values = smoothCanopyVisibility(result, samples, low, high, cell * 2.5);
+  return { values, durationMs: now() - start, cells: density.length };
 }
 
 if (typeof self !== 'undefined' && typeof document === 'undefined') self.onmessage = ({ data }) => {

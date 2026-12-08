@@ -6,10 +6,10 @@
     {
       "kind": "trunk",
       "oldTriangles": 361715,
-      "triangles": 43405,
+      "triangles": 43344,
       "oldVertices": 251801,
-      "vertices": 44427,
-      "surfaceErrorP95Meters": 0.1617209456861019,
+      "vertices": 80988,
+      "surfaceErrorP95Meters": 0.16500844731926917,
       "surfaceErrorMaxMeters": 0.7031371593475342,
       "boundsBefore": [
         [
@@ -42,8 +42,8 @@
       "oldTriangles": 110579,
       "triangles": 13269,
       "oldVertices": 105688,
-      "vertices": 17363,
-      "surfaceErrorP95Meters": 0.12990803420543667,
+      "vertices": 18349,
+      "surfaceErrorP95Meters": 0.13008362352848052,
       "surfaceErrorMaxMeters": 0.7010471224784851,
       "boundsBefore": [
         [
@@ -60,18 +60,19 @@
       "boundsAfter": [
         [
           -6.101227760314941,
-          -1.6314233541488647,
+          -1.6350171566009521,
           -6.389073371887207
         ],
         [
           9.012563705444336,
-          0.583691418170929,
+          0.524005651473999,
           9.323838233947754
         ]
       ],
       "barkFile": "strom_web_fast_bark_roots.bin"
     }
   ],
-  "bytes": 4557864,
-  "totalTriangles": 76538
+  "bytes": 5758680,
+  "totalTriangles": 76477,
+  "woodEdit": "BLENDER/strom_z_webu.edit.blend"
 }

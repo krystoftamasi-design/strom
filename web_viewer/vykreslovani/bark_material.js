@@ -13,16 +13,16 @@ export async function loadBarkPaint(loader) {
   return texture;
 }
 
-export async function loadBarkAttributes(modelUrl) {
+export async function loadBarkAttributes(modelUrl, revision = '') {
   const base = modelUrl.replace(/\.glb$/, '');
   const kinds = ['trunk', 'roots'];
-  if (base.endsWith('/strom_web_fast')) kinds.push('paint', 'paint_roots');
+  if (base.endsWith('/strom_web_fast')) kinds.push('paint');
   const values = await Promise.all(kinds.map(async kind => {
-    const response = await fetch(`${base}_bark_${kind}.bin`);
+    const response = await fetch(`${base}_bark_${kind}.bin${revision}`);
     if (!response.ok) throw Error(`Chybí kresba kůry: ${kind}`);
     return new Uint16Array(await response.arrayBuffer());
   }));
-  return { trunk: values[0], roots: values[1], paint: values[2], rootPaint: values[3] };
+  return { trunk: values[0], roots: values[1], paint: values[2] };
 }
 
 export function attachBarkAttributes(geometry, data, isRoot = false, paint = null) {
@@ -48,17 +48,17 @@ export function attachBarkAttributes(geometry, data, isRoot = false, paint = nul
   geometry.setAttribute('barkWaterDistance', new THREE.BufferAttribute(distances, 1));
 }
 
-export function createBarkMaterial(reference, leafReference, uniforms, water = { value: new THREE.Vector4() }, paint = null, paintBrightness = 1) {
+export function createBarkMaterial(reference, leafReference, uniforms, water = { value: new THREE.Vector4() }, paint = null, paintOnRoots = false) {
+  const unwrapPaint = paint && !paintOnRoots;
   const material = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.FrontSide });
   material.name = paint ? 'Buk – malovaná kůra' : 'Bark_GraphML_Tree (Blender reference)';
   material.toneMapped = false;
-  material.customProgramCacheKey = () => `blender_bark_reference_emissive_water_v5_${leafReference.display3D ? '3d' : '2d'}_${paint ? 'paint' : 'reference'}`;
+  material.customProgramCacheKey = () => `blender_bark_reference_emissive_water_v6_${leafReference.display3D ? '3d' : '2d'}_${paint ? (paintOnRoots ? 'roots' : 'trunk') : 'reference'}`;
   material.onBeforeCompile = (shader, renderer) => {
     const use3D = Boolean(leafReference.display3D && (!renderer || renderer.capabilities?.isWebGL2));
     Object.assign(shader.uniforms, {
       uBarkDiffuse: { value: leafReference.diffuse },
       uBarkPaint: { value: paint },
-      uBarkPaintBrightness: { value: paintBrightness },
       uBarkDisplay: { value: leafReference.display },
       uBarkDisplay3D: { value: leafReference.display3D },
       uBarkInvert: { value: reference.invert },
@@ -73,7 +73,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       uWaterSurface: water
     });
     shader.vertexShader = `
-      ${paint ? `
+      ${paint ? 'varying vec3 vBarkPaintNormal;' : ''}
+      ${unwrapPaint ? `
       attribute vec3 barkPaintBounds;
       attribute vec2 barkPaintAngle;
       varying vec3 vBarkPaintBounds;
@@ -86,7 +87,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       varying vec3 vBarkWaterPosition;
     ` + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
-      ${paint ? `
+      ${paint ? 'vBarkPaintNormal = normal;' : ''}
+      ${unwrapPaint ? `
       vBarkPaintBounds = barkPaintBounds;
       vBarkPaintAngle = barkPaintAngle * 2.0 - 1.0;` : ''}
       vBarkPattern = barkPattern;
@@ -97,7 +99,8 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
     shader.fragmentShader = `
       ${paint ? `
       uniform sampler2D uBarkPaint;
-      uniform float uBarkPaintBrightness;
+      varying vec3 vBarkPaintNormal;` : ''}
+      ${unwrapPaint ? `
       varying vec3 vBarkPaintBounds;
       varying vec2 vBarkPaintAngle;` : ''}
       uniform sampler2D uBarkDiffuse;
@@ -119,6 +122,16 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
     ` + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
       #include <common>
+      ${paint ? `
+      // The same object-space projection crosses the trunk and root meshes.
+      vec3 projectBark(vec3 position, vec3 surfaceNormal) {
+        vec3 weights = pow(abs(normalize(surfaceNormal)), vec3(4.0));
+        weights /= max(dot(weights, vec3(1.0)), 0.0001);
+        vec2 scale = vec2(1.5, 1.5 * 2440.0 / 6952.0);
+        return texture2D(uBarkPaint, position.zy * scale + vec2(0.37, 0.23)).rgb * weights.x
+             + texture2D(uBarkPaint, position.xz * scale + vec2(0.37, 0.23)).rgb * weights.y
+             + texture2D(uBarkPaint, position.xy * scale + vec2(0.37, 0.23)).rgb * weights.z;
+      }` : ''}
       float waterNoiseHash(vec3 cell) {
         vec3 p = fract(cell * vec3(0.1031, 0.11369, 0.13787));
         p += dot(p, p.yzx + 19.19);
@@ -161,24 +174,36 @@ export function createBarkMaterial(reference, leafReference, uniforms, water = {
       #include <envmap_fragment>
       float lightValue=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(0.2126,0.7152,0.0722));
       ${paint ? `
-      // Interpolate the angle on a circle so triangles can cross the UV seam.
-      float angle = atan(vBarkPaintAngle.y, vBarkPaintAngle.x) / 6.28318530718;
+      vec3 woodPosition = vBarkWaterPosition;
+      float collar = 1.0 - smoothstep(0.14, 0.95, length(woodPosition * vec3(1.0, 0.72, 1.0)));
+      ${paintOnRoots ? `
+      vec3 paintedColor = projectBark(woodPosition, vBarkPaintNormal);
+      float paintBrightness = mix(0.25, 0.60, collar);
+      ` : `
       const float textureScale = 1.5;
       float center = (vBarkPaintBounds.x + vBarkPaintBounds.y) * 0.5;
-      float left = mix(center, vBarkPaintBounds.x, textureScale);
-      float right = mix(center, vBarkPaintBounds.y, textureScale);
+      float width = (vBarkPaintBounds.y - vBarkPaintBounds.x) * textureScale;
+      // Anchor the offsets in the wood so the pattern stays fixed as the camera moves.
+      vec3 wood = vBarkWaterPosition * vec3(0.65, 0.38, 0.65);
+      float twist = (waterNoise(wood) - 0.5) * 0.42;
+      float drift = (waterNoise(wood * 1.6 + 17.0) - 0.5) * 0.9;
+      float angle = atan(vBarkPaintAngle.y, vBarkPaintAngle.x) / 6.28318530718;
+      float around = fract(angle + twist + 0.5) - 0.5;
+      float opposite = fract(around + 1.0) - 0.5;
+      // Each sample fades out before reaching its angular cut.
+      float blend = smoothstep(0.19, 0.4, abs(around));
       // The baked V scale used the original 3427 px image at the same width.
       float v = vBarkPaintBounds.z * (32.0 * 3427.0 / 6952.0) * textureScale;
-      float offset = (right - left) * abs(angle);
-      vec3 leftPaint = texture2D(uBarkPaint, vec2(left + offset, v)).rgb;
-      vec3 rightPaint = texture2D(uBarkPaint, vec2(right - offset, v)).rgb;
-      float blend = smoothstep(-0.16, 0.16, angle);
-      vec3 paintedColor = mix(rightPaint, leftPaint, blend);
+      vec3 barkFront = texture2D(uBarkPaint, vec2(center + width * around, v + drift)).rgb;
+      vec3 barkBack = texture2D(uBarkPaint, vec2(center + width * opposite + 0.19, v * 0.83 - drift + 0.37)).rgb;
+      vec3 paintedColor = mix(barkFront, barkBack, blend);
+      if (collar > 0.0) paintedColor = mix(paintedColor, projectBark(woodPosition, vBarkPaintNormal), collar);
+      float paintBrightness = mix(1.0, 0.60, collar);`}
       float luminance = dot(paintedColor, vec3(0.2126, 0.7152, 0.0722));
       float highlights = 0.025 * smoothstep(0.30, 0.44, luminance);
-      float barkTone = max(0.012, 0.21 + (luminance - 0.24) * 1.0 + highlights);
+      float barkTone = max(0.012, 0.19 + (luminance - 0.24) * 1.12 + highlights);
       vec3 gradedColor = max(vec3(0.0), vec3(barkTone) + (paintedColor - luminance) * 0.45);
-      vec3 barkDisplay = gradedColor * uBarkPaintBrightness
+      vec3 barkDisplay = gradedColor * paintBrightness
         * mix(0.4, 1.0, smoothstep(0.12, 0.85, lightValue));
       ` : `
       // CONSTANT switches at the right stop (1.0), not the black stop (0.16).

@@ -134,9 +134,11 @@ Definice spojení
 
 ### Kůra buku
 
-- Kmen, větve a kořeny výchozího webového modelu pokrývá malovaná textura kůry. Její kresba sleduje délku a obvod dřeva a v obou směrech se vzorkuje v 1,5násobném měřítku UV modelu. Okraje textury se kolem obvodu prolínají v širokém pásu. Za denního světla je kůra šedohnědá s mírně tmavšími rýhami a světlejšími skvrnami. Kořeny mají výrazně tmavší odstín, ve kterém zůstává čitelná kresba kůry.
+- Kmen, větve a kořeny výchozího webového modelu pokrývá malovaná textura kůry. Na kmeni a větvích kresba sleduje délku a obvod dřeva. Dvě posunutá mapování se kolem obvodu překrývají tak, aby zakryla své švy. Posun kresby se plynule mění podle polohy na dřevě a omezuje pravidelné opakování vzoru. Za denního světla je kůra tmavě šedohnědá s tmavšími rýhami a světlejšími skvrnami. Kořeny mají výrazně tmavší odstín s čitelnou kresbou kůry. Kresba se na kořeny promítá z prostoru, aby se na silných kořenech nenatahovala do pruhů. U paty stromu se textury a odstíny kmene a kořenů plynule propojují.
 
 ### Růst listů
+
+- Kmen, větve a kořeny lze upravovat samostatně. Web používá pro korunu vlastní listy a jejich počet a animaci řídí v prohlížeči.
 
 - Nové listy při jarním rašení vyraší v jedné skupině a společně se rozvinou, i po rychlém posunu přes jaro. Pokud cukry pokryjí jen část koruny, vyberou se listy od konce pořadí opadu. Jako první se tedy do výběru počítají ty, které na podzim opadly poslední.
 - Pád listů zůstává viditelný i při zrychleném přehrávání a nízké snímkové frekvenci. Mezi dvěma snímky animace pádu postoupí nejvýše o 50 ms.
@@ -145,6 +147,8 @@ Definice spojení
 ### Slunce
 
 - Slunce je u obzoru oranžové a výš na obloze má stejnou žlutou jako téma [Světlo](vzhled_oken.md). Jeho poloha, barva a viditelnost se řídí výškou nad obzorem i při vypnutých směrových pomůckách.
+
+- Za denního světla určuje zelené mezitóny hlavně odkrytost listů vůči obloze. Na osluněných okrajích koruny vyniká jasná zelená. Sousední listy uvnitř koruny tvoří souvislejší plochy stínu. Zelené mezitóny plynule přecházejí do skoro černého stínu až v nejhustší části koruny. Měkké okraje malovaných listů se při pohledu z dálky spojují do souvislejších ploch. Nejvíc osluněné listy jsou světlejší a listy v nejhlubším stínu si zachovávají výrazně tmavý odstín. Ve Správci lze barvu zastíněných listů změnit a volba se ukládá v prohlížeči.
 
 ### Mraky
 

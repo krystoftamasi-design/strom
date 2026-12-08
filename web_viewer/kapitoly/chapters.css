@@ -221,7 +221,7 @@ body:is([data-chapter="transpiration"], [data-chapter="seeds"], [data-chapter="r
   display: block;
 }
 
-body:is([data-chapter="transpiration"], [data-chapter="seeds"], [data-chapter="roots"]) :is(#canvas3d, .chapter-panel, .hud-bottom, #controlsPanel) {
+body:is([data-chapter="transpiration"], [data-chapter="seeds"], [data-chapter="roots"]) :is(.chapter-panel, .hud-bottom, #controlsPanel) {
   filter: blur(16px);
 }
 
