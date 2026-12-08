@@ -283,16 +283,21 @@ export function createTreeAnnotations({ shell, model, createSeasonControl, setEl
   const previousHighlights = new Map();
   function syncHighlights() {
     const activeTags = new Set();
+    const hoveredTags = new Set();
     const allTags = new Set();
     for (const state of linkedWindows.values()) {
       allTags.add(state.tag);
-      if (state.chapter === activeChapter && (state.open || state.hovered)) activeTags.add(state.tag);
+      if (state.chapter !== activeChapter) continue;
+      if (state.open || state.hovered) activeTags.add(state.tag);
+      if (state.hovered) hoveredTags.add(state.tag);
     }
     for (const tag of allTags) {
       const active = activeTags.has(tag);
-      if (previousHighlights.get(tag) === active) continue;
-      previousHighlights.set(tag, active);
-      setElementHighlight(tag, active);
+      const hovered = hoveredTags.has(tag);
+      const previous = previousHighlights.get(tag);
+      if (previous?.active === active && previous.hovered === hovered) continue;
+      previousHighlights.set(tag, { active, hovered });
+      setElementHighlight(tag, active, hovered);
     }
   }
   let pointerPosition = null;

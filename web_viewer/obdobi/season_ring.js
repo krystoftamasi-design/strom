@@ -9,7 +9,7 @@ const QUARTER = Math.PI / 2;
 const RING_MARKER_X = 0.5;
 const angleDifference = value => Math.atan2(Math.sin(value), Math.cos(value));
 
-export function createSeasonRing({ scene, camera, controls, canvas, model }) {
+export function createSeasonRing({ scene, camera, controls, canvas, model, onMove }) {
   const radius = 8.5;
   const elevation = 0.12;
   const group = new THREE.Group();
@@ -359,7 +359,11 @@ export function createSeasonRing({ scene, camera, controls, canvas, model }) {
   let suppressClick = false;
   let wheelRemaining = 0;
   let guideLimit = Infinity;
-  const moveTo = position => timeline.moveTo(Math.min(position, guideLimit));
+  const moveTo = position => {
+    const before = timeline.position;
+    timeline.moveTo(Math.min(position, guideLimit));
+    if (timeline.position !== before) onMove?.(timeline.position - before);
+  };
   let lastUpdate = performance.now();
   let canvasBox = null;
   const activeTouchPointers = new Set();

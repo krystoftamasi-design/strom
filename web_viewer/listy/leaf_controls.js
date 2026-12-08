@@ -486,6 +486,7 @@ export class LeafControls {
     this.lastFallUpdateTime = null;
     this.fallWasEnabled = false;
     this.hasScheduledFall = false;
+    this.hasAirborneLeaves = false;
     this.foliageCache = null;
     this.photosyntheticFoliageCache = null;
   }
@@ -600,6 +601,7 @@ export class LeafControls {
   }
 
   updateLeafFall(seasonProgress, time, { dryingSpeed, dryingSharpness, dryingFrontWidth, fallSpeed = 1, maxAirborne = 700, enabled, calendarFallProgress, cameraPosition }) {
+    this.hasAirborneLeaves = false;
     const hasCalendar = Number.isFinite(calendarFallProgress);
     const calendarProgress = hasCalendar ? THREE.MathUtils.clamp(calendarFallProgress, 0, 1) : 0;
     // Changing leaf colour during hydration must not restart a calendar-driven fall.
@@ -814,7 +816,10 @@ export class LeafControls {
         const fadeEnd = flightEnd + 7.0;
         if (time <= fadeEnd) {
           airborne[airborneWrite++] = idx;
-          if (time >= st && time <= flightEnd) animating = true;
+          if (time >= st && time <= flightEnd) {
+            animating = true;
+            this.hasAirborneLeaves = true;
+          }
         }
       }
       airborne.length = airborneWrite;
@@ -979,6 +984,7 @@ export class LeafControls {
     this.fallEmissionTokens = 0;
     this.fallCalendarProgress = undefined;
     this.hasScheduledFall = false;
+    this.hasAirborneLeaves = false;
     this.foliageCache = null;
     this.photosyntheticFoliageCache = null;
     for (const model of this.models) {

@@ -175,6 +175,10 @@
       box-shadow: 0 4px 15px var(--accent-glow);
     }
 
+    #btnSound[aria-pressed="true"] { border-color: var(--accent); }
+    #btnSound:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    body.chapter-guide-active .top-bar { z-index: 121; }
+
     /* CONTROL DRAWER / PANEL */
     .controls-panel {
       position: absolute;
@@ -718,6 +722,8 @@
       <button class="action-btn manager-controlled manager-hidden" id="btnTogglePanel" title="Zobrazit/skrýt nastavení">
         <span>⚙ Nastavení</span>
       </button>
+      <button type="button" class="action-btn" id="btnSound" aria-label="Zvuk" aria-pressed="false"
+        data-guide-interactive>Zvuk: vypnutý</button>
     </div>
   </div>
 
@@ -1189,7 +1195,7 @@
     import { PhotolysisSystem } from './vykreslovani/photolysis_system.js?v=sun-color-1';
     import { loadBarkReference, loadBarkAttributes, attachBarkAttributes, createBarkMaterial, loadBarkPaint } from './vykreslovani/bark_material.js?v=paint-6';
     import { loadLeafReference, loadLeafAttributes, attachLeafAttributes, createLeafMaterial, createLeafDepthMaterial, setLeafEdgeTransition } from './vykreslovani/leaf_material.js?v=ipad-smooth-2';
-    import { LeafControls } from './listy/leaf_controls.js?v=ipad-smooth-2';
+    import { LeafControls } from './listy/leaf_controls.js?v=zvuky-1';
     import { crossedSpring, advanceVisibleGrowth, leafFallTimeStep } from './listy/leaf_growth_timing.js?v=2';
     import { advanceDroughtLeaves, droughtLeafFall } from './listy/drought_leaf_animation.js?v=1';
     import { loadBranchDryingReference, branchDryingFrontWidth } from './listy/leaf_branch_drying.js?v=3';
@@ -1198,10 +1204,11 @@
     import { createWaterBrushMaterial, addWaterBrushAttributes } from './vykreslovani/water_brush.js?v=highlight-width-3';
     import { trimCurveEnd, taperTubeEnd, addCrownVeins } from './vykreslovani/crown_veins.js?v=4';
     import { TreeEcology, SEASONS, MODEL_MINUTES_PER_SECOND } from './ekologie/tree_ecology.js?v=light-consumption-1';
-    import { createChapters } from './kapitoly/chapters.js?v=intro-nav-1';
+    import { createChapters } from './kapitoly/chapters.js?v=zvuky-1';
     import { createSeedChapter } from './kapitoly/seed_chapter.js';
     import { createTreeBird } from './vykreslovani/tree_bird.js?v=cold-departure';
-    import { createSeasonRing } from './obdobi/season_ring.js?v=chapter-colors-1';
+    import { createSeasonRing } from './obdobi/season_ring.js?v=zvuky-1';
+    import { createTreeAudio } from './zvuky.js?v=leaf-fall-91';
     import { createIntroForest } from './obdobi/intro_forest.js?v=perf-opt-1';
     import { seasonColorForPosition } from './obdobi/season_timeline.js?v=beech-calendar-1';
     import {
@@ -1229,6 +1236,10 @@
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 2500);
     }
+
+    const treeAudio = createTreeAudio(document.getElementById('btnSound'), () => {
+      showToast('Zvuk se nepodařilo spustit.');
+    });
 
     // 1. SCENE & RENDERER SETUP
     const scene = new THREE.Scene();
@@ -4113,6 +4124,7 @@
     const reducedElementMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const highlightTargets = { water: 0, sugar: 0, oxygen: 0, co2: 0 };
     const highlightLevels = { ...highlightTargets };
+    const flowHover = { water: false, sugar: false };
     let highlightedPhotolysis = null;
     function updateHighlights(delta) {
       const step = reducedElementMotion.matches ? 1 : delta / 0.18;
@@ -4187,9 +4199,10 @@
       return Number.isFinite(left) ? { left, right, top, bottom } : null;
     }
     const chapterApp = createChapters({
-      setElementHighlight: (tag, active) => {
+      setElementHighlight: (tag, active, hovered) => {
         if (tag === 'seeds') seedHighlight = active;
         if (Object.hasOwn(highlightTargets, tag)) highlightTargets[tag] = active ? 1 : 0;
+        if (Object.hasOwn(flowHover, tag)) flowHover[tag] = hovered;
       },
       model: ecology,
       guideScene: {
@@ -4212,7 +4225,7 @@
         },
       },
       createSeasonControl: () => {
-        seasonRingControl = createSeasonRing({ scene, camera, controls, canvas, model: ecology });
+        seasonRingControl = createSeasonRing({ scene, camera, controls, canvas, model: ecology, onMove: treeAudio.moveRing });
         return seasonRingControl;
       },
       project: (point, result = {}) => {
@@ -4573,6 +4586,32 @@
       studioColor.copy(baseSceneBackground).lerp(overcastBackground, cloudAmount * 0.55);
       chapterApp.updateScene();
       updateHighlights(delta);
+      if (treeAudio.enabled) {
+        const day = seasonDayForPosition(ecology.seasonPosition);
+        const springStart = THREE.MathUtils.smoothstep(day, 59, 86);
+        const summerStart = THREE.MathUtils.smoothstep(day, 135, 165);
+        const summer = summerStart * (1 - THREE.MathUtils.smoothstep(day, 228, 258));
+        const winter = day < 135 ? 1 - springStart : THREE.MathUtils.smoothstep(day, 302, 334);
+        const spring = springStart * (1 - summerStart);
+        const springBlend = THREE.MathUtils.smoothstep(day, 102, 133);
+        const flow = playbackDelta > 0 && sapGroup.visible
+          ? sapUniforms.uOpacity.value * Math.max(
+              flowHover.water && sapUniforms.uSpeed.value > 0 ? highlightLevels.water * (1 - sapFlowRetraction) : 0,
+              flowHover.sugar && photosynthesisGroup.visible && greenRootFlowMesh?.visible ? highlightLevels.sugar * (1 - sugarFlowRetraction) : 0
+            ) : 0;
+        treeAudio.update({
+          summer,
+          winter,
+          spring,
+          springBlend,
+          foliage: THREE.MathUtils.clamp(ecology.activeFoliage * ecology.leafGrowth, 0, 1),
+          wind: THREE.MathUtils.clamp(leafBreeze.strength, 0, 1),
+          rain: dripRainMesh?.visible ? 1 : 0,
+          snow: 0,
+          flow: THREE.MathUtils.clamp(flow, 0, 1),
+          fallingLeaves: leafControls.hasAirborneLeaves,
+        });
+      }
       seedChapter.update(chapterApp.chapter === 'seeds', ecology.seasonPosition, trunkMesh, seedHighlight, playbackDelta);
       treeBird.update(
         ecology.ready && !chapterApp.introduction && chapterApp.chapter !== 'roots',

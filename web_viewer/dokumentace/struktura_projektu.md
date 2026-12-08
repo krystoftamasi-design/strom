@@ -63,11 +63,13 @@ Znění otázek pro účastníky je v [Test structure](moje/test_structure.md).
 Rozpracovaný scénář prvního průchodu kapitolami je v [Průvodci](moje/pruvodce.md).
 Nerealizované návrhy jsou v [Nápadech co implementovat](moje/napady_co_implementovat.md); nejde o definice hotového webu.
 Návrh průvodních vět pro Fotosyntézu a Transpiraci je v [Kontextových textech](moje/kontextove_texty.md); zatím není nasazený.
+Výběr zvuků, jejich použití a licence popisují [Zvuky](moje/zvuky.md).
 Přehled původních přesunů souborů je v `starsi/presun_souboru.json`.
 
 ## Podklady a nástroje
 
 - `web_assets` obsahuje modely, textury, písma a knihovny.
+- `web_assets/zvuky` obsahuje zvukové smyčky a krátké zvuky ovládání, které přehrává `zvuky.js`.
 - `tools` obsahuje pomocné nástroje.
 - `tools/unisal_interaction.py` porovnává původní video predikci s explicitním odhadem podle kliknutí a myši; postup a omezení určuje [UNISAL](../tools/UNISAL.md#kliknutí-a-myš).
 - `tools/unisal_video.py` zpracovává video s časovou pamětí modelu a vytváří překryv H.264; používá stejný lokální model a návod jako statická predikce.

@@ -93,6 +93,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   const text = card.querySelector('p');
   const back = card.querySelector('[data-guide-back]');
   const next = card.querySelector('[data-guide-next]');
+  const soundToggle = document.getElementById('btnSound');
   const holes = guide.querySelector('#chapter-guide-holes');
   const ringKeys = document.createElement('span');
   ringKeys.id = 'chapter-guide-ring-keys';
@@ -402,7 +403,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
   for (const type of ['pointerdown', 'click', 'wheel', 'contextmenu']) {
     document.addEventListener(type, event => {
       const action = step()?.action;
-      if (!chapter || guide.contains(event.target)) return;
+      if (!chapter || guide.contains(event.target) || event.target === soundToggle) return;
       if (isWindowStep() && photo.contains(event.target) && !event.target.closest('input')) {
         const toggle = event.target.closest('.element-ui-readout')?.querySelector('.element-ui-trigger');
         if (toggle && (type === 'pointerdown' || type === 'click')) {
@@ -442,6 +443,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     }, { capture: true, passive: false });
   }
   document.addEventListener('focusin', event => {
+    if (event.target === soundToggle) return;
     if (isWindowStep() && photo.contains(event.target) && event.target.matches('.element-ui-trigger')) return;
     if (chapter && !guide.contains(event.target) && event.target !== keyboardTarget()) {
       keyboardTarget().focus({ preventScroll: true });
@@ -455,7 +457,7 @@ export function createChapterGuide({ shell, model, scene, select, resetWindowHov
     } else if (event.key === 'Tab') {
       block(event);
       const windows = isWindowStep() ? [...photo.querySelectorAll('.element-ui-trigger')] : [];
-      const order = [...new Set([keyboardTarget(), back, next, ...windows])].filter(button => !button.hidden);
+      const order = [...new Set([keyboardTarget(), back, next, ...windows, soundToggle])].filter(button => button && !button.hidden);
       const shift = event.shiftKey ? order.length - 1 : 1;
       order[(order.indexOf(document.activeElement) + shift) % order.length].focus({ preventScroll: true });
     } else if (event.target === canvas) {

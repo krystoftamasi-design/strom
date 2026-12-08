@@ -1,7 +1,7 @@
 import { zobrazitHodnotu, vyhladitHodnotu } from '../okna/element_ui_okna_veliciny.js?v=light-consumption-1';
 import { SEASONS } from '../ekologie/tree_ecology.js?v=affinity-cap-1';
-import { createTreeAnnotations } from '../okna/tree_annotations.js?v=guide-main';
-import { createChapterGuide } from './pruvodce.js?v=guide-sugar-production';
+import { createTreeAnnotations } from '../okna/tree_annotations.js?v=zvuky-1';
+import { createChapterGuide } from './pruvodce.js?v=zvuky-1';
 import { BEECH_CALENDAR, seasonPositionForDay } from '../obdobi/beech_phenology.js?v=month-clock-3';
 
 const chapters = [
@@ -83,6 +83,8 @@ export function createChapters({ model, applySeason, setSun, setAzimuth, setVisu
     <section class="intro-about" aria-labelledby="o-projektu">
       <h2 id="o-projektu" tabindex="-1">O projektu</h2>
       <p>STROM je interaktivní model buku lesního. Ukazuje proměny stromu v průběhu roku a umožňuje prozkoumat fotosyntézu, transpiraci a vývoj semen.</p>
+      <p class="chapter-note">Sněžení: <a href="https://freesound.org/people/Ambient-X/sounds/671357/">Ambient-X · Snowflakes Falling</a>,
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Výřez se ztlumeným hlubokým hučením a spojenými konci pro opakování.</p>
     </section>`;
   document.body.append(landing);
 
